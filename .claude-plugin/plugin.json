@@ -1,0 +1,19 @@
+{
+  "name": "grid-skills",
+  "description": "GRID optimization skills: IIS diagnosis, LP comparison, mathematical optimization advising, code review, and development workflow patterns",
+  "version": "1.0.0",
+  "author": {
+    "name": "Dinesh Malla",
+    "email": "malla.dinesh@gridpredict.co.jp"
+  },
+  "license": "UNLICENSED",
+  "keywords": [
+    "optimization",
+    "gurobi",
+    "iis",
+    "lp-compare",
+    "code-review",
+    "skills",
+    "workflows"
+  ]
+}

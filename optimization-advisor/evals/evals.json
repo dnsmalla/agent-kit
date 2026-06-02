@@ -1,0 +1,26 @@
+{
+  "skill_name": "umetani",
+  "evals": [
+    {
+      "id": 1,
+      "name": "jsp-gurobi-to-cpsat",
+      "prompt": "ジョブショップスケジューリング (n=20 jobs × m=10 machines、makespan 最小化) を Gurobi で書いてみたんですが、disjunctive 制約の Big-M を job 総処理時間の和に取ったら、20分回しても optimality gap が 50% 以上残ります。何か根本的に手法を変えるべきでしょうか？",
+      "expected_output": "CP-SAT (OR-Tools) への切替を最優先で提案。IntervalVar + AddNoOverlap の構文例。MiniZinc Challenge 2019-2024連続全部門金メダルの根拠。num_search_workers=8 などの portfolio 並列。CP-SAT は整数係数のみなのでスケーリング注意。Ku & Beck 2016 で disjunctive が MIP の中では最良という背景も触れられると良い。Big-M をタイト化する話だけで終わらない (CP-SAT 切替の方が根本的)。",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "ufl-weak-formulation",
+      "prompt": "施設配置問題 (UFL, |I|=200 顧客、|J|=50 候補施設) を Gurobi で解いています。\"Σᵢ xᵢⱼ ≤ |I|·yⱼ\" という制約を |J| 本書いて LP relaxation を取ったら root gap が 40% もあり、分枝木が爆発します。formulation 自体に問題がありますか？",
+      "expected_output": "弱い formulation (集約形) を強い formulation (分散形 xᵢⱼ ≤ yⱼ ∀i,j) に書き換えることを最優先で提案。UFL では分散形だと LP relaxation が integer optimal を出すことが多い点。制約数は |I|·|J|=10000 に増えるが presolve で削減されること。Capacitated FL の場合は flow cover cuts や Benders 分解の話も触れられると良い。modeling-techniques.md §1 と problem-catalog.md §6.1 の知識を統合して回答できているか。",
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "vrp-exact-vs-heuristic",
+      "prompt": "CVRPTW (顧客 300、デポ 1、車両 30、時間窓あり) を Gurobi の MIP で 3-index 定式化で書いてみたら、24時間回しても実行可能解すら出ません。実務では夜間バッチ 4時間で解きたいです。どうアプローチを変えるべきですか？",
+      "expected_output": "実務サイズ VRPTW を exact MIP で解くのは現実的でない、と明示。代替手法を複数提示すべき: (a) OR-Tools Routing solver (GLS, Solomon insertion で初期解、metaheuristics 内蔵), (b) HGS-CVRP (Vidal) または HGS 系で CVRPTW 対応, (c) ALNS (Ropke-Pisinger 2006) の destroy/repair operator pool, (d) Branch-and-Price (set-partitioning master + ESPPRC pricing) は exact 寄りだが実装重い。第一推奨は OR-Tools Routing。Solomon benchmark や CVRPLIB の情報も触れる。\"Gurobi で 24時間\" を放置して頑張る方向のアドバイスは NG。",
+      "files": []
+    }
+  ]
+}
