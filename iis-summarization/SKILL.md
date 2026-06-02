@@ -63,58 +63,163 @@ After it returns, the output directory contains:
 - `<model>_infeasibility_report.md` — the template report with the
   narrative placeholder still in place.
 
-### Step 2 — Summarizer subagent
+### Step 2 — Multi-agent summarization
 
-1. `Read` the prompt at
-   `<skill-root>/agents/summarizer.md` — the skill root is the folder
-   containing this `SKILL.md`. Take everything after the `---`
-   separator as the prompt body.
-2. Spawn `Agent(subagent_type="general-purpose", prompt=<body>)` where
-   `<body>` is the prompt from (1) followed by:
+Use 3 parallel summarizer agents, each analyzing the IIS from a
+different angle, then a judge agent picks the best.
 
-   ```
-   ---
+#### 2a. Build the shared context block
 
-   ## This invocation
+`Read` the prompt at `<skill-root>/agents/summarizer.md` — the skill
+root is the folder containing this `SKILL.md`. Take everything after
+the `---` separator as `BASE_PROMPT`.
 
-   Reduced IIS file (read this): <absolute path to *_iis_reduced.ilp if
-   it exists, else *_iis.ilp>
-   Original LP file (optional, for context): <absolute path to *.lp>
-   feasRelax output: none (--agent-mode skipped Step 7)
-   ```
+Build the `INVOCATION_BLOCK` that all 3 agents will receive:
 
-   Then append these sections from the report **if they contain data**
-   (skip any section that is empty or says "Skipped"):
+```
+---
 
-   ```
-   Classifier labels (DATA = infeasible in isolation, STRUCTURE =
-   conflicts only in combination):
-   <copy the Diagnosis (Step 5) table from the report, or
-    "not available" if Step 5 was skipped>
+## This invocation
 
-   Default-LB=0 warnings:
-   <copy the Warning: Default Lower Bound block from the report, or
-    "none" if no default-LB variables were flagged>
+Reduced IIS file (read this): <absolute path to *_iis_reduced.ilp if
+it exists, else *_iis.ilp>
+Original LP file (optional, for context): <absolute path to *.lp>
+feasRelax output: none (--agent-mode skipped Step 7)
+```
 
-   Root cause hint:
-   <copy the Root cause (Step 3.5) line from the report, or
-    "not isolated" if Step 3.5 did not find one>
-   ```
+Then append these sections from the report **if they contain data**
+(skip any section that is empty or says "Skipped"):
 
-   End with:
-   ```
-   Produce only the Verdict / Why / Fix sections per the instructions
-   above.
-   ```
+```
+Classifier labels (DATA = infeasible in isolation, STRUCTURE =
+conflicts only in combination):
+<copy the Diagnosis (Step 5) table from the report, or
+ "not available" if Step 5 was skipped>
 
-   **Always prefer `<model>_iis_reduced.ilp`** if present in the
-   output directory. The full `_iis.ilp` may be tens of megabytes on
-   large models; the reduced one is capped at `--reduce-target` lines.
+Default-LB=0 warnings:
+<copy the Warning: Default Lower Bound block from the report, or
+ "none" if no default-LB variables were flagged>
 
-The subagent returns a string starting with `## Root Cause` containing
-exactly three Markdown sections: `## Root Cause`, `## Background`,
-`## Alternatives` (the last may be omitted when Root Cause alone resolves
-the conflict).
+Root cause hint:
+<copy the Root cause (Step 3.5) line from the report, or
+ "not isolated" if Step 3.5 did not find one>
+```
+
+**Always prefer `<model>_iis_reduced.ilp`** if present in the
+output directory. The full `_iis.ilp` may be tens of megabytes on
+large models; the reduced one is capped at `--reduce-target` lines.
+
+#### 2b. Spawn 3 summarizer agents in parallel
+
+Launch all 3 as `Agent(subagent_type="general-purpose")` in a
+single message (so they run in parallel). Each gets `BASE_PROMPT`
++ `INVOCATION_BLOCK` + a unique lens directive appended at the end:
+
+**Agent A — Arithmetic lens:**
+```
+Your analysis lens: ARITHMETIC. Focus on the numbers. For every
+constraint in the IIS, compute the LHS range from variable bounds
+and compare to the RHS. Identify the constraint where the gap
+between achievable range and required value is largest — that is
+the most constrained point. Use exact coefficients from the .ilp.
+Produce only the Root Cause / Background / Alternatives sections.
+```
+
+**Agent B — Structure lens:**
+```
+Your analysis lens: STRUCTURE. Focus on the constraint dependency
+graph. Identify which constraints share variables and trace the
+chain of implications. Find the single upstream constraint that,
+if relaxed, would free the most downstream constraints. Equality
+constraints that pin variables to fixed values are the prime
+suspects. Produce only the Root Cause / Background / Alternatives
+sections.
+```
+
+**Agent C — Bound lens:**
+```
+Your analysis lens: BOUNDS. Focus on variable bounds. Check
+whether any variable's lower or upper bound participates in the
+infeasibility — especially Gurobi's default LB=0. Check if any
+variable is forced to a value outside its feasible range by the
+constraint combination. If a bound change would resolve the
+conflict, that is the root cause. Produce only the Root Cause /
+Background / Alternatives sections.
+```
+
+Each agent returns a string starting with `## Root Cause`.
+
+#### 2c. Judge agent — pick the best
+
+Spawn one more `Agent(subagent_type="general-purpose")` with this
+prompt:
+
+```
+You are a judge evaluating 3 independent analyses of the same
+infeasible optimization model. Each analysis identified a root
+cause and suggested a fix. Your job is to pick the BEST one.
+
+Read the reduced IIS file: <same path as above>
+
+Then evaluate each analysis on these criteria (score 0-10 each):
+1. CORRECTNESS: Does the arithmetic check out? Plug the numbers
+   in — is the stated contradiction real?
+2. SPECIFICITY: Does it name a specific constraint and value, or
+   is it vague?
+3. ACTIONABILITY: Is the suggested fix concrete and sufficient to
+   resolve the infeasibility?
+4. COMPLETENESS: Does it account for all constraints in the IIS,
+   or does it ignore some?
+
+--- Analysis A (Arithmetic lens) ---
+<paste Agent A output>
+
+--- Analysis B (Structure lens) ---
+<paste Agent B output>
+
+--- Analysis C (Bound lens) ---
+<paste Agent C output>
+
+---
+
+Return EXACTLY this format:
+
+## Evaluation
+
+| Criterion | A | B | C |
+|-----------|---|---|---|
+| Correctness | X | X | X |
+| Specificity | X | X | X |
+| Actionability | X | X | X |
+| Completeness | X | X | X |
+| **Total** | X | X | X |
+
+Winner: [A/B/C]
+Reason: <one sentence why this analysis is best>
+
+## Root Cause
+
+<copy the winning analysis's Root Cause section EXACTLY>
+
+## Background
+
+<copy the winning analysis's Background section EXACTLY>
+
+## Alternatives
+
+<copy the winning analysis's Alternatives section EXACTLY,
+or omit if the winner omitted it>
+```
+
+The judge agent returns a string containing `## Evaluation` followed
+by the winning `## Root Cause` / `## Background` / `## Alternatives`.
+
+#### 2d. Extract the final output
+
+From the judge's response, take everything starting from the SECOND
+`## Root Cause` (the copied winner). This is the final narrative.
+If the judge output does not contain a clear winner, fall back to
+Agent A's output (arithmetic lens is the most reliable default).
 
 ### Step 3 — Splice the agent output
 
@@ -124,9 +229,9 @@ The Python-written report contains a single-line narrative placeholder:
 > Root Cause / Background / Alternatives are produced by the summarizer subagent. Run `/iis-summarization <path>` via Claude Code to populate this section. When run from the bare CLI the report contains only this placeholder and the technical details below.
 ```
 
-Use the `Edit` tool to replace that **exact line** with the agent's
-output. The match string is stable across runs because the Python
-template always writes the same placeholder.
+Use the `Edit` tool to replace that **exact line** with the final
+narrative from Step 2d. The match string is stable across runs because
+the Python template always writes the same placeholder.
 
 Reply to the user with **only the report path** — no summary, no
 excerpt of the Root Cause / Background / Alternatives, no follow-up

@@ -134,7 +134,30 @@ def _run_iis_impl(
             )
             return result
 
+        # Pre-screen: check for trivial bound conflicts (lb > ub).
+        bound_conflicts = []
+        for v in model.getVars():
+            if v.LB > v.UB + 1e-8:
+                bound_conflicts.append(
+                    f"{v.VarName}: LB={v.LB} > UB={v.UB}"
+                )
+        if bound_conflicts:
+            logger.info(
+                "Pre-screen: found %d variable(s) with LB > UB: %s",
+                len(bound_conflicts),
+                "; ".join(bound_conflicts[:5]),
+            )
+            result.bound_conflicts = bound_conflicts
+
         start = time.perf_counter()
+        num_constrs = model.NumConstrs
+        if num_constrs > 5000:
+            # For large models, try IISMethod=0 (filtering, often faster)
+            model.setParam("IISMethod", 0)
+            logger.info(
+                "Large model (%d constraints): using IISMethod=0 (filtering).",
+                num_constrs,
+            )
         model.computeIIS()
         elapsed = time.perf_counter() - start
         result.elapsed_seconds = elapsed
@@ -144,6 +167,18 @@ def _run_iis_impl(
             result.timed_out = True
             result.error_message = f"computeIIS() hit the {timeout_seconds}s time limit."
             return result
+
+        # Capture IIS bound participation for root-cause analysis.
+        iis_lb_vars = [v.VarName for v in model.getVars() if v.IISLB]
+        iis_ub_vars = [v.VarName for v in model.getVars() if v.IISUB]
+        if iis_lb_vars or iis_ub_vars:
+            logger.info(
+                "IIS includes %d lower-bound(s) and %d upper-bound(s).",
+                len(iis_lb_vars),
+                len(iis_ub_vars),
+            )
+            result.iis_lb_vars = iis_lb_vars
+            result.iis_ub_vars = iis_ub_vars
 
         ilp_path = out_dir / f"{lp_file.stem}_iis.ilp"
         model.write(str(ilp_path))

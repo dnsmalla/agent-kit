@@ -62,6 +62,12 @@ class IISRunResult:
     """True if Gurobi confirmed the IIS is irreducible (IISMinimal=1),
     False if it may contain redundant constraints, None if the attribute
     was unavailable."""
+    bound_conflicts: list[str] = field(default_factory=list)
+    """Variables with LB > UB (trivial infeasibility, no IIS needed)."""
+    iis_lb_vars: list[str] = field(default_factory=list)
+    """Variables whose lower bounds participate in the IIS."""
+    iis_ub_vars: list[str] = field(default_factory=list)
+    """Variables whose upper bounds participate in the IIS."""
 
 
 # ─────────────────────────────────────────────────────────────

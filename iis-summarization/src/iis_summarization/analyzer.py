@@ -29,7 +29,7 @@ import logging
 from dataclasses import dataclass
 from pathlib import Path
 
-from iis_summarization.batch_refiner import BatchRefiner
+from iis_summarization.batch_refiner import BatchRefiner, bisect_refine
 from iis_summarization.classifier import Classifier
 from iis_summarization.constraint_remover import ConstraintRemover, create_modified_lp
 from iis_summarization.deletion_filter import DeletionFilter
@@ -78,7 +78,7 @@ ITERATION_HARD_CAP = 100
 # run add-back refinement directly on the IIS itself to isolate a
 # single root cause. The cap exists because add-back cost is O(|IIS|)
 # feasibility solves on the full LP.
-AGENT_MODE_REFINE_IIS_THRESHOLD = 20
+AGENT_MODE_REFINE_IIS_THRESHOLD = 50
 
 
 @dataclass(frozen=True)
@@ -264,22 +264,23 @@ class Analyzer:
         deletion = DeletionFilterResult(success=False, error_message="Skipped.")
         CHINNECK_SIZE_CUTOFF = 5 * opts.reduce_target
         need_reduction = len(iis_names) > opts.reduce_target
-        chinneck_unhelpful = len(iis_names) > CHINNECK_SIZE_CUTOFF
+        chinneck_feasible = len(iis_names) <= CHINNECK_SIZE_CUTOFF
         use_large_model_filter = (
             opts.large_model_mode or len(iis_names) > opts.large_model_threshold
         )
 
-        # large_model_mode (--fast-mode) forces the fast pipeline regardless
-        # of IIS size — even when |IIS| ≤ reduce_target where no Chinneck
-        # reduction would normally run.
         if not opts.skip_minimize and (need_reduction or use_large_model_filter):
-            if use_large_model_filter:
+            # For any IIS that needs reduction, prefer LargeModelFilter
+            # (QuickXplain-based, O(k*log(n/k))) over Chinneck (O(n)).
+            # Only fall back to Chinneck for small IIS where its O(n)
+            # cost is acceptable and it produces a tighter result.
+            if use_large_model_filter or not chinneck_feasible:
                 logger.info(
                     "Step 4: |IIS|=%d → using LargeModelFilter (threshold=%d, "
                     "fast_mode=%s).",
                     len(iis_names),
                     opts.large_model_threshold,
-                    opts.large_model_mode,
+                    opts.large_model_mode or not chinneck_feasible,
                 )
                 deletion = self._large_model_filter.minimize(
                     lp_file=lp_file,
@@ -298,7 +299,7 @@ class Analyzer:
                     )
                 else:
                     logger.warning("Step 4 (fast) failed: %s", deletion.error_message)
-            elif not chinneck_unhelpful:
+            else:
                 deletion = self._deletion_filter.minimize(
                     lp_file=lp_file,
                     iis_constraint_names=iis_names,
@@ -318,23 +319,6 @@ class Analyzer:
                     )
                 else:
                     logger.warning("Step 4 skipped: %s", deletion.error_message)
-            else:
-                logger.info(
-                    "Step 4: |IIS|=%d > 5×target (%d); Chinneck skipped. "
-                    "Family-collapse will be used to reduce the .ilp.",
-                    len(iis_names),
-                    opts.reduce_target,
-                )
-                deletion = DeletionFilterResult(
-                    success=True,
-                    minimal_iis=iis_names,
-                    dropped_as_redundant=[],
-                    iterations=0,
-                    elapsed_seconds=0.0,
-                    error_message=(
-                        f"Chinneck skipped: |IIS|={len(iis_names)} > 5×target ({opts.reduce_target})."
-                    ),
-                )
         elif not opts.skip_minimize:
             logger.info(
                 "Step 4: |IIS|=%d ≤ target=%d; no reduction needed.",
@@ -576,13 +560,15 @@ class Analyzer:
             )
 
         # Agent-mode direct path: probe the IIS itself.
+        # Two tiers: add-back (O(n)) for ≤50, bisect (O(log n)) for 51-100.
+        BISECT_CEILING = 100
         iis_names = list(parsed.constraints.keys())
-        if len(iis_names) > AGENT_MODE_REFINE_IIS_THRESHOLD:
+        if len(iis_names) > BISECT_CEILING:
             return BatchRefinementResult(
                 success=False,
                 error_message=(
                     f"Skipped (agent-mode, |IIS|={len(iis_names)} > "
-                    f"{AGENT_MODE_REFINE_IIS_THRESHOLD})."
+                    f"{BISECT_CEILING})."
                 ),
             )
         if len(iis_names) <= 1:
@@ -609,17 +595,33 @@ class Analyzer:
             logger.info("Step 3.5 (IIS-direct): %s", msg)
             return BatchRefinementResult(success=False, error_message=msg)
 
-        logger.info(
-            "Step 3.5 (IIS-direct): probing %d IIS constraint(s)",
-            len(iis_names),
-        )
-        refinement = self._batch_refiner.refine(
-            base_lp_file=lp_file,
-            batch=iis_names,
-            parsed_ilp=parsed,
-            work_dir=work_dir,
-            feasibility_timeout=opts.feasibility_timeout,
-        )
+        use_bisect = len(iis_names) > AGENT_MODE_REFINE_IIS_THRESHOLD
+        if use_bisect:
+            logger.info(
+                "Step 3.5 (IIS-direct): bisect refinement on %d IIS constraint(s) "
+                "(> %d threshold for add-back)",
+                len(iis_names),
+                AGENT_MODE_REFINE_IIS_THRESHOLD,
+            )
+            refinement = bisect_refine(
+                base_lp_file=lp_file,
+                batch=iis_names,
+                parsed_ilp=parsed,
+                work_dir=work_dir,
+                feasibility_timeout=opts.feasibility_timeout,
+            )
+        else:
+            logger.info(
+                "Step 3.5 (IIS-direct): add-back refinement on %d IIS constraint(s)",
+                len(iis_names),
+            )
+            refinement = self._batch_refiner.refine(
+                base_lp_file=lp_file,
+                batch=iis_names,
+                parsed_ilp=parsed,
+                work_dir=work_dir,
+                feasibility_timeout=opts.feasibility_timeout,
+            )
         self._log_step35(refinement)
         return refinement
 
