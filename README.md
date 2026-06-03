@@ -5,6 +5,17 @@ development-workflow process-skills (brainstorming, TDD, debugging, planning, co
 and GRID domain skills (IIS diagnosis, LP comparison, optimization advising). Install it in
 any project with no files copied in.
 
+### Skill families in this repo
+
+| Family | Dir | Consumed by | How |
+|---|---|---|---|
+| **Claude Code process-skills** | `skills/` | any Claude Code project | plugin marketplace (below) |
+| **App-runtime prompt-skills** | `runtime/` | Swift apps with a `SkillRunner` (InfiniteBrain, meet-notes/mac, …) | `scripts/sync-runtime.sh` → app's bundled skills dir |
+| *(planned)* agent-loop tools | `agent-tools/` | TS agent-loop apps (meet-notes extension) | loader sync |
+
+The point: **all skills are authored here, in one place.** A consuming system doesn't
+maintain its own skills — it pulls the family its runtime understands from this repo.
+
 ### Which skill source should I use?
 
 | Your project | Skill source |
