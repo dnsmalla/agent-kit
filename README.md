@@ -11,7 +11,11 @@ any project with no files copied in.
 |---|---|---|---|
 | **Claude Code process-skills** | `skills/` | any Claude Code project | plugin marketplace (below) |
 | **App-runtime prompt-skills** | `runtime/` | Swift apps with a `SkillRunner` (InfiniteBrain, meet-notes/mac, …) | `scripts/sync-runtime.sh` → app's bundled skills dir |
-| *(planned)* agent-loop tools | `agent-tools/` | TS agent-loop apps (meet-notes extension) | loader sync |
+| **Agent-loop tools** | `agent-tools/` | TS agent-loop apps (meet-notes extension) | `scripts/sync-agent-tools.sh` → app's skills dir |
+
+> Agent-tool **definitions** (`.md`: name/kind/schema) live here; their **handlers**
+> (the code that executes a `read` tool) stay in the consuming app, resolved by name at
+> load time. Author the definition here; keep the handler with the app.
 
 The point: **all skills are authored here, in one place.** A consuming system doesn't
 maintain its own skills — it pulls the family its runtime understands from this repo.
