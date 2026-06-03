@@ -1,7 +1,7 @@
 {
-  "name": "grid-skills",
-  "description": "GRID optimization skills: IIS diagnosis, LP comparison, mathematical optimization advising, code review, and development workflow patterns",
-  "version": "1.0.0",
+  "name": "skills",
+  "description": "Centralized skill library: development workflow process-skills (brainstorming, TDD, debugging, planning, code review) plus GRID domain skills (IIS diagnosis, LP comparison, optimization advising). One source of truth, installed everywhere.",
+  "version": "1.1.0",
   "author": {
     "name": "Dinesh Malla",
     "email": "malla.dinesh@gridpredict.co.jp"

@@ -1,18 +1,40 @@
-# grid-skills
+# skills
 
-Claude Code plugin for GRID — optimization diagnostics, mathematical problem solving, development workflows, and code review.
+**The central skill system.** One repository, one source of truth — every project/system
+installs from here instead of vendoring its own copies. Contains development-workflow
+process-skills (brainstorming, TDD, debugging, planning, code review) and GRID domain
+skills (IIS diagnosis, LP comparison, optimization advising).
 
-## Installation
+This repo is a **Claude Code plugin marketplace**. A project adds the marketplace once and
+installs the `skills` plugin; the skills are then available globally with **no files copied
+into the project**.
 
-```bash
-# Load for a single session
-claude --plugin-dir ~/Desktop/skills
+## Install in any project (the central way)
 
-# Or install permanently
-claude plugin install --plugin-dir ~/Desktop/skills
+```text
+# 1. Add the marketplace (once per machine)
+/plugin marketplace add dnsmalla/skills
+
+# 2. Install the plugin
+/plugin install skills@dnsmalla-skills
 ```
 
-Restart Claude Code after installation for skills to become available.
+Restart Claude Code afterward. Skills are now available in every session — nothing is
+vendored into the project, so there are no local copies to keep in sync.
+
+To update everywhere: push changes here, then `/plugin marketplace update dnsmalla-skills`.
+
+### Local development
+
+```bash
+# Load the working copy for a single session (for authoring/testing)
+claude --plugin-dir ~/Desktop/skills
+```
+
+### Other tools (Codex / Cursor / .agents)
+
+Those tools don't read Claude Code's marketplace. For them, symlink from this single
+central clone instead of copying — see [`docs/multi-tool.md`](./docs/multi-tool.md).
 
 ## Usage
 
@@ -33,44 +55,44 @@ Skills activate automatically when Claude detects a matching context. You can al
 
 | Skill | Trigger | What It Does |
 |-------|---------|--------------|
-| [iis-summarization](./iis-summarization/) | `.lp` file, "model is infeasible" | IIS computation + Chinneck reduction + plain-language root cause report |
-| [iis-summarization_score](./iis-summarization_score/) | Scored IIS variant | Same pipeline with numeric remediation ranking |
-| [lp-compare](./lp-compare/) | "compare LP", two `.lp` paths | Structured diff of objectives, constraints, and variables |
-| [optimization-advisor](./optimization-advisor/) | "formulation", "solver is slow", "Big-M" | Modeling advice backed by 10 reference files (solvers, decomposition, anti-patterns, benchmarks) |
-| [math-olympiad](./math-olympiad/) | "IMO", "Putnam", "prove this" | Competition math solver with adversarial verification and LaTeX/PDF output |
+| [iis-summarization](./skills/iis-summarization/) | `.lp` file, "model is infeasible" | IIS computation + Chinneck reduction + plain-language root cause report |
+| [iis-summarization_score](./skills/iis-summarization_score/) | Scored IIS variant | Same pipeline with numeric remediation ranking |
+| [lp-compare](./skills/lp-compare/) | "compare LP", two `.lp` paths | Structured diff of objectives, constraints, and variables |
+| [optimization-advisor](./skills/optimization-advisor/) | "formulation", "solver is slow", "Big-M" | Modeling advice backed by 10 reference files (solvers, decomposition, anti-patterns, benchmarks) |
+| [math-olympiad](./skills/math-olympiad/) | "IMO", "Putnam", "prove this" | Competition math solver with adversarial verification and LaTeX/PDF output |
 
 ### Document & Data Processing
 
 | Skill | Trigger | What It Does |
 |-------|---------|--------------|
-| [excel-diff-extractor](./excel-diff-extractor/) | "compare Excel", two files/dirs | Cell-by-cell comparison with bilingual (JP + EN) Markdown summary |
-| [grid-pptx](./grid-pptx/) | "create presentation", "PPTX" | Generate or convert GRID-branded PowerPoint decks |
+| [excel-diff-extractor](./skills/excel-diff-extractor/) | "compare Excel", two files/dirs | Cell-by-cell comparison with bilingual (JP + EN) Markdown summary |
+| [grid-pptx](./skills/grid-pptx/) | "create presentation", "PPTX" | Generate or convert GRID-branded PowerPoint decks |
 
 ### Code Review
 
 | Skill | Trigger | What It Does |
 |-------|---------|--------------|
-| [code-review](./code-review/) | "review this", local diff | 2-agent review (Haiku), memory-cached conventions, max 10 findings |
-| [reviewer](./reviewer/) | PR URL, "review this PR" | 5 parallel Sonnet agents, confidence scoring (80+ threshold), auto-comment |
+| [code-review](./skills/code-review/) | "review this", local diff | 2-agent review (Haiku), memory-cached conventions, max 10 findings |
+| [reviewer](./skills/reviewer/) | PR URL, "review this PR" | 5 parallel Sonnet agents, confidence scoring (80+ threshold), auto-comment |
 
 ### Development Workflows
 
 | Skill | Trigger | What It Does |
 |-------|---------|--------------|
-| [brainstorming](./brainstorming/) | Before building features | Explore intent, requirements, and design before implementation |
-| [writing-plans](./writing-plans/) | Multi-step tasks | Design implementation plans with dependencies and checkpoints |
-| [executing-plans](./executing-plans/) | After writing a plan | Follow a plan step-by-step with progress tracking |
-| [subagent-driven-development](./subagent-driven-development/) | Independent parallel tasks | Execute plan tasks using parallel subagents |
-| [dispatching-parallel-agents](./dispatching-parallel-agents/) | Fan-out work | Patterns for distributing work across subagents |
-| [systematic-debugging](./systematic-debugging/) | Bug investigation | Reproduce, hypothesize, test, fix — structured debugging |
-| [test-driven-development](./test-driven-development/) | Writing tests | Red-green-refactor TDD cycle |
-| [requesting-code-review](./requesting-code-review/) | After completing a task | Dispatch a reviewer subagent to catch issues early |
-| [receiving-code-review](./receiving-code-review/) | When feedback arrives | Handle review feedback with technical rigor |
-| [finishing-a-development-branch](./finishing-a-development-branch/) | Branch ready to merge | Tests, cleanup, commit message, PR creation |
-| [verification-before-completion](./verification-before-completion/) | Before reporting done | Verify changes actually work as intended |
-| [using-git-worktrees](./using-git-worktrees/) | Parallel isolated work | Use git worktrees without stashing |
-| [using-superpowers](./using-superpowers/) | Finding available skills | Discover and invoke the right skill for a task |
-| [writing-skills](./writing-skills/) | Creating new skills | Author, test, and iterate on skills using TDD |
+| [brainstorming](./skills/brainstorming/) | Before building features | Explore intent, requirements, and design before implementation |
+| [writing-plans](./skills/writing-plans/) | Multi-step tasks | Design implementation plans with dependencies and checkpoints |
+| [executing-plans](./skills/executing-plans/) | After writing a plan | Follow a plan step-by-step with progress tracking |
+| [subagent-driven-development](./skills/subagent-driven-development/) | Independent parallel tasks | Execute plan tasks using parallel subagents |
+| [dispatching-parallel-agents](./skills/dispatching-parallel-agents/) | Fan-out work | Patterns for distributing work across subagents |
+| [systematic-debugging](./skills/systematic-debugging/) | Bug investigation | Reproduce, hypothesize, test, fix — structured debugging |
+| [test-driven-development](./skills/test-driven-development/) | Writing tests | Red-green-refactor TDD cycle |
+| [requesting-code-review](./skills/requesting-code-review/) | After completing a task | Dispatch a reviewer subagent to catch issues early |
+| [receiving-code-review](./skills/receiving-code-review/) | When feedback arrives | Handle review feedback with technical rigor |
+| [finishing-a-development-branch](./skills/finishing-a-development-branch/) | Branch ready to merge | Tests, cleanup, commit message, PR creation |
+| [verification-before-completion](./skills/verification-before-completion/) | Before reporting done | Verify changes actually work as intended |
+| [using-git-worktrees](./skills/using-git-worktrees/) | Parallel isolated work | Use git worktrees without stashing |
+| [using-superpowers](./skills/using-superpowers/) | Finding available skills | Discover and invoke the right skill for a task |
+| [writing-skills](./skills/writing-skills/) | Creating new skills | Author, test, and iterate on skills using TDD |
 
 ## Token Efficiency
 
@@ -113,15 +135,19 @@ The IIS from Gurobi can be thousands of constraints. The `--agent-mode` flag run
 ## Plugin Structure
 
 ```
-grid-skills/
+skills/                        ← repo root (a Claude Code marketplace)
   .claude-plugin/
-    plugin.json              # Plugin metadata (name, version, author)
-  <skill-name>/
-    SKILL.md                 # Skill definition with YAML frontmatter (required)
-    references/              # Reference documents loaded on demand
-    scripts/                 # Bundled Python/shell scripts
-    agents/                  # Subagent system prompts
-    evals/                   # Evaluation and trigger test data
+    marketplace.json           # Marketplace manifest (lists the `skills` plugin)
+    plugin.json                # Plugin metadata (name, version, author)
+  skills/                      # All skills live here
+    <skill-name>/
+      SKILL.md                 # Skill definition with YAML frontmatter (required)
+      references/              # Reference documents loaded on demand
+      scripts/                 # Bundled Python/shell scripts
+      agents/                  # Subagent system prompts
+      evals/                   # Evaluation and trigger test data
+  docs/
+    multi-tool.md              # Consuming skills from Codex/Cursor/.agents
 ```
 
 Each `SKILL.md` requires YAML frontmatter with at minimum `name` and `description`:
@@ -142,6 +168,6 @@ git add -A && git commit -m "description of changes"
 git push
 ```
 
-**Creating a new skill:** Create a folder with a `SKILL.md`, add `references/` or `scripts/` as needed, update this README, and restart Claude Code.
+**Creating a new skill:** Create `skills/<name>/SKILL.md` (YAML frontmatter with `name` + `description`), add `references/` or `scripts/` as needed, update this README. Push, then consumers get it via `/plugin marketplace update dnsmalla-skills`.
 
-**Testing a skill:** Invoke with `/skill-name` and verify it triggers correctly. Store test cases in `evals/`.
+**Testing a skill:** Load locally with `claude --plugin-dir ~/Desktop/skills`, invoke `/skill-name`, verify it triggers. Store test cases in `evals/`.

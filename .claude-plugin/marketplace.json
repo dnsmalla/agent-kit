@@ -1,0 +1,18 @@
+{
+  "name": "dnsmalla-skills",
+  "owner": {
+    "name": "Dinesh Malla",
+    "email": "malla.dinesh@gridpredict.co.jp"
+  },
+  "metadata": {
+    "description": "Centralized skill marketplace for all systems — one source of truth for development-workflow and GRID domain skills.",
+    "version": "1.1.0"
+  },
+  "plugins": [
+    {
+      "name": "skills",
+      "source": ".",
+      "description": "Centralized skill library: workflow process-skills (brainstorming, TDD, debugging, planning, code review) + GRID domain skills (IIS, LP compare, optimization advising)."
+    }
+  ]
+}
