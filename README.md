@@ -1,13 +1,21 @@
 # skills
 
-**The central skill system.** One repository, one source of truth — every project/system
-installs from here instead of vendoring its own copies. Contains development-workflow
-process-skills (brainstorming, TDD, debugging, planning, code review) and GRID domain
-skills (IIS diagnosis, LP comparison, optimization advising).
+**Public / standalone skill mirror.** A self-contained Claude Code plugin marketplace of
+development-workflow process-skills (brainstorming, TDD, debugging, planning, code review)
+and GRID domain skills (IIS diagnosis, LP comparison, optimization advising). Install it in
+any project with no files copied in.
 
-This repo is a **Claude Code plugin marketplace**. A project adds the marketplace once and
-installs the `skills` plugin; the skills are then available globally with **no files copied
-into the project**.
+### Which skill source should I use?
+
+| Your project | Skill source |
+|---|---|
+| **Managed by the System Controller** (`auto_sys/*`, `.system-controller/`) | Skills come from the **`environment-settings`** submodule's installer (symlink fan-out across Claude/Codex/Cursor/.agents). That is the internal source of truth — **not** this repo. |
+| **Standalone / not under the System Controller** (or plain Claude Code anywhere) | Use **this repo** — add the marketplace, install the plugin. |
+
+This repo is the public face: the GRID domain skills here are also folded into
+`environment-settings` so System-Controller repos get them too; the workflow skills track
+[obra/superpowers](https://github.com/obra/superpowers). It is a *mirror*, not a replacement
+for the System Controller's broader skill set (rules, per-tool configs, engine scaffold skills).
 
 ## Install in any project (the central way)
 
