@@ -1,0 +1,18 @@
+name: validate
+
+# Lint every skill definition before it can reach a consuming app.
+# Dependency-free (bash only) — mirrors the consuming runtime's rules so a
+# malformed skill fails here instead of being silently dropped at load time.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate skill definitions
+        run: bash scripts/validate.sh
