@@ -7,6 +7,10 @@
 # target untouched — a consuming app keeps its own prompt.md / compose-prompt
 # helpers alongside the synced definitions.
 #
+# A sidecar manifest (.synced-agent-globals) records which files this script
+# manages, so a def removed from central is pruned from the target on the next
+# sync — app-local files (never in the manifest) are never touched.
+#
 # Usage:
 #   scripts/sync-agent-globals.sh <target-global-skills-dir>
 #
@@ -20,11 +24,27 @@ SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)/agent-globals"
 
 TARGET="${1:?usage: sync-agent-globals.sh <target-global-skills-dir>}"
 mkdir -p "$TARGET"
+MANIFEST="$TARGET/.synced-agent-globals"
 
+# Prune defs that were synced previously but no longer exist in central.
+if [ -f "$MANIFEST" ]; then
+  while IFS= read -r old; do
+    [ -n "$old" ] || continue
+    if [ ! -e "$SRC/$old" ] && [ -e "$TARGET/$old" ]; then
+      rm -f "$TARGET/$old"
+      echo "pruned stale agent-global: $old"
+    fi
+  done < "$MANIFEST"
+fi
+
+# Copy current central defs and record the manifest (managed files only).
+: > "$MANIFEST"
 n=0
 for f in "$SRC"/*.md; do
   [ -e "$f" ] || continue
-  cp "$f" "$TARGET/$(basename "$f")"
+  b="$(basename "$f")"
+  cp "$f" "$TARGET/$b"
+  echo "$b" >> "$MANIFEST"
   n=$((n + 1))
 done
 echo "synced $n agent-global tool definitions → $TARGET (app-local files preserved)"
