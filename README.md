@@ -10,12 +10,18 @@ any project with no files copied in.
 | Family | Dir | Consumed by | How |
 |---|---|---|---|
 | **Claude Code process-skills** | `skills/` | any Claude Code project | plugin marketplace (below) |
-| **App-runtime prompt-skills** | `runtime/` | Swift apps with a `SkillRunner` (InfiniteBrain, meet-notes/mac, …) | `scripts/sync-runtime.sh` → app's bundled skills dir |
-| **Agent-loop tools** | `agent-tools/` | TS agent-loop apps (meet-notes extension) | `scripts/sync-agent-tools.sh` → app's skills dir |
+| **App-runtime prompt-skills** | `runtime/` | Swift apps with a `SkillRunner` (InfiniteBrain) | `scripts/sync-runtime.sh` → app's bundled skills dir |
+| **Agent-loop domain tools** | `agent-tools/` | TS agent-loop apps (LLM IDE extension) | `scripts/sync-agent-tools.sh` → app's `internal/skills` dir (mirrored with `--delete`) |
+| **Agent-loop global tools** | `agent-globals/` | TS agent-loop apps (LLM IDE extension) | `scripts/sync-agent-globals.sh` → app's `global` dir (copies the `.md` defs; app-local `prompt.md`/helpers preserved) |
 
-> Agent-tool **definitions** (`.md`: name/kind/schema) live here; their **handlers**
-> (the code that executes a `read` tool) stay in the consuming app, resolved by name at
-> load time. Author the definition here; keep the handler with the app.
+> Tool **definitions** (`.md`: name/kind/schema) live here; their **handlers**
+> (the code that executes a `read`/`write` tool) stay in the consuming app, resolved by
+> name at load time. Author the definition here; keep the handler with the app.
+>
+> **agent-tools vs agent-globals:** `agent-tools/` are *domain* tools (e.g. create-gitlab-issue)
+> that fully mirror into the app's `internal/skills`. `agent-globals/` are the *always-on*
+> agent-loop primitives (ask-internal, ask-subagent, update-file) that sit in the app's
+> `global` dir next to the app's own (non-central) system `prompt.md`.
 
 The point: **all skills are authored here, in one place.** A consuming system doesn't
 maintain its own skills — it pulls the family its runtime understands from this repo.
