@@ -1,9 +1,19 @@
 # Plan — fold `environment-settings` into `skills` ("AI dev-environment kit")
 
-> Status: PROPOSED · Date: 2026-06-05
+> Status: ✅ DONE (2026-06-05) — env_setting retired; kit is the sole AI-config source.
 > Goal: dissolve `env_setting` — drop its Python installer machinery + editor
 > settings, fold its portable content + the one per-project render into `skills`,
 > so a project pulls ONE compact, version-pinned kit. Drift stays handled by pinning.
+>
+> **Outcome:** all phases executed + verified. `skills` carries config/ (per-tool
+> rules — claude/codex `.md`, cursor `.mdc` incl agent-routing — + commands/agents/
+> prompts/settings) + render/ (render.py + render.sh + wizard). System Controller
+> repointed to the kit and the `.env_setting` submodule removed (3 subs: `.skills`,
+> `.auto_system_engine`, `.doc`); 215 committed env_setting dogfood symlinks deleted.
+> affilite adopted the cutover on main (`f6ecad21`) — 0 dangling / 0 env_setting refs,
+> verified on the real host. Final mains: skills `ea59260`, system-controller `af9915a`.
+> Real-host gotchas the scratch tests missed (now handled): cursor `.mdc` rules,
+> `.vscode` links, an upstream-broken `code-reviewer.md`, the bundle's own dogfood config.
 
 ## End state
 
