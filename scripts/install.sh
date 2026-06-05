@@ -69,6 +69,12 @@ tools    = os.environ["TOOLS"].split()
 TOOL_DIR = {"claude": ".claude/skills", "codex": ".codex/skills",
             "cursor": ".cursor/skills", "agents": ".agents/skills",
             "gemini": ".gemini/skills"}
+# Per-tool base for config families (rules/commands/agents live under the base,
+# not under skills/). `agents` (open Agent Skills standard) is skills-only.
+TOOL_BASE = {"claude": ".claude", "codex": ".codex",
+             "cursor": ".cursor", "gemini": ".gemini"}
+# config family -> subdir under the tool base (files linked by basename).
+CONFIG_FAMILY_DIR = {"rule": "rules"}
 
 def parse_list(v):
     v = v.strip()
@@ -76,33 +82,35 @@ def parse_list(v):
         return [x.strip().strip('"').strip("'") for x in v[1:-1].split(",") if x.strip()]
     return [v.strip('"').strip("'")] if v else []
 
-# Line-based parse of the `skills:` block (controlled, uniform format).
-skills, cur, in_skills = [], None, False
+# Line-based parse of the `skills:` and `config:` blocks (controlled format).
+skills, config_items, cur, section = [], [], None, None
+def _flush():
+    global cur
+    if cur and cur.get("id"):
+        (skills if section == "skills" else config_items).append(cur)
+    cur = None
 for raw in open(registry, encoding="utf-8"):
     line = raw.rstrip("\n")
     if not line.strip() or line.lstrip().startswith("#"):
         continue
     if not line.startswith(" "):                      # top-level key
-        in_skills = (line.strip() == "skills:")
-        if cur: skills.append(cur); cur = None
+        _flush()
+        key = line.split(":", 1)[0].strip()
+        section = key if key in ("skills", "config") else None
         continue
-    if not in_skills:
+    if section not in ("skills", "config"):
         continue
     s = line.strip()
     if s.startswith("- "):                            # new record
-        if cur: skills.append(cur)
+        _flush()
         cur = {}
         s = s[2:].strip()
     if cur is None or ":" not in s:
         continue
     k, _, v = s.partition(":")
     k, v = k.strip(), v.strip()
-    if k in ("tools", "stacks"):
-        cur[k] = parse_list(v)
-    else:
-        cur[k] = v
-if cur: skills.append(cur)
-skills = [s for s in skills if s.get("id")]
+    cur[k] = parse_list(v) if k in ("tools", "stacks") else v
+_flush()
 
 def eligible(s, tool):
     if tool not in s.get("tools", []):
@@ -160,5 +168,47 @@ for tool in tools:
     print(f"{tool}: linked {n} skills -> {sub}{extra}")
     total_links += n
 
-print(f"done. {total_links} skill link(s) across {len(tools)} tool(s) from {os.path.basename(repo)}/")
+# --- config families (rules/…) → per-tool subdirs (file links, same filter) -
+for tool in tools:
+    base = TOOL_BASE.get(tool)
+    if not base:
+        continue
+    for fam, subdir in CONFIG_FAMILY_DIR.items():
+        items = [c for c in config_items if c.get("family") == fam and eligible(c, tool)]
+        destdir = os.path.join(target, base, subdir)
+        wantnames = {os.path.basename(c["path"]) for c in items}
+        if not dry and items:
+            if os.path.islink(destdir):
+                os.remove(destdir)
+            os.makedirs(destdir, exist_ok=True)
+        cn = 0
+        for c in items:
+            src = os.path.join(repo, c["path"])
+            base_name = os.path.basename(c["path"])
+            if not os.path.isfile(src):
+                print(f"  ! missing config source: {c['path']}", file=sys.stderr); continue
+            link = os.path.join(destdir, base_name)
+            rel = os.path.relpath(src, destdir)
+            if os.path.lexists(link) and not os.path.islink(link) and not force:
+                print(f"  skip {base}/{subdir}/{base_name} (real file present; use --force)", file=sys.stderr); continue
+            if dry:
+                print(f"  [dry] {base}/{subdir}/{base_name} -> {rel}")
+            else:
+                if os.path.islink(link) or os.path.isfile(link):
+                    os.remove(link)
+                os.symlink(rel, link)
+            cn += 1
+        if prune and os.path.isdir(destdir):
+            for name in os.listdir(destdir):
+                p = os.path.join(destdir, name)
+                if name in wantnames or not os.path.islink(p):
+                    continue
+                if os.path.realpath(p).startswith(repo + os.sep):
+                    if not dry:
+                        os.remove(p)
+        if items:
+            print(f"{tool}: linked {cn} {fam}(s) -> {base}/{subdir}")
+            total_links += cn
+
+print(f"done. {total_links} link(s) across {len(tools)} tool(s) from {os.path.basename(repo)}/")
 PY
