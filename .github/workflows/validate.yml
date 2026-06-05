@@ -14,5 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate skill definitions
+      - name: Validate skill definitions + registry consistency
         run: bash scripts/validate.sh
+      - name: Test installer behaviour (tool/stack filter, prune, symlinks)
+        run: bash scripts/test-install.sh

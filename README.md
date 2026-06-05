@@ -7,6 +7,8 @@ engineering-practice skills, auto-system scaffold/codegen skills, and GRID domai
 by a single [`registry.yaml`](registry.yaml) manifest. Install it in any project via the
 marketplace (no copies) or the manifest-driven [`scripts/install.sh`](scripts/install.sh).
 
+📖 Browse every skill in [`CATALOG.md`](CATALOG.md) · add or change one via [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
 ### Skill families in this repo
 
 | Family | Dir | Consumed by | How |
