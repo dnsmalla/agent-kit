@@ -119,6 +119,10 @@ for tool in tools:
     selected = [s for s in skills if eligible(s, tool)]
     want = {s["id"] for s in selected}
     if not dry:
+        # A consumer may have the whole tool dir as a single dir-symlink (legacy
+        # wiring). Replace it with a real directory of per-skill links.
+        if os.path.islink(dest):
+            os.remove(dest)
         os.makedirs(dest, exist_ok=True)
     n = 0
     for s in selected:
