@@ -1,6 +1,6 @@
 # Consumer Integration Plan — apps that embed skills from `dnsmalla/skills`
 
-> Status: IN PROGRESS · Date: 2026-06-05
+> Status: COMPLETE (Phases 1–5 shipped; Phase 6 deferred by ADR) · Date: 2026-06-05
 
 ## Progress (2026-06-05)
 
@@ -16,9 +16,34 @@
 - ✅ **Phase 4 — drift-guard CI.** `.github/workflows/skills-drift.yml` in both consumers:
   re-sync from central@`.skills-lock` and fail on any diff in the bundled/synced copies
   (app-local files + handlers excluded). Verified locally: lock `ec329db`, checks pass.
-- ⏳ **Phase 5 (manifest-driven sync)** and **Phase 6 (SPM/npm package distribution)** — open.
+- ✅ **Phase 5 — manifest authoritative.** `validate.sh` reverse-check extended to all four
+  families (skills/runtime/agent-tools/agent-globals): any on-disk member without a
+  `registry.yaml` entry fails validation. The sync scripts mirror the dirs and `validate.sh`
+  guarantees dir==manifest, so the manifest is the single contract (no redundant
+  manifest-parsing added to the sync scripts — that would be ceremony).
+- ⛔ **Phase 6 — package distribution: DEFERRED (YAGNI).** Decision below.
 - 🔀 Consumer changes are on `fix/skills-discovery-path` branches (PRs pending), per the
   push-to-feature-branch convention; not merged to the apps' `main`.
+
+### ADR: defer SPM/npm package distribution (2026-06-05)
+
+**Decision:** keep the sync + `.skills-lock` + drift-CI model; do **not** convert the app
+families to published SPM/npm packages now.
+
+**Why:** that model already delivers Phase 6's goals — reproducible (lock-pinned to a central
+SHA), drift-proof (CI re-syncs and diffs), version-pinned (`v2.0.0` tag + `SKILLS_REF`), and
+one-command easy. The package route would add cost without new capability today:
+- **npm:** a public `npm publish` is external-credentialed and irreversible; git-install is
+  functionally what the sync already does. Either way it forces rewriting llm-ide's loader to
+  read from `node_modules` — a production-app change needing a build to verify.
+- **SPM:** the repo is polyglot; InfiniteBrain already bundles `runtime/` as its own SPM
+  resources via sync (cleaner than an extra external dependency). Conversion needs a repo
+  restructure + an app-loader rewrite.
+
+**Revisit when:** a *third* consumer of a family appears, or a consumer must pull skills
+without a git checkout (e.g. a sandboxed CI with no network-git but a package mirror). Then:
+publish `agent-tools`+`agent-globals` as `@dnsmalla/agent-skills` (npm) and ship `runtime/` as
+a Swift resource package, and switch the two app loaders to read from the dependency.
 
 > Goal: make every repo that *embeds* skills (Swift apps, TS agent-loop apps) consume the
 > central repo in a professional, reproducible, drift-proof, easy-to-adopt way — and define
