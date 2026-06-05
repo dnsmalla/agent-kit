@@ -151,11 +151,23 @@ for section, r in records:
         print(f"  ✗ registry: '{rid}' path not found: {path}"); errs += 1
 
 reg_paths = {r.get("path") for _, r in records}
-sk_dir = os.path.join(root, "skills")
-if os.path.isdir(sk_dir):
-    for name in sorted(os.listdir(sk_dir)):
-        if os.path.isdir(os.path.join(sk_dir, name)) and os.path.join("skills", name) not in reg_paths:
-            print(f"  ✗ registry: skills/{name} has no registry entry"); errs += 1
+# Reverse check: every on-disk family member must have a registry entry, so the
+# manifest is the authoritative contract for ALL four families (not just skills/).
+for fam_dir, kind in (("skills", "dir"), ("runtime", "dir"),
+                      ("agent-tools", "md"), ("agent-globals", "md")):
+    d = os.path.join(root, fam_dir)
+    if not os.path.isdir(d):
+        continue
+    for name in sorted(os.listdir(d)):
+        full = os.path.join(d, name)
+        if kind == "dir":
+            if not os.path.isdir(full):
+                continue
+        else:  # flat .md families; _base.md is the fence preamble, not a tool
+            if not name.endswith(".md") or name == "_base.md":
+                continue
+        if os.path.join(fam_dir, name) not in reg_paths:
+            print(f"  ✗ registry: {fam_dir}/{name} has no registry entry"); errs += 1
 print(errs)
 PY
 )
