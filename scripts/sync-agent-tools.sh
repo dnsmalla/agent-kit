@@ -8,7 +8,7 @@
 #   scripts/sync-agent-tools.sh <target-skills-dir>
 #
 # Example (from the meet-notes/llm-ide extension):
-#   ~/Desktop/skills/scripts/sync-agent-tools.sh \
+#   ~/skills/scripts/sync-agent-tools.sh \
 #       ~/Desktop/meet-notes/extension/llm_agent/internal/skills
 #
 # The target dir is REPLACED with the central agent-tools/ contents, so the

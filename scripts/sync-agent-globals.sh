@@ -15,7 +15,7 @@
 #   scripts/sync-agent-globals.sh <target-global-skills-dir>
 #
 # Example (from the meet-notes/llm-ide extension):
-#   ~/Desktop/skills/scripts/sync-agent-globals.sh \
+#   ~/skills/scripts/sync-agent-globals.sh \
 #       ~/Desktop/meet-notes/extension/llm_agent/global
 set -euo pipefail
 

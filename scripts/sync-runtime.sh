@@ -7,7 +7,7 @@
 #   scripts/sync-runtime.sh <target-skills-dir>
 #
 # Example (from InfiniteBrain):
-#   ~/Desktop/skills/scripts/sync-runtime.sh \
+#   ~/skills/scripts/sync-runtime.sh \
 #       ~/Desktop/InfiniteBrain/Sources/InfiniteBrainCore/Resources/skills
 #
 # The target dir is REPLACED with the central runtime/ contents, so the app's
