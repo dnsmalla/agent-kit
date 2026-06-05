@@ -1,6 +1,25 @@
 # Consumer Integration Plan — apps that embed skills from `dnsmalla/skills`
 
-> Status: PROPOSED · Date: 2026-06-05
+> Status: IN PROGRESS · Date: 2026-06-05
+
+## Progress (2026-06-05)
+
+- ✅ **Phase 1 — discovery fix.** `$SKILLS_REPO → ~/skills → ~/Desktop/skills → clone`
+  in InfiniteBrain + llm-ide(meet-notes) sync scripts + central usage docs. Verified:
+  both syncs now resolve `~/skills`, zero drift. (central `main`; consumers on branch
+  `fix/skills-discovery-path`.)
+- ✅ **Phase 2 — unified front-door.** Central `scripts/sync.sh <family> <target>` wraps
+  the three sync scripts. llm-ide's script already syncs globals + supports `SKILLS_REF`
+  (it was the stale `~/llm-ide` clone that lagged, not origin).
+- ✅ **Phase 3 — version pinning.** Central tagged `v2.0.0`. Both consumers write a
+  `.skills-lock` (full synced central SHA) and honor `SKILLS_REF` for reproducible builds.
+- ✅ **Phase 4 — drift-guard CI.** `.github/workflows/skills-drift.yml` in both consumers:
+  re-sync from central@`.skills-lock` and fail on any diff in the bundled/synced copies
+  (app-local files + handlers excluded). Verified locally: lock `ec329db`, checks pass.
+- ⏳ **Phase 5 (manifest-driven sync)** and **Phase 6 (SPM/npm package distribution)** — open.
+- 🔀 Consumer changes are on `fix/skills-discovery-path` branches (PRs pending), per the
+  push-to-feature-branch convention; not merged to the apps' `main`.
+
 > Goal: make every repo that *embeds* skills (Swift apps, TS agent-loop apps) consume the
 > central repo in a professional, reproducible, drift-proof, easy-to-adopt way — and define
 > the contract any *new* system follows to plug in.
