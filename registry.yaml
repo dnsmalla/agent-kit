@@ -17,11 +17,122 @@
 registryVersion: "2.0.0"
 
 
+
 skills:
-  # --- Development workflow / process skills -----------------------
+  # Byte-match curation: tools/stacks reproduce the System Controller host sets
+  # (catalogue 45 -> all tools; scaffold 15 -> .agents only; python_grid 5 -> python-gated;
+  #  GRID-only 9 -> marketplace-only, tools: []). See docs/CENTRALIZATION_PLAN.md.
+  - id: add-code
+    family: scaffold
+    path: skills/add-code
+    tools: [agents]
+    stacks: []
+    version: 1.0.0
+  - id: add-feature
+    family: scaffold
+    path: skills/add-feature
+    tools: [agents]
+    stacks: []
+    version: 1.0.0
+  - id: api-design-versioning
+    family: engineering
+    path: skills/api-design-versioning
+    tools: [claude, cursor, codex, agents]
+    stacks: []
+    version: 1.0.0
+  - id: architecture-decisions
+    family: engineering
+    path: skills/architecture-decisions
+    tools: [claude, cursor, codex, agents]
+    stacks: []
+    version: 1.0.0
   - id: brainstorming
     family: process
     path: skills/brainstorming
+    tools: [claude, cursor, codex, agents]
+    stacks: []
+    version: 1.0.0
+  - id: ci-cd-pipelines
+    family: engineering
+    path: skills/ci-cd-pipelines
+    tools: [claude, cursor, codex, agents]
+    stacks: []
+    version: 1.0.0
+  - id: code-review
+    family: review
+    path: skills/code-review
+    tools: []
+    stacks: []
+    version: 1.0.0
+  - id: code-review-pro
+    family: review
+    path: skills/code-review-pro
+    tools: [claude, cursor, codex, agents]
+    stacks: []
+    version: 1.0.0
+  - id: color-selection
+    family: engineering
+    path: skills/color-selection
+    tools: [claude, cursor, codex, agents]
+    stacks: []
+    version: 1.0.0
+  - id: configure-app-settings
+    family: scaffold
+    path: skills/configure-app-settings
+    tools: [agents]
+    stacks: []
+    version: 1.0.0
+  - id: configure-auth
+    family: scaffold
+    path: skills/configure-auth
+    tools: [agents]
+    stacks: []
+    version: 1.0.0
+  - id: configure-backend
+    family: scaffold
+    path: skills/configure-backend
+    tools: [agents]
+    stacks: []
+    version: 1.0.0
+  - id: configure-database
+    family: scaffold
+    path: skills/configure-database
+    tools: [agents]
+    stacks: []
+    version: 1.0.0
+  - id: data-etl
+    family: engineering
+    path: skills/data-etl
+    tools: [claude, cursor, codex, agents]
+    stacks: []
+    version: 1.0.0
+  - id: db-migrations
+    family: engineering
+    path: skills/db-migrations
+    tools: [claude, cursor, codex, agents]
+    stacks: []
+    version: 1.0.0
+  - id: debugging-triage
+    family: engineering
+    path: skills/debugging-triage
+    tools: [claude, cursor, codex, agents]
+    stacks: []
+    version: 1.0.0
+  - id: dependency-upgrades
+    family: engineering
+    path: skills/dependency-upgrades
+    tools: [claude, cursor, codex, agents]
+    stacks: []
+    version: 1.0.0
+  - id: deploy-prod
+    family: scaffold
+    path: skills/deploy-prod
+    tools: [agents]
+    stacks: []
+    version: 1.0.0
+  - id: devops-infra
+    family: engineering
+    path: skills/devops-infra
     tools: [claude, cursor, codex, agents]
     stacks: []
     version: 1.0.0
@@ -30,6 +141,48 @@ skills:
     path: skills/dispatching-parallel-agents
     tools: [claude, cursor, codex, agents]
     stacks: []
+    version: 1.0.0
+  - id: docs-concise
+    family: engineering
+    path: skills/docs-concise
+    tools: [claude, cursor, codex, agents]
+    stacks: []
+    version: 1.0.0
+  - id: docstrings
+    family: domain
+    path: skills/docstrings
+    tools: [claude, cursor, codex, agents]
+    stacks: [python]
+    version: 1.0.0
+  - id: documentation
+    family: scaffold
+    path: skills/documentation
+    tools: [agents]
+    stacks: []
+    version: 1.0.0
+  - id: environment-audit
+    family: engineering
+    path: skills/environment-audit
+    tools: [claude, cursor, codex, agents]
+    stacks: []
+    version: 1.0.0
+  - id: error_handling
+    family: domain
+    path: skills/error_handling
+    tools: [claude, cursor, codex, agents]
+    stacks: [python]
+    version: 1.0.0
+  - id: excel-diff-extractor
+    family: domain
+    path: skills/excel-diff-extractor
+    tools: []
+    stacks: []
+    version: 1.0.0
+  - id: excel_io
+    family: domain
+    path: skills/excel_io
+    tools: [claude, cursor, codex, agents]
+    stacks: [python]
     version: 1.0.0
   - id: executing-plans
     family: process
@@ -43,9 +196,105 @@ skills:
     tools: [claude, cursor, codex, agents]
     stacks: []
     version: 1.0.0
+  - id: frontend-ux
+    family: engineering
+    path: skills/frontend-ux
+    tools: [claude, cursor, codex, agents]
+    stacks: []
+    version: 1.0.0
+  - id: grid-pptx
+    family: domain
+    path: skills/grid-pptx
+    tools: []
+    stacks: []
+    version: 1.0.0
+  - id: gurobi_params
+    family: domain
+    path: skills/gurobi_params
+    tools: [claude, cursor, codex, agents]
+    stacks: [python]
+    version: 1.0.0
+  - id: iis-summarization
+    family: domain
+    path: skills/iis-summarization
+    tools: []
+    stacks: []
+    version: 1.0.0
+  - id: iis-summarization-score
+    family: domain
+    path: skills/iis-summarization_score
+    tools: []
+    stacks: []
+    version: 1.0.0
+  - id: incident-response
+    family: engineering
+    path: skills/incident-response
+    tools: [claude, cursor, codex, agents]
+    stacks: []
+    version: 1.0.0
+  - id: lp-compare
+    family: domain
+    path: skills/lp-compare
+    tools: []
+    stacks: []
+    version: 1.0.0
+  - id: math-olympiad
+    family: domain
+    path: skills/math-olympiad
+    tools: []
+    stacks: []
+    version: 0.1.0
+  - id: mirror-web-to-native
+    family: scaffold
+    path: skills/mirror-web-to-native
+    tools: [agents]
+    stacks: []
+    version: 1.0.0
+  - id: model-api-contract
+    family: scaffold
+    path: skills/model-api-contract
+    tools: [agents]
+    stacks: []
+    version: 1.0.0
   - id: multi-agent-orchestration
     family: process
     path: skills/multi-agent-orchestration
+    tools: [claude, cursor, codex, agents]
+    stacks: []
+    version: 1.0.0
+  - id: new-app-bootstrap
+    family: scaffold
+    path: skills/new-app-bootstrap
+    tools: [agents]
+    stacks: []
+    version: 1.0.0
+  - id: observability-logging
+    family: engineering
+    path: skills/observability-logging
+    tools: [claude, cursor, codex, agents]
+    stacks: []
+    version: 1.0.0
+  - id: optimization-advisor
+    family: domain
+    path: skills/optimization-advisor
+    tools: []
+    stacks: []
+    version: 1.0.0
+  - id: performance-budget
+    family: scaffold
+    path: skills/performance-budget
+    tools: [agents]
+    stacks: []
+    version: 1.0.0
+  - id: performance-opt
+    family: engineering
+    path: skills/performance-opt
+    tools: [claude, cursor, codex, agents]
+    stacks: []
+    version: 1.0.0
+  - id: python-standards
+    family: domain
+    path: skills/python-standards
     tools: [claude, cursor, codex, agents]
     stacks: []
     version: 1.0.0
@@ -55,174 +304,36 @@ skills:
     tools: [claude, cursor, codex, agents]
     stacks: []
     version: 1.0.0
+  - id: refactor-safe
+    family: engineering
+    path: skills/refactor-safe
+    tools: [claude, cursor, codex, agents]
+    stacks: []
+    version: 1.0.0
+  - id: release-management
+    family: engineering
+    path: skills/release-management
+    tools: [claude, cursor, codex, agents]
+    stacks: []
+    version: 1.0.0
   - id: requesting-code-review
     family: process
     path: skills/requesting-code-review
     tools: [claude, cursor, codex, agents]
     stacks: []
     version: 1.0.0
-  - id: subagent-driven-development
-    family: process
-    path: skills/subagent-driven-development
-    tools: [claude, cursor, codex, agents]
-    stacks: []
-    version: 1.0.0
-  - id: systematic-debugging
-    family: process
-    path: skills/systematic-debugging
-    tools: [claude, cursor, codex, agents]
-    stacks: []
-    version: 1.0.0
-  - id: test-driven-development
-    family: process
-    path: skills/test-driven-development
-    tools: [claude, cursor, codex, agents]
-    stacks: []
-    version: 1.0.0
-  - id: using-git-worktrees
-    family: process
-    path: skills/using-git-worktrees
-    tools: [claude, cursor, codex, agents]
-    stacks: []
-    version: 1.0.0
-  - id: using-superpowers
-    family: process
-    path: skills/using-superpowers
-    tools: [claude, cursor, codex, agents]
-    stacks: []
-    version: 1.0.0
-  - id: verification-before-completion
-    family: process
-    path: skills/verification-before-completion
-    tools: [claude, cursor, codex, agents]
-    stacks: []
-    version: 1.0.0
-  - id: writing-plans
-    family: process
-    path: skills/writing-plans
-    tools: [claude, cursor, codex, agents]
-    stacks: []
-    version: 1.0.0
-  - id: writing-skills
-    family: process
-    path: skills/writing-skills
-    tools: [claude, cursor, codex, agents]
-    stacks: []
-    version: 1.0.0
-
-  # --- Code review -------------------------------------------------
-  - id: code-review
-    family: review
-    path: skills/code-review
-    tools: [claude]
-    stacks: []
-    version: 1.0.0
-  - id: code-review-pro
-    family: review
-    path: skills/code-review-pro
-    tools: [claude, cursor, codex, agents]
-    stacks: []
-    version: 1.0.0
   - id: reviewer
     family: review
     path: skills/reviewer
-    tools: [claude]
+    tools: []
     stacks: []
     version: 1.0.0
-
-  # --- Scaffold / codegen (from auto-system) -----------------------
-  - id: add-code
-    family: scaffold
-    path: skills/add-code
-    tools: [claude, cursor]
+  - id: security-review
+    family: engineering
+    path: skills/security-review
+    tools: [claude, cursor, codex, agents]
     stacks: []
     version: 1.0.0
-  - id: add-feature
-    family: scaffold
-    path: skills/add-feature
-    tools: [claude, cursor]
-    stacks: []
-    version: 1.0.0
-  - id: configure-app-settings
-    family: scaffold
-    path: skills/configure-app-settings
-    tools: [claude, cursor]
-    stacks: []
-    version: 1.0.0
-  - id: configure-auth
-    family: scaffold
-    path: skills/configure-auth
-    tools: [claude, cursor]
-    stacks: []
-    version: 1.0.0
-  - id: configure-backend
-    family: scaffold
-    path: skills/configure-backend
-    tools: [claude, cursor]
-    stacks: []
-    version: 1.0.0
-  - id: configure-database
-    family: scaffold
-    path: skills/configure-database
-    tools: [claude, cursor]
-    stacks: []
-    version: 1.0.0
-  - id: deploy-prod
-    family: scaffold
-    path: skills/deploy-prod
-    tools: [claude, cursor]
-    stacks: []
-    version: 1.0.0
-  - id: documentation
-    family: scaffold
-    path: skills/documentation
-    tools: [claude, cursor]
-    stacks: []
-    version: 1.0.0
-  - id: mirror-web-to-native
-    family: scaffold
-    path: skills/mirror-web-to-native
-    tools: [claude, cursor]
-    stacks: []
-    version: 1.0.0
-  - id: model-api-contract
-    family: scaffold
-    path: skills/model-api-contract
-    tools: [claude, cursor]
-    stacks: []
-    version: 1.0.0
-  - id: new-app-bootstrap
-    family: scaffold
-    path: skills/new-app-bootstrap
-    tools: [claude, cursor]
-    stacks: []
-    version: 1.0.0
-  - id: performance-budget
-    family: scaffold
-    path: skills/performance-budget
-    tools: [claude, cursor]
-    stacks: []
-    version: 1.0.0
-  - id: structure-setup
-    family: scaffold
-    path: skills/structure-setup
-    tools: [claude, cursor]
-    stacks: []
-    version: 1.0.0
-  - id: upgrade-system
-    family: scaffold
-    path: skills/upgrade-system
-    tools: [claude, cursor]
-    stacks: []
-    version: 1.0.0
-  - id: use-memory
-    family: scaffold
-    path: skills/use-memory
-    tools: [claude, cursor]
-    stacks: []
-    version: 1.0.0
-
-  # --- System & slash-command skills -------------------------------
   - id: source-command-plan
     family: command
     path: skills/source-command-plan
@@ -259,6 +370,18 @@ skills:
     tools: [claude, cursor, codex, agents]
     stacks: []
     version: 1.0.0
+  - id: structure-setup
+    family: scaffold
+    path: skills/structure-setup
+    tools: [agents]
+    stacks: []
+    version: 1.0.0
+  - id: subagent-driven-development
+    family: process
+    path: skills/subagent-driven-development
+    tools: [claude, cursor, codex, agents]
+    stacks: []
+    version: 1.0.0
   - id: system-review
     family: command
     path: skills/system-review
@@ -271,193 +394,15 @@ skills:
     tools: [claude, cursor, codex, agents]
     stacks: []
     version: 1.0.0
-
-  # --- Domain skills (optimization, python, documents) -------------
-  - id: docstrings
-    family: domain
-    path: skills/docstrings
-    tools: [claude, cursor, codex, agents]
-    stacks: [python]
-    version: 1.0.0
-  - id: error_handling
-    family: domain
-    path: skills/error_handling
-    tools: [claude, cursor, codex, agents]
-    stacks: [python]
-    version: 1.0.0
-  - id: excel-diff-extractor
-    family: domain
-    path: skills/excel-diff-extractor
-    tools: [claude]
-    stacks: []
-    version: 1.0.0
-  - id: excel_io
-    family: domain
-    path: skills/excel_io
-    tools: [claude, cursor, codex, agents]
-    stacks: [python]
-    version: 1.0.0
-  - id: grid-pptx
-    family: domain
-    path: skills/grid-pptx
-    tools: [claude]
-    stacks: []
-    version: 1.0.0
-  - id: gurobi_params
-    family: domain
-    path: skills/gurobi_params
-    tools: [claude, cursor, codex, agents]
-    stacks: [python]
-    version: 1.0.0
-  - id: iis-summarization
-    family: domain
-    path: skills/iis-summarization
-    tools: [claude]
-    stacks: [python]
-    version: 1.0.0
-  - id: iis-summarization-score
-    family: domain
-    path: skills/iis-summarization_score
-    tools: [claude]
-    stacks: [python]
-    version: 1.0.0
-  - id: lp-compare
-    family: domain
-    path: skills/lp-compare
-    tools: [claude]
-    stacks: [python]
-    version: 1.0.0
-  - id: math-olympiad
-    family: domain
-    path: skills/math-olympiad
-    tools: [claude]
-    stacks: []
-    version: 0.1.0
-  - id: optimization-advisor
-    family: domain
-    path: skills/optimization-advisor
-    tools: [claude]
-    stacks: [python]
-    version: 1.0.0
-  - id: python-standards
-    family: domain
-    path: skills/python-standards
+  - id: systematic-debugging
+    family: process
+    path: skills/systematic-debugging
     tools: [claude, cursor, codex, agents]
     stacks: []
     version: 1.0.0
-  - id: type_hints
-    family: domain
-    path: skills/type_hints
-    tools: [claude, cursor, codex, agents]
-    stacks: [python]
-    version: 1.0.0
-
-  # --- Engineering practice skills ---------------------------------
-  - id: api-design-versioning
-    family: engineering
-    path: skills/api-design-versioning
-    tools: [claude, cursor, codex, agents]
-    stacks: []
-    version: 1.0.0
-  - id: architecture-decisions
-    family: engineering
-    path: skills/architecture-decisions
-    tools: [claude, cursor, codex, agents]
-    stacks: []
-    version: 1.0.0
-  - id: ci-cd-pipelines
-    family: engineering
-    path: skills/ci-cd-pipelines
-    tools: [claude, cursor, codex, agents]
-    stacks: []
-    version: 1.0.0
-  - id: color-selection
-    family: engineering
-    path: skills/color-selection
-    tools: [claude, cursor, codex, agents]
-    stacks: []
-    version: 1.0.0
-  - id: data-etl
-    family: engineering
-    path: skills/data-etl
-    tools: [claude, cursor, codex, agents]
-    stacks: []
-    version: 1.0.0
-  - id: db-migrations
-    family: engineering
-    path: skills/db-migrations
-    tools: [claude, cursor, codex, agents]
-    stacks: []
-    version: 1.0.0
-  - id: debugging-triage
-    family: engineering
-    path: skills/debugging-triage
-    tools: [claude, cursor, codex, agents]
-    stacks: []
-    version: 1.0.0
-  - id: dependency-upgrades
-    family: engineering
-    path: skills/dependency-upgrades
-    tools: [claude, cursor, codex, agents]
-    stacks: []
-    version: 1.0.0
-  - id: devops-infra
-    family: engineering
-    path: skills/devops-infra
-    tools: [claude, cursor, codex, agents]
-    stacks: []
-    version: 1.0.0
-  - id: docs-concise
-    family: engineering
-    path: skills/docs-concise
-    tools: [claude, cursor, codex, agents]
-    stacks: []
-    version: 1.0.0
-  - id: environment-audit
-    family: engineering
-    path: skills/environment-audit
-    tools: [claude, cursor, codex, agents]
-    stacks: []
-    version: 1.0.0
-  - id: frontend-ux
-    family: engineering
-    path: skills/frontend-ux
-    tools: [claude, cursor, codex, agents]
-    stacks: []
-    version: 1.0.0
-  - id: incident-response
-    family: engineering
-    path: skills/incident-response
-    tools: [claude, cursor, codex, agents]
-    stacks: []
-    version: 1.0.0
-  - id: observability-logging
-    family: engineering
-    path: skills/observability-logging
-    tools: [claude, cursor, codex, agents]
-    stacks: []
-    version: 1.0.0
-  - id: performance-opt
-    family: engineering
-    path: skills/performance-opt
-    tools: [claude, cursor, codex, agents]
-    stacks: []
-    version: 1.0.0
-  - id: refactor-safe
-    family: engineering
-    path: skills/refactor-safe
-    tools: [claude, cursor, codex, agents]
-    stacks: []
-    version: 1.0.0
-  - id: release-management
-    family: engineering
-    path: skills/release-management
-    tools: [claude, cursor, codex, agents]
-    stacks: []
-    version: 1.0.0
-  - id: security-review
-    family: engineering
-    path: skills/security-review
+  - id: test-driven-development
+    family: process
+    path: skills/test-driven-development
     tools: [claude, cursor, codex, agents]
     stacks: []
     version: 1.0.0
@@ -467,9 +412,57 @@ skills:
     tools: [claude, cursor, codex, agents]
     stacks: []
     version: 1.0.0
+  - id: type_hints
+    family: domain
+    path: skills/type_hints
+    tools: [claude, cursor, codex, agents]
+    stacks: [python]
+    version: 1.0.0
+  - id: upgrade-system
+    family: scaffold
+    path: skills/upgrade-system
+    tools: [agents]
+    stacks: []
+    version: 1.0.0
+  - id: use-memory
+    family: scaffold
+    path: skills/use-memory
+    tools: [agents]
+    stacks: []
+    version: 1.0.0
+  - id: using-git-worktrees
+    family: process
+    path: skills/using-git-worktrees
+    tools: [claude, cursor, codex, agents]
+    stacks: []
+    version: 1.0.0
+  - id: using-superpowers
+    family: process
+    path: skills/using-superpowers
+    tools: [claude, cursor, codex, agents]
+    stacks: []
+    version: 1.0.0
+  - id: verification-before-completion
+    family: process
+    path: skills/verification-before-completion
+    tools: [claude, cursor, codex, agents]
+    stacks: []
+    version: 1.0.0
   - id: web-design
     family: engineering
     path: skills/web-design
+    tools: [claude, cursor, codex, agents]
+    stacks: []
+    version: 1.0.0
+  - id: writing-plans
+    family: process
+    path: skills/writing-plans
+    tools: [claude, cursor, codex, agents]
+    stacks: []
+    version: 1.0.0
+  - id: writing-skills
+    family: process
+    path: skills/writing-skills
     tools: [claude, cursor, codex, agents]
     stacks: []
     version: 1.0.0
