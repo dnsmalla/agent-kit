@@ -67,7 +67,8 @@ dry      = os.environ["DRYRUN"] == "1"
 tools    = os.environ["TOOLS"].split()
 
 TOOL_DIR = {"claude": ".claude/skills", "codex": ".codex/skills",
-            "cursor": ".cursor/skills", "agents": ".agents/skills"}
+            "cursor": ".cursor/skills", "agents": ".agents/skills",
+            "gemini": ".gemini/skills"}
 
 def parse_list(v):
     v = v.strip()
