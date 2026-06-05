@@ -1,0 +1,24 @@
+# Stack-applicability manifest for Cursor .mdc rule files.
+#
+# Mirrors the manifest format used in modules/claude_code/rules/_manifest.yaml
+# and modules/codex/rules/_manifest.yaml. The setup_cursor_mdc_rules installer
+# reads this file and installs only the rules whose declared stacks include
+# `all` or any active stack from the project's .auto_system/system.yaml.
+#
+# Stacks correspond to system.yaml `platforms[*].language`:
+#   python | swift | typescript | nodejs | kotlin | go | rust | …
+#
+# Files not listed below fall through to "always install" for back-compat.
+rules:
+  agent-routing.mdc:                { stacks: [all] }
+  orchestration_policy.mdc:         { stacks: [all] }
+  response_optimization.mdc:        { stacks: [all] }
+
+  # GRID/Japanese power-grid optimization domain — Python-only
+  coding_rule_all.mdc:              { stacks: [python] }
+  guideline_jp_2_module-design.mdc: { stacks: [python] }
+  new_design_policy.mdc:            { stacks: [python] }
+  task_rule.mdc:                    { stacks: [python] }
+
+  # Swift / iOS-native — no rules yet. Drop new files here:
+  # example_swift_rule.mdc:         { stacks: [swift] }

@@ -246,5 +246,28 @@ for tool in tools:
         total_links += 1
         print(f"{tool}: linked settings.json -> {base}/settings.json")
 
+# --- migration sweep: drop stale links into the retired .env_setting ---------
+# A host migrating off env_setting keeps symlinks pointing into the now-removed
+# submodule (e.g. .codex/config.yaml, old .cursor/rules/*). They're broken and
+# --prune above only removes kit-pointing links, so sweep them here.
+swept = 0
+for tool in tools:
+    base = TOOL_BASE.get(tool)
+    if not base:
+        continue
+    bdir = os.path.join(target, base)
+    if not os.path.isdir(bdir):
+        continue
+    for root, dirs, files in os.walk(bdir):
+        for name in list(dirs) + files:
+            p = os.path.join(root, name)
+            if os.path.islink(p) and not os.path.exists(p) \
+               and ".env_setting" in os.readlink(p):
+                if not dry:
+                    os.remove(p)
+                swept += 1
+if swept:
+    print(f"swept {swept} stale .env_setting link(s)")
+
 print(f"done. {total_links} link(s) across {len(tools)} tool(s) from {os.path.basename(repo)}/")
 PY

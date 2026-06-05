@@ -1,0 +1,56 @@
+---
+description: Auto-system task router — pair with orchestration_policy. Use for scaffold, sync, structure, mirror, and System Controller workflows.
+alwaysApply: true
+---
+
+# Agent routing (auto-system)
+
+**NOTE:** This file is **Tier A — *what*** (see **`orchestration_policy.mdc` §0**). **Read the right `SKILL.md` here *before* large plans or implementation.** **Tier B** is orchestration: classify → plan → implement → verify.
+
+**Relationship to orchestration:** After you finish Tier A with this file + **`SKILL.md`**, continue with **`.cursor/rules/orchestration_policy.mdc`**: **§0** (*System-related prompts — mandatory pipeline*) for **discover → brief → classify → plan → specialists → verify**. Do **not** skip this router for scaffold / parity / multi-platform / blueprint / **system** tasks.
+
+**Before planning or coding**, choose the specialist skill that best matches:
+
+| Task Type | Skill | Use When |
+|-----------|-------|----------|
+| **Structure / Setup** | `/structure-setup` | Scaffolding, config, folders, new platforms |
+| **Refactor** | `/refactor` | Improve code without changing behavior |
+| **Add Code** | `/add-code` | New features, pages, API endpoints |
+| **Mirror Web→Native** | `/mirror-web-to-native` | Port web feature to iOS/Android, **or audit Web vs iOS parity** |
+| **Documentation** | `/documentation` | README, docs, comments, docstrings |
+
+### Where to read each `SKILL.md` (this monorepo)
+
+| Skill | Primary path (read this file) |
+| ----- | ----------------------------- |
+| **mirror-web-to-native** | **`.cursor/skills/mirror-web-to-native/SKILL.md`** (same as **`.agents/skills/...`**) |
+| **structure-setup** | **`.agents/skills/structure-setup/SKILL.md`** |
+| **add-code** | **`.agents/skills/add-code/SKILL.md`** |
+| **refactor-safe** | **`.agents/skills/refactor-safe/SKILL.md`** |
+| **documentation** | **`.agents/skills/documentation/SKILL.md`** |
+
+### Web vs iOS (or parity) — auto-system is here
+
+Orchestration alone does **not** list screen-level steps. For **parity checks** or **native ports**, **read** **`.cursor/skills/mirror-web-to-native/SKILL.md`** (same as **`.agents/skills/mirror-web-to-native/SKILL.md`**) and follow its **Mandatory read order**. Repo paths that work **without** a local `.auto_system/` folder:
+
+| Artifact | Path |
+| -------- | ---- |
+| Cascade + layout | **`AGENT_GUIDE.md`** (root) |
+| Feature matrix | **`MIRRORING_PLAN.md`** (root) |
+| Parity checklist + component mapping | **`.system-controller/submodules/.auto_system_engine/docs/MIRRORING_PARITY_GUIDE.md`** |
+| Phase rules (Web → iOS → Android) | **`.system-controller/submodules/.auto_system_engine/docs/CASCADE_STRATEGY.md`** |
+
+Do **not** assume auto-system is missing only because **`.auto_system/`** is absent (it is often gitignored). The submodule paths above are the **canonical** mirroring docs for this workspace.
+
+## How to Use
+
+- **Type `/`** in Agent chat and pick the skill, or
+- **Let the agent choose** — skills use implicit invocation; the agent picks the right one from your request.
+
+## Examples
+
+- "Add a new settings page" → use **add-code** (or agent will pick it)
+- "Port the referrals page to iOS" → use **mirror-web-to-native**
+- "Extract this into a reusable component" → use **refactor**
+- "Create the folder structure for a new module" → use **structure-setup**
+- "Document this API endpoint" → use **documentation**

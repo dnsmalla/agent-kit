@@ -502,42 +502,85 @@ config:
   - id: rule-orchestration-policy
     family: rule
     path: config/rules/orchestration_policy.md
-    tools: [claude, codex, cursor, gemini]
+    tools: [claude, codex, gemini]
     stacks: []
     version: 1.0.0
   - id: rule-response-optimization
     family: rule
     path: config/rules/response_optimization.md
-    tools: [claude, codex, cursor, gemini]
+    tools: [claude, codex, gemini]
     stacks: []
     version: 1.0.0
   - id: rule-readme
     family: rule
     path: config/rules/README.md
-    tools: [claude, codex, cursor, gemini]
+    tools: [claude, codex, gemini]
     stacks: []
     version: 1.0.0
   - id: rule-coding-all
     family: rule
     path: config/rules/coding_rule_all.md
-    tools: [claude, codex, cursor, gemini]
+    tools: [claude, codex, gemini]
     stacks: [python]
     version: 1.0.0
   - id: rule-module-design
     family: rule
     path: config/rules/guideline_jp_2_module-design.md
-    tools: [claude, codex, cursor, gemini]
+    tools: [claude, codex, gemini]
     stacks: [python]
     version: 1.0.0
   - id: rule-design-policy
     family: rule
     path: config/rules/new_design_policy.md
-    tools: [claude, codex, cursor, gemini]
+    tools: [claude, codex, gemini]
     stacks: [python]
     version: 1.0.0
   - id: rule-task
     family: rule
     path: config/rules/task_rule.md
-    tools: [claude, codex, cursor, gemini]
+    tools: [claude, codex, gemini]
+    stacks: [python]
+    version: 1.0.0
+  # Cursor rules (.mdc format) — cursor only; .md set above serves claude/codex/gemini.
+  - id: crule-agent-routing
+    family: rule
+    path: config/rules-cursor/agent-routing.mdc
+    tools: [cursor]
+    stacks: []
+    version: 1.0.0
+  - id: crule-orchestration-policy
+    family: rule
+    path: config/rules-cursor/orchestration_policy.mdc
+    tools: [cursor]
+    stacks: []
+    version: 1.0.0
+  - id: crule-response-optimization
+    family: rule
+    path: config/rules-cursor/response_optimization.mdc
+    tools: [cursor]
+    stacks: []
+    version: 1.0.0
+  - id: crule-coding-all
+    family: rule
+    path: config/rules-cursor/coding_rule_all.mdc
+    tools: [cursor]
+    stacks: [python]
+    version: 1.0.0
+  - id: crule-module-design
+    family: rule
+    path: config/rules-cursor/guideline_jp_2_module-design.mdc
+    tools: [cursor]
+    stacks: [python]
+    version: 1.0.0
+  - id: crule-design-policy
+    family: rule
+    path: config/rules-cursor/new_design_policy.mdc
+    tools: [cursor]
+    stacks: [python]
+    version: 1.0.0
+  - id: crule-task
+    family: rule
+    path: config/rules-cursor/task_rule.mdc
+    tools: [cursor]
     stacks: [python]
     version: 1.0.0

@@ -1,0 +1,212 @@
+---
+description: Shared orchestration for Cursor, Claude Code, Codex—plus env_setting and auto-system alignment (classification, stages, verification).
+alwaysApply: true
+---
+
+# Orchestration policy (all AI tools)
+
+**Audience:** Every AI agent working on this repository—**Cursor**, **Claude Code**, **OpenAI Codex**, and automation driven by **System Controller** (environment-settings + auto-system).
+
+**Relationship to the master entry:** This file **operationalizes** the **Canonical prompt path** described in **`ai/MASTER.md`** and loaded via **`.cursorrules`** (composite), **`CLAUDE.md`**, or **`AGENTS.md`**. Do not bypass that chain with ad-hoc shortcuts.
+
+## Ecosystem layers (use together)
+
+| Layer | Role |
+| ----- | ---- |
+| **Master entry** | `MASTER.md` / `CLAUDE.md` / `AGENTS.md` + composite `.cursorrules` — project context, standards, tool tables. |
+| **Environment-settings** | `.cursor/rules/*.mdc`, `.cursor/skills/`, `.agents/skills/`, and tool modules (`.claude/`, `.codex/`) — enforce coding and design rules. |
+| **This policy** | How to **classify** work, **stage** execution, **route** to skills/subagents, and **verify** before claiming done. |
+| **Auto-system** | **`AGENT_GUIDE.md`** (repo root), **`.cursor/rules/agent-routing.mdc`**, optional **`.auto_system/system.yaml`** — blueprint, platform cascade, scaffolding skills (`/structure-setup`, `/add-code`, `/refactor`, `/mirror-web-to-native`, `/documentation`). |
+
+## 0. Order of operations — auto-system (*what*) **before** orchestration (*how*)
+
+### §0 pre — Agent memory (read first, always)
+
+Before Tier A, agents MUST read `.auto_system/memory/` (when it exists). Memory is a durable, file-based store — facts, decisions, preferences, skill-usage ranks — so each session does not re-derive what the last one established.
+
+**Read order (cheap → expensive, ~1–2k tokens total):**
+
+1. `.auto_system/memory/facts.md` — authoritative snapshot (engine, entities, platforms, auth summary, last compliance). **Always read.**
+2. `.auto_system/memory/skill-affinity.md` — top-20 skills that have fired here. Bias initial skill-description loading toward these.
+3. `.auto_system/memory/preferences.md` — stable conventions (package manager, deploy target, editor). Avoid re-asking the user.
+4. `.auto_system/memory/activity.md` — recent journal entries. Skim the last ~10 before assuming current state.
+5. `.auto_system/memory/decisions.md` — consult only when a design choice is being questioned.
+
+If the directory is absent (new project), treat as informational and fall back to normal Tier A discovery. Do not block.
+
+**Write rules** (use `./master.sh memory …` — never hand-edit the files):
+- Architectural decision made → `memory add-decision "<msg>" --why "<rationale>"`
+- User stated a stable preference → `memory prefer <key> <value>`
+- System state changed materially → already auto-recorded by `compliance` / `generate:templates` / `generate:database`.
+- A skill fired and completed → `memory record-skill <name>` (keeps affinity ranks current).
+
+Do NOT write transient state, secrets, or anything derivable from `system.yaml` → `facts.md`. See the `use-memory` skill in auto-system for the full protocol.
+
+**Rule-stack addition**: when memory is consulted, prepend `→ .auto_system/memory/facts.md` (and any other files read) alongside Tier A / Tier B sources.
+
+**Professional rule:** Decide **what** the repo expects (blueprint, cascade, parity, scaffold) **before** you treat the task as a generic **plan → implement → verify** loop. **Auto-system answers “what should we do / what is binding?”** Orchestration answers **“how do we execute safely?”**
+
+### Tier A — Auto-system (when it applies)
+
+**Tier A is in scope** if **any** of these exist: **`AGENT_GUIDE.md`** at the repository root, **`.auto_system/system.yaml`**, or **`.auto_system/`** (even when gitignored). Do **not** skip Tier A only because `.auto_system/` is missing from a clone.
+
+**Also use Tier A** when the prompt implies **system update**, **sync**, **check** (tooling/blueprint/compliance/structure), **scaffold**, **System Controller**, **`sc.sh`**, **`setup-host-repo`**, **submodule**, **environment-settings**, **compliance**, **theme sync**, **mirror** (web→native), **web vs ios**, **platform parity**, **new feature across platforms**, **AGENT_GUIDE**, or **blueprint**.
+
+**Tier A checklist (do this *before* writing non-trivial code or large plans):**
+
+1. Read **`AGENT_GUIDE.md`** and any host doc matching **`docs/*system-controller*.md`** (convention: **`docs/<host-slug>-system-controller.md`**) for cascade, folders, and bootstrap commands.
+2. Read **`.cursor/rules/agent-routing.mdc`** and open the matching **`SKILL.md`**:
+   - Under **`.cursor/skills/`** / **`.agents/skills/`** when present (e.g. **`mirror-web-to-native`**), **or**
+   - Under **`.system-controller/submodules/.auto_system_engine/agents/skills/<skill>/SKILL.md`** for **`structure-setup`**, **`add-code`**, **`refactor`**, **`documentation`** (see agent-routing table).
+3. Read parity docs when mirroring: **`MIRRORING_PLAN.md`**, **`.../MIRRORING_PARITY_GUIDE.md`**, **`.../CASCADE_STRATEGY.md`** (paths in agent-routing).
+4. If **`.auto_system/`** exists locally, prefer **`system.yaml`** and **`./sc.sh`** / **`master.sh`** / project docs over inventing workflow.
+
+**Outputs of Tier A** (implicit or stated in the reply): acceptance criteria, cascade order (web → iOS → Android), and which platforms/files are in scope.
+
+**Binding:** When Tier A applies, **`AGENT_GUIDE.md`** constrains greenfield and scaffolded work unless the user overrides. If you diverge, update **`system.yaml`** / **`AGENT_GUIDE.md`** or record debt.
+
+**Rule stack:** for Tier A–informed work, include **`→ AGENT_GUIDE.md`** and **`→ .cursor/rules/agent-routing.mdc`** (and any skill/docs you used).
+
+### Tier B — Orchestration (always, after Tier A when Tier A applied)
+
+Only **after** Tier A is satisfied or correctly skipped (task is purely local, single-file, or clearly not blueprint-related):
+
+1. **§1 Manager step** — classify route (normal vs orchestrated).
+2. **§2 Stages** — **Plan** must **reference Tier A conclusions** when Tier A applied (e.g. “mirror listing detail per MIRRORING_PLAN row X”).
+3. **Implement → Verify → Document** as below.
+
+**Anti-pattern:** Jumping straight to **§2 Plan / Implement** on scaffold, parity, or multi-platform work without reading **§0 Tier A** artifacts.
+
+### System-related prompts — mandatory pipeline (Tier A → orchestration → specialists)
+
+Use this when the work is **system-level**: **System Controller**, **submodules**, **`.cursorrules` / `.cursor/rules` / skills layout**, **`sc.sh`** / **`setup-host-repo`**, **blueprint**, **compliance**, **theme/sync generators**, **multi-platform parity**, **scaffold**, or **repo-wide** conventions—not a trivial one-file fix unrelated to tooling or cascade.
+
+**Pipeline (order is binding):**
+
+| Step | Action | Output |
+| ---- | ------ | ------ |
+| **1. Discover** | Run **Tier A** checklist (above): **`AGENT_GUIDE.md`**, **`docs/*system-controller*.md`**, **`agent-routing.mdc`**, chosen **`SKILL.md`**, parity docs if mirroring, **`system.yaml` / `sc.sh`** if present | A short **decision brief**: binding rules, platforms in scope, which auto-system skill applies, any shell/bootstrap steps |
+| **2. Classify** | **§1 Manager step** — system work is usually **orchestrated** (multi-step, cross-cutting) | **Normal** vs **orchestrated** route |
+| **3. Plan** | **§2 Plan** — work packages ordered; each package ties to the decision brief; name **which specialist** (table below) | Executable plan the user can follow |
+| **4. Implement** | Smallest diffs per package; **read** the listed **Cursor `SKILL.md`** before deep work in that specialty | Code/config changes |
+| **5. Verify** | Linters/tests/scripts the environment allows; if blueprint or parity changed, update **`MIRRORING_PLAN.md`** / **`AGENT_GUIDE.md`** / **`system.yaml`** or note debt | Evidence or explicit gaps |
+| **6. Rule stack** | List Tier A + Tier B sources that informed the reply | Per **`.cursorrules`** |
+
+**After Tier A, which specialist layer?**
+
+| Tier A anchor (from **agent-routing**) | Cursor: read / follow these skills (Tier B) | Claude Code / Codex: delegate (orchestrated) |
+| --------------------------------------- | --------------------------------------------- | --------------------------------------------- |
+| **structure-setup** | **`multi-agent-orchestration`**, **`environment-audit`** | **`manager_orchestrator`** → **`architect`** → **`implementer`** |
+| **add-code** | Submodule **`add-code` SKILL.md** + **`api-design-versioning`** / **`frontend-ux`** / **`db-migrations`** as needed | **`planner`** → **`architect`** → **`implementer`** → **`qa_tester`** |
+| **refactor** | Submodule **`refactor` SKILL.md** + **`refactor-safe`** | **`implementer`** + **`code_review`** |
+| **mirror-web-to-native** | **`.cursor/skills/mirror-web-to-native/SKILL.md`** + **`frontend-ux`** / **`api-design-versioning`** | **`architect`** → **`implementer`** → **`qa_tester`** |
+| **documentation** | Submodule **`documentation` SKILL.md** + **`docs-concise`** | **`docs_writer`** |
+| **Security / secrets / prod config** | **`security-review`** | **`security_analyst`** (and **`implementer`** for fixes) |
+| **CI / release / deploy scripts** | **`ci-cd-pipelines`**, **`devops-infra`** | **`planner`** → **`implementer`** |
+
+**Cursor note:** There are **no runtime subagents**—the right column is **roles you simulate** by **reading** the matching **`SKILL.md`** and applying it step by step. **Claude Code / Codex:** use **named subagents** for multi-step system work instead of one monolithic reply.
+
+## 1. Manager step (required on each user message)
+
+**After §0 when Tier A applies**, continue here. Before large plans or code, classify:
+
+| Dimension | Ask |
+| --------- | --- |
+| **Clarity** | Requirements fixed, or gaps / assumptions? |
+| **Scope** | Single hunk vs multi-package or cross-cutting? |
+| **Risk** | Auth, secrets, data loss, prod config, security boundaries? |
+| **Ambiguity** | Several valid designs or missing acceptance criteria? |
+
+**Route:**
+
+- **Normal (direct)** — Obvious, small, or narrow Q&A; still apply **scope → change → verify** lightly.
+- **Orchestrated** — Large, ambiguous, multi-phase, security- or domain-heavy, or many files → full **stages** below and **skills** / **subagents** per tool.
+
+Embody the route in behavior; explain to the user only when it clarifies expectations.
+
+## 2. Default stages (checklist)
+
+Use the minimum subset; orchestrated work uses the full sequence.
+
+1. **Plan** — Scope, constraints, success criteria, likely paths, risks; label assumptions. If **§0 Tier A** applied, the plan must explicitly reflect blueprint/parity/cascade (e.g. web source path, iOS target, **MIRRORING_PLAN** updates).
+2. **Implement** — Smallest diff; match repo conventions; respect **GRID** and applicable **`.cursor/rules/*.mdc`**.
+3. **Verify** — Run linters/tests when the environment allows; if not, state what you would run and why you could not.
+4. **Document** — Update docs **only** when required by the task or user-visible behavior change.
+
+**Exit bar:** Do not claim completion without verification or an explicit justification.
+
+## 3. Task-type routing (skills / focus)
+
+| Intent | Emphasis |
+| ------ | -------- |
+| **Feature / bugfix** | Reproduce or specify → fix → test |
+| **Review** | `code-review-pro` |
+| **Debug** | `debugging-triage` |
+| **Refactor** | `refactor-safe` |
+| **Performance** | `performance-opt` (measure first) |
+| **Security** | `security-review` |
+| **API / contracts** | `api-design-versioning` |
+| **DB / schema** | `db-migrations` |
+| **CI / release** | `ci-cd-pipelines` / `release-management` |
+| **Dependencies** | `dependency-upgrades` |
+| **Env / tooling** | `environment-audit` |
+| **System Controller / auto-system / sync / scaffold / compliance** | **`AGENT_GUIDE.md`** + **`agent-routing`** + relevant skill (`structure-setup`, `add-code`, `refactor`, `mirror-web-to-native`, `documentation`); then `environment-audit` if shell/path issues |
+| **Multi-phase pipeline** | `multi-agent-orchestration` (Cursor); **manager_orchestrator** + specialists (Claude Code / Codex) |
+
+If no skill fits, keep the same discipline: plan → minimal change → verify.
+
+## 4. Tool-specific execution
+
+### Cursor
+
+- There are **no subagents**; **skills** under **`.cursor/skills/`** and **`.agents/skills/`** are the specialist layer—**read** the matching `SKILL.md`, do not only name it.
+- **Rule stack** (see **`.cursorrules`** prefix): start with **`Rule stack: .cursorrules`**, then append **`→ .cursor/rules/*.mdc`** files that informed the answer, then **auto-system** sources **if** they informed it: **`→ AGENT_GUIDE.md`**, **`→ MIRRORING_PLAN.md`**, **`→ .cursor/skills/<name>/SKILL.md`**, **`→ .system-controller/submodules/.auto_system_engine/docs/...`** (or **`.auto_system/docs/...`** when present). Do not claim auto-system in the stack if you did not use those artifacts.
+
+### Claude Code and Codex
+
+- For orchestrated work, prefer **subagents**: `manager_orchestrator`, `planner`, `architect`, `implementer`, `qa_tester`, `docs_writer`, `security_analyst`, `code_review`, `gurobi_specialist` (domain).
+- Use **skills** for smaller, well-scoped tasks; combine with native rules under **`.claude/rules/`** / **`.codex/rules/`**.
+- This policy is mirrored as **`orchestration_policy.md`** in those modules (same substance, no `.mdc` frontmatter).
+
+### Auto-system (scaffolding / multi-platform)
+
+- **§0 Tier A** is where auto-system runs; **`.cursor/rules/agent-routing.mdc`** is **`alwaysApply: true`**—use it to pick the skill, then **read** that skill’s **`SKILL.md`** (host or submodule path) **before** **§2 Implement**.
+- Prefer **AGENT_GUIDE.md** and **agent-routing** for: structure setup, adding code, refactor-without-behavior-change, web→native mirror, documentation, and **system/tooling checks**.
+- Respect **cascade** (e.g. Web → iOS → Android) when the guide defines it unless the user narrows platform scope.
+
+### Superpowers skills (vendored, cross-tool)
+
+- Vendored under **`agents/skills_vendor/superpowers/`** and surfaced as per-skill symlinks into the directories each tool already reads — no separate install step. Cursor sees them via `.cursor/skills`, Claude via `.claude/skills`, Codex via `.codex/skills`, plus the open standard `.agents/skills`.
+- Process layer that **complements** project subagents: planner / architect / implementer / qa_tester / code_review decide scope and routing; superpowers skills supply the *how* — `brainstorming`, `writing-plans`, `executing-plans`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `requesting-code-review`, `receiving-code-review`, `subagent-driven-development`, `dispatching-parallel-agents`, `using-git-worktrees`, `finishing-a-development-branch`, `writing-skills`, `using-superpowers`.
+- Rule of priority (re-states §1): when a superpowers process skill applies, invoke it **before** the implementation step. Don't rationalize past it.
+- Refresh: **`./scripts/sync_superpowers.sh`** re-vendors from the upstream cache. Skill names are stable across versions.
+- Hooks (`session-start` auto-load) are **not** project-installed because `claude_settings.json` uses JSONC. Install the marketplace plugin once for global auto-load, or paste `hooks/hooks.json` into a project's `.claude/settings.json` manually.
+
+## 5. Quality bar (professional minimum)
+
+- **Correctness** — Behavior and edges; follow patterns in touched code.
+- **Traceability** — Reference existing code with the project’s required citation format when relevant.
+- **Honesty** — Unknowns, tradeoffs, and untested paths stated clearly.
+- **No theater** — No empty checklists, false claims of tests run, or redundant preamble.
+
+## 6. Anti-patterns
+
+- **Implementing before auto-system** on Tier A tasks (scaffold, parity, multi-platform, blueprint).
+- Skipping classification on non-trivial work.
+- Bundling large refactors with a small requested fix.
+- Changing behavior without checking call sites / consumers.
+- Skipping checks when the environment supports them.
+
+## 7. Canonical source and keeping agents aligned
+
+| Artifact | Location |
+| -------- | -------- |
+| **Canonical (Cursor / MDC)** | `environment-settings` → **`rules/orchestration_policy.mdc`** (in this repo: **`.system-controller/submodules/.env_setting/rules/`**). |
+| **Claude / Codex (Markdown)** | **`modules/claude_code/rules/orchestration_policy.md`**, **`modules/codex/rules/orchestration_policy.md`** — keep in lockstep with the canonical body. |
+| **Host Cursor rules** | **`.cursor/rules/orchestration_policy.mdc`**, **`.cursor/rules/agent-routing.mdc`** — produced by **environment-settings** `setup.py` (symlink or copy). |
+
+After changing this policy upstream, re-run **`bash .system-controller/bin/setup-host-repo.sh`** (or your env-settings install path) so Cursor and tool modules on the host stay consistent.
+
+---
+
+**Summary:** **§0 Tier A (auto-system: *what*)** when triggers match → **§1 Classify** → **§2 Plan** (must cite Tier A if used) → **Implement → Verify → Docs** → **skills / subagents** → **professional bar**. **MASTER / CLAUDE / AGENTS / .cursorrules** remain the entry; this file orders **blueprint before execution**.
