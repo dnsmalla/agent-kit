@@ -210,5 +210,41 @@ for tool in tools:
             print(f"{tool}: linked {cn} {fam}(s) -> {base}/{subdir}")
             total_links += cn
 
+# --- per-tool config: whole-dir commands/agents + settings file -------------
+# config/tool/<tool>/{commands,agents} are linked as a single dir each (these are
+# not stack-filtered, matching env_setting); settings.json is a file link.
+def _relink(src, link):
+    rel = os.path.relpath(src, os.path.dirname(link))
+    if os.path.lexists(link) and not os.path.islink(link) and not force:
+        print(f"  skip {link} (real path present; use --force)", file=sys.stderr); return False
+    if dry:
+        print(f"  [dry] {link} -> {rel}"); return True
+    if os.path.islink(link) or os.path.isfile(link):
+        os.remove(link)
+    elif os.path.isdir(link):
+        import shutil; shutil.rmtree(link)
+    os.symlink(rel, link)
+    return True
+
+for tool in tools:
+    base = TOOL_BASE.get(tool)
+    if not base:
+        continue
+    tdir = os.path.join(repo, "config", "tool", tool)
+    if not os.path.isdir(tdir):
+        continue
+    destbase = os.path.join(target, base)
+    if not dry:
+        os.makedirs(destbase, exist_ok=True)
+    for item in ("commands", "agents"):          # whole-dir symlinks
+        src = os.path.join(tdir, item)
+        if os.path.isdir(src) and _relink(src, os.path.join(destbase, item)):
+            total_links += 1
+            print(f"{tool}: linked {item}/ ({len(os.listdir(src))} entries) -> {base}/{item}")
+    sj = os.path.join(tdir, "settings.json")     # file symlink
+    if os.path.isfile(sj) and _relink(sj, os.path.join(destbase, "settings.json")):
+        total_links += 1
+        print(f"{tool}: linked settings.json -> {base}/settings.json")
+
 print(f"done. {total_links} link(s) across {len(tools)} tool(s) from {os.path.basename(repo)}/")
 PY
