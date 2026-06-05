@@ -1,0 +1,102 @@
+# Orchestration policy (all AI tools)
+
+**Canonical:** Same substance as **`rules/orchestration_policy.mdc`** in environment-settings (Cursor). This `.md` copy omits YAML frontmatter for Claude Code rule loading.
+
+**Audience:** **Claude Code** and any agent on a System Controller–managed repo, together with **`CLAUDE.md`** and **`.claude/`** rules.
+
+**Relationship to the master entry:** Operationalizes the **Canonical prompt path** in **`CLAUDE.md`** / **`ai/MASTER.md`**. Do not bypass: entry → manager decision → normal vs specialist.
+
+## Ecosystem layers (use together)
+
+| Layer | Role |
+| ----- | ---- |
+| **Master entry** | `CLAUDE.md` + `ai/MASTER.md` — context, standards, Claude subagent table. |
+| **Environment-settings** | `.claude/rules/`, `.claude/skills/`, shared `.agents/skills/`. |
+| **This policy** | **Classify**, **stage** work, **route** to subagents/skills, **verify**. |
+| **Auto-system** | **`AGENT_GUIDE.md`** (repo root), **agent-routing** (Cursor: **`.cursor/rules/agent-routing.mdc`**), optional **`.auto_system/system.yaml`** — blueprint and scaffolding skills. |
+
+## 0. Order of operations — auto-system (*what*) before orchestration (*how*)
+
+**§0 pre — Agent memory (read first, always):** Before Tier A, read `.auto_system/memory/facts.md` (authoritative snapshot), then `skill-affinity.md` + `preferences.md` on the first turn, `activity.md` for recent events, and `decisions.md` only when a design choice is questioned. Absence of the directory = informational skip, do not block. Writes go through `./master.sh memory …` — never hand-edit. Full protocol in the **`use-memory`** skill.
+
+**Tier A — Auto-system:** For scaffold, parity, multi-platform, blueprint, **sync**, **mirror**, **System Controller**, **`sc.sh`**, **`AGENT_GUIDE`**, read **`AGENT_GUIDE.md`**, **`docs/*system-controller*.md`**, **`.cursor/rules/agent-routing.mdc`**, and the matching **`SKILL.md`** (host **`.agents/skills/`** or submodule **`.system-controller/submodules/.auto_system_engine/agents/skills/<name>/SKILL.md`**) **before** a large plan or implementation. **Tier A answers what is binding.**
+
+**Tier B — Orchestration:** **After** Tier A when it applies: **§1 classify** → **§2 plan** (must reflect Tier A) → implement → verify → docs.
+
+**Anti-pattern:** Implementing scaffold/parity work without Tier A. Full detail: canonical **`rules/orchestration_policy.mdc` §0**.
+
+**System-related prompts:** For System Controller, submodules, rules/skills layout, `sc.sh`, blueprint, parity, scaffold—follow **`rules/orchestration_policy.mdc`** subsection *System-related prompts — mandatory pipeline*: Tier A decision brief → classify (usually orchestrated) → plan with specialist assignments → **delegate** `manager_orchestrator` → `planner` / `architect` / `implementer` / `qa_tester` / `docs_writer` / `security_analyst` / `code_review` per task.
+
+## 1. Manager step (required on each user message)
+
+| Dimension | Ask |
+| --------- | --- |
+| **Clarity** | Requirements fixed, or gaps / assumptions? |
+| **Scope** | Single hunk vs multi-package or cross-cutting? |
+| **Risk** | Auth, secrets, data loss, prod config, security boundaries? |
+| **Ambiguity** | Several valid designs or missing acceptance criteria? |
+
+**Route:** **Normal** — small / obvious (still scope → change → verify lightly). **Orchestrated** — large / risky / ambiguous → full stages + **subagents** + skills.
+
+## 2. Default stages
+
+1. **Plan** — Scope, success criteria, risks; label assumptions. If Tier A ran, cite cascade/parity/blueprint conclusions.
+2. **Implement** — Smallest diff; repo conventions; GRID + project rules.
+3. **Verify** — Run tests/linters when possible; else say what you would run.
+4. **Document** — Only when the task requires it.
+
+**Exit bar:** No “done” without verification or explicit justification.
+
+## 3. Task-type routing
+
+| Intent | Emphasis |
+| ------ | -------- |
+| Feature / bugfix | Specify → fix → test |
+| Review | `code_review` subagent or review skill |
+| Debug | Reproduce → isolate → fix → verify |
+| Refactor | Preserve behavior + tests |
+| Performance | Measure first |
+| Security | `security_analyst` when appropriate |
+| Multi-phase | **`manager_orchestrator`** → planner / architect / implementer / qa_tester / docs_writer |
+| System Controller / auto-system / sync / scaffold / compliance | **`AGENT_GUIDE.md`** + **agent-routing** + scaffolding skill; then shell audit if paths fail |
+
+Use **`.agents/skills/`** and **`.claude/skills/`** for focused workflows; read `SKILL.md` when applicable.
+
+## 4. Claude Code–specific execution
+
+- Prefer **subagents** for multi-step work: `manager_orchestrator`, `planner`, `architect`, `implementer`, `qa_tester`, `docs_writer`, `security_analyst`, `code_review`, `gurobi_specialist`.
+- **Skills** for smaller tasks; align with **CLAUDE.md** tool-orchestration table.
+
+## 4a. Superpowers skills (vendored, cross-tool)
+
+Vendored under `agents/skills_vendor/superpowers/` and surfaced into the same directories each tool already reads (Cursor `.cursor/skills`, Claude `.claude/skills`, Codex `.codex/skills`, open-standard `.agents/skills`). Skill names use upstream's hyphen format (`brainstorming`, `test-driven-development`, …) and do **not** conflict with the project's first-party agents/skills.
+
+Composition with the project's own agents:
+
+| Phase | Project agent | Superpowers skill that supports it |
+|---|---|---|
+| Plan | `planner` / `architect` | `brainstorming` (creative work), `writing-plans` (multi-step specs) |
+| Implement | `implementer` | `test-driven-development`, `subagent-driven-development`, `dispatching-parallel-agents`, `using-git-worktrees` |
+| Verify | `qa_tester` | `verification-before-completion`, `systematic-debugging` |
+| Review | `code_review` | `requesting-code-review`, `receiving-code-review` (and the upstream `code-reviewer` agent under `agents/code-reviewer.md`) |
+| Ship | `docs_writer` | `finishing-a-development-branch` |
+
+The two layers are **complementary**, not competing: the project's manager/planner/architect chain decides scope and routing; superpowers skills supply the *how* (TDD discipline, debugging procedure, branch-finishing checklist). When a superpowers skill applies, invoke it first (it's a process skill — see §1 priority).
+
+Refresh vendored content with `./scripts/sync_superpowers.sh`. Hooks are not project-installed (the file is JSONC); install the marketplace plugin once for global hook auto-load, or paste `agents/skills_vendor/superpowers/hooks/hooks.json` into a project's `.claude/settings.json`.
+
+## 5. Quality bar
+
+Correctness, traceable references to code, honest gaps, no false verification claims.
+
+## 6. Anti-patterns
+
+Skipping **Tier A** on scaffold/parity/multi-platform tasks; skipping classify on non-trivial tasks; scope creep; behavior changes without checking consumers; skipping checks when runnable.
+
+## 7. Sync
+
+When **`rules/orchestration_policy.mdc`** changes upstream, update this file to match. Hosts refresh via **`bash .system-controller/bin/setup-host-repo.sh`** / env-settings install.
+
+---
+
+**Summary:** **Tier A auto-system (*what*)** when applicable → **Classify** → **plan / implement / verify / docs** → **subagents + skills**.

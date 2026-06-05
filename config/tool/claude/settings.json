@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+
+  "_comment_permissions": "Permissions — control file access",
+  "permissions": {
+    "_comment_deny_categories": "Denied: secrets, python venv/cache, IDE dirs, large output/debug files, Gurobi files, logs, archives, OS files, test caches, .git, .env_setting",
+    "deny": [
+      "**/.env",
+      "**/.env.*",
+      "**/*.key",
+      "**/*.pem",
+      "**/*secret*",
+      "**/*password*",
+      "**/*credential*",
+      "**/token*",
+
+      "**/__pycache__/**",
+      "**/*.pyc",
+      "**/.venv/**",
+      "**/venv/**",
+      "**/ENV/**",
+
+      "**/.vscode/**",
+      "**/.idea/**",
+
+      "**/output/**/*.xlsx",
+      "**/output/**/*.csv",
+      "**/output/sol/*.sol",
+      "**/output/**/*.zip",
+
+      "**/debug/**/*.csv",
+      "**/debug/**/*.log",
+      "**/debug/**/*.xlsx",
+
+      "**/*.lp",
+      "**/*.mps",
+      "**/*.sol",
+      "**/*.ilp",
+
+      "**/*.log",
+      "**/logs/**",
+
+      "**/*.zip",
+      "**/*.gz",
+      "**/*.tar",
+
+      "**/.DS_Store",
+      "**/Thumbs.db",
+
+      "**/.coverage",
+      "**/htmlcov/**",
+      "**/.pytest_cache/**",
+      "**/.mypy_cache/**",
+      "**/.ruff_cache/**",
+
+      "**/.git/**",
+
+      "**/.env_setting/**"
+    ],
+
+    "_comment_allow": "Read-only project commands auto-allowed (no approval prompt). Wildcards intentionally avoided — Claude Code's bash-permission matcher does prefix matching on the whole command string, so `Bash(./foo *)` would match `./foo arg; rm -rf .` and similar appended-mutation forms. Each entry below is an exact-form command with no shell-injectable surface. Source files (.py/.yaml/.md) read/edit follow Claude Code's defaults — adding glob patterns here had no effect under the schema, so the previous nested object was removed. For graph edges/related/path queries (which take node identifiers), the user accepts a one-time prompt per session — that's the cost of safety.",
+    "allow": [
+      "Bash(./sc.sh doctor)",
+      "Bash(./sc.sh status)",
+      "Bash(./master.sh status)",
+      "Bash(./master.sh help)",
+      "Bash(./master.sh --help)",
+      "Bash(./master.sh memory show)",
+      "Bash(./master.sh memory graph show)",
+      "Bash(./master.sh memory graph list project)",
+      "Bash(./master.sh memory graph list platform)",
+      "Bash(./master.sh memory graph list entity)",
+      "Bash(./master.sh memory graph list skill)",
+      "Bash(./master.sh memory graph list decision)",
+      "Bash(./master.sh memory graph list preference)",
+      "Bash(./master.sh memory graph list role)",
+      "Bash(./master.sh memory graph list feature)",
+      "Bash(./master.sh memory graph list extension)"
+    ]
+  },
+
+  "_comment_env": "Environment variables exported to tool runs",
+  "env": {
+    "PYTHONPATH": "${workspaceFolder}",
+    "GRID_PROJECT": "true"
+  },
+
+  "_comment_tools": "Per-tool configuration",
+  "tools": {
+    "bash": {
+      "enabled": true,
+      "timeout": 30000
+    },
+    "python": {
+      "enabled": true,
+      "interpreter": "${workspaceFolder}/.venv/bin/python"
+    }
+  },
+
+  "_comment_context": "AI behavior hints — files always loaded into context",
+  "context": {
+    "alwaysInclude": [
+      "README.md",
+      "CLAUDE.md",
+      "config.yaml",
+      "ruff.toml"
+    ],
+    "maxFiles": 50,
+    "maxLinesPerFile": 1000
+  },
+
+  "_comment_hooks": "SessionStart: auto-load .auto_system/memory/ into context (refreshes if >7d stale). PreToolUse Write|Edit: nudge Tier-A reading before scaffold edits (warning-only; set TIER_A_BLOCK=1 to enforce).",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.system-controller/submodules/.env_setting/modules/claude_code/hooks/load-memory.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.system-controller/submodules/.env_setting/modules/claude_code/hooks/tier-a-check.sh"
+          }
+        ]
+      }
+    ]
+  }
+}

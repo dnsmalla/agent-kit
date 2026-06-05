@@ -1,0 +1,25 @@
+# Stack-applicability manifest for rule files.
+#
+# The setup script reads this to decide which rule files to symlink into
+# .claude/rules/ for a given project. Files marked `stacks: [all]` are always
+# installed; otherwise the file is installed only if at least one of its
+# declared stacks is active in the project's .auto_system/system.yaml.
+#
+# Stacks correspond to system.yaml `platforms[*].language`:
+#   python | swift | typescript | nodejs | kotlin | go | rust | …
+#
+# When this manifest is absent or a file isn't listed, the installer falls
+# back to "always install" for backward compatibility.
+rules:
+  README.md:                       { stacks: [all] }
+  orchestration_policy.md:         { stacks: [all] }
+  response_optimization.md:        { stacks: [all] }
+
+  # GRID/Japanese power-grid optimization domain — Python-only
+  coding_rule_all.md:              { stacks: [python] }
+  guideline_jp_2_module-design.md: { stacks: [python] }
+  new_design_policy.md:            { stacks: [python] }
+  task_rule.md:                    { stacks: [python] }
+
+  # Swift / iOS-native — no rules yet. Drop new files here:
+  # example_swift_rule.md:         { stacks: [swift] }
