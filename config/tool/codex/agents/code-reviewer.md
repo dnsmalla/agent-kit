@@ -1,1 +1,0 @@
-../../../agents/skills_vendor/superpowers/agents/code-reviewer.md
