@@ -1,5 +1,5 @@
 ---
-name: iis-summarization
+name: iis-summarization-score
 description: >
   Diagnose an infeasible Gurobi `.lp` model and produce a plain-language
   report naming which constraints conflict and what input-data changes

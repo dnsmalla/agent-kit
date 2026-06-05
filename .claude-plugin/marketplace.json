@@ -5,8 +5,8 @@
     "email": "malla.dinesh@gridpredict.co.jp"
   },
   "metadata": {
-    "description": "Centralized skill marketplace for all systems — one source of truth for development-workflow and GRID domain skills.",
-    "version": "1.1.0"
+    "description": "Centralized skill marketplace for all systems — the single source of truth for development-workflow, engineering, scaffold, and GRID domain skills.",
+    "version": "2.0.0"
   },
   "plugins": [
     {

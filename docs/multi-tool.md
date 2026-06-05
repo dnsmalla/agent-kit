@@ -18,22 +18,28 @@ Update everywhere after pushing changes:
 /plugin marketplace update dnsmalla-skills
 ```
 
-## Codex / Cursor / open-standard `.agents` — symlink from one clone
+## Codex / Cursor / open-standard `.agents` — manifest-driven install (preferred)
 
 These tools read skills from a per-project directory (`.codex/skills`,
 `.cursor/skills`, `.agents/skills`) and don't understand Claude Code's
-marketplace. Point them at this central clone with **relative symlinks** so
-there's still exactly one physical copy:
+marketplace. Use the **manifest-driven installer** so each tool gets exactly the
+skills declared for it in [`registry.yaml`](../registry.yaml), as relative
+symlinks (one physical copy: this clone):
 
 ```bash
-# from this repo
-scripts/link-skills.sh ~/Desktop/InfiniteBrain          # all tools
-scripts/link-skills.sh ~/Desktop/meet-notes codex cursor # specific tools
+# from this repo — filter by tool and the host's active stacks
+scripts/install.sh ~/Desktop/meet-notes --tool codex --tool cursor
+scripts/install.sh ~/Desktop/InfiniteBrain --stacks "python,typescript"
+scripts/install.sh <project> --dry-run         # preview
+scripts/install.sh <project> --prune           # drop links no longer selected
 ```
 
-Each `<tool>/skills/<name>` becomes a symlink into `skills/<name>` here. Because
-they're symlinks, the project can never drift from the source — it *is* the
-source. To update, just `git pull` this repo.
+A skill is installed for a tool when the tool is in its `tools:` **and** its
+`stacks:` are satisfied (empty = always eligible) — so Claude-only review skills
+and python-gated domain skills don't get pushed to every tool.
+
+`scripts/link-skills.sh` (link *every* skill, unfiltered) remains for the simple
+"point everything at one clone" case, but `install.sh` is preferred.
 
 ## Removing old local copies
 
@@ -50,8 +56,10 @@ delete unrelated folders, so remove leftover copies explicitly.
 
 ## The System Controller repos (auto_sys/*)
 
-Repos managed by the System Controller already receive skills via the
-`environment-settings` submodule's installer (relative symlinks). Migrating
-those to this central repo is a separate, staged change — do it through the
-System Controller's setup, not by hand, so the fan-out stays consistent.
+These repos are being migrated to consume skills from **this** repo instead of
+shipping their own copies inside `environment-settings`/`auto-system`. The target
+wiring adds this repo as the `.skills` submodule and calls `scripts/install.sh`
+during `sc.sh init`. Until that migration lands, do skill changes here and follow
+[`docs/CENTRALIZATION_PLAN.md`](CENTRALIZATION_PLAN.md) — don't hand-edit the
+old per-repo copies.
 ```

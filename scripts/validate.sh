@@ -89,6 +89,87 @@ for dir in skills runtime; do
   done
 done
 
+# --- registry.yaml <-> on-disk consistency ---------------------------------
+# Every skills/* and app-family member must have exactly one registry entry,
+# and every registry entry must point at an existing path. Keeps the single
+# manifest honest. Uses python3 (already a repo dependency) but degrades to a
+# warning if absent so the core checks above still gate.
+if [ -f "$ROOT/registry.yaml" ]; then
+  if command -v python3 >/dev/null 2>&1; then
+    reg_out=$(ROOT="$ROOT" python3 - <<'PY'
+import os
+root = os.environ["ROOT"]
+reg = os.path.join(root, "registry.yaml")
+
+def parse_list(v):
+    v = v.strip()
+    if v.startswith("[") and v.endswith("]"):
+        return [x.strip().strip('"').strip("'") for x in v[1:-1].split(",") if x.strip()]
+    return [v.strip('"').strip("'")] if v else []
+
+records, cur, section = [], None, None
+for raw in open(reg, encoding="utf-8"):
+    line = raw.rstrip("\n")
+    if not line.strip() or line.lstrip().startswith("#"):
+        continue
+    if not line.startswith(" "):
+        if cur: records.append((section, cur)); cur = None
+        key = line.split(":", 1)[0].strip()
+        section = key if key in ("skills", "runtime", "agentTools", "agentGlobals") else None
+        continue
+    if section is None:
+        continue
+    s = line.strip()
+    if s.startswith("- "):
+        if cur: records.append((section, cur)); cur = None
+        cur = {}
+        s = s[2:].strip()
+        if s.startswith("{") and s.endswith("}"):          # inline-map form
+            for part in s[1:-1].split(","):
+                if ":" in part:
+                    k, _, v = part.partition(":"); cur[k.strip()] = v.strip()
+            records.append((section, cur)); cur = None
+            continue
+    if cur is None or ":" not in s:
+        continue
+    k, _, v = s.partition(":")
+    k = k.strip()
+    cur[k] = parse_list(v) if k in ("tools", "stacks") else v.strip()
+if cur: records.append((section, cur))
+
+errs, ids = 0, {}
+for section, r in records:
+    rid, path = r.get("id"), r.get("path")
+    if not rid or not path:
+        print(f"  ✗ registry: entry missing id/path in {section}: {r}"); errs += 1; continue
+    if rid in ids:
+        print(f"  ✗ registry: duplicate id '{rid}' ({section} and {ids[rid]})"); errs += 1
+    ids[rid] = section
+    full = os.path.join(root, path)
+    exists = os.path.isdir(full) if section in ("skills", "runtime") else os.path.isfile(full)
+    if not exists:
+        print(f"  ✗ registry: '{rid}' path not found: {path}"); errs += 1
+
+reg_paths = {r.get("path") for _, r in records}
+sk_dir = os.path.join(root, "skills")
+if os.path.isdir(sk_dir):
+    for name in sorted(os.listdir(sk_dir)):
+        if os.path.isdir(os.path.join(sk_dir, name)) and os.path.join("skills", name) not in reg_paths:
+            print(f"  ✗ registry: skills/{name} has no registry entry"); errs += 1
+print(errs)
+PY
+)
+    reg_msg="$(echo "$reg_out" | sed '$d')"
+    reg_n="$(echo "$reg_out" | tail -1)"
+    [ -n "$reg_msg" ] && echo "$reg_msg"
+    case "$reg_n" in (*[!0-9]*|"") reg_n=1;; esac
+    errors=$((errors + reg_n))
+    checked=$((checked + 1))
+  else
+    echo "  ⚠ python3 not found — skipped registry.yaml consistency check"
+  fi
+fi
+
 echo
 if [ "$errors" -eq 0 ]; then
   echo "✓ all $checked skill definitions valid"

@@ -1,15 +1,17 @@
 # skills
 
-**Public / standalone skill mirror.** A self-contained Claude Code plugin marketplace of
-development-workflow process-skills (brainstorming, TDD, debugging, planning, code review)
-and GRID domain skills (IIS diagnosis, LP comparison, optimization advising). Install it in
-any project with no files copied in.
+**The single source of truth for skills.** A self-contained Claude Code plugin marketplace of
+development-workflow process-skills (brainstorming, TDD, debugging, planning, code review),
+engineering-practice skills, auto-system scaffold/codegen skills, and GRID domain skills
+(IIS diagnosis, LP comparison, optimization advising) — **74 skills** in `skills/`, governed
+by a single [`registry.yaml`](registry.yaml) manifest. Install it in any project via the
+marketplace (no copies) or the manifest-driven [`scripts/install.sh`](scripts/install.sh).
 
 ### Skill families in this repo
 
 | Family | Dir | Consumed by | How |
 |---|---|---|---|
-| **Claude Code process-skills** | `skills/` | any Claude Code project | plugin marketplace (below) |
+| **Agent skills** (process · engineering · scaffold · domain) | `skills/` | any Claude Code / Cursor / Codex / `.agents` project | plugin marketplace (below), or `scripts/install.sh` (manifest-filtered symlinks) |
 | **App-runtime prompt-skills** | `runtime/` | Swift apps with a `SkillRunner` (InfiniteBrain) | `scripts/sync-runtime.sh` → app's bundled skills dir |
 | **Agent-loop domain tools** | `agent-tools/` | TS agent-loop apps (LLM IDE extension) | `scripts/sync-agent-tools.sh` → app's `internal/skills` dir (mirrored with `--delete`) |
 | **Agent-loop global tools** | `agent-globals/` | TS agent-loop apps (LLM IDE extension) | `scripts/sync-agent-globals.sh` → app's `global` dir (copies the `.md` defs; app-local `prompt.md`/helpers preserved) |
@@ -30,13 +32,14 @@ maintain its own skills — it pulls the family its runtime understands from thi
 
 | Your project | Skill source |
 |---|---|
-| **Managed by the System Controller** (`auto_sys/*`, `.system-controller/`) | Skills come from the **`environment-settings`** submodule's installer (symlink fan-out across Claude/Codex/Cursor/.agents). That is the internal source of truth — **not** this repo. |
-| **Standalone / not under the System Controller** (or plain Claude Code anywhere) | Use **this repo** — add the marketplace, install the plugin. |
+| **Plain Claude Code anywhere** | This repo via the marketplace (below) — nothing copied in. |
+| **Cursor / Codex / `.agents`** | This repo via `scripts/install.sh` (manifest-filtered relative symlinks). |
+| **Managed by the System Controller** (`auto_sys/*`, `.system-controller/`) | This repo, wired in as the `.skills` submodule + `install.sh` during setup. See [docs/CENTRALIZATION_PLAN.md](docs/CENTRALIZATION_PLAN.md) for the migration that makes `environment-settings`/`auto-system` consume from here instead of shipping their own copies. |
 
-This repo is the public face: the GRID domain skills here are also folded into
-`environment-settings` so System-Controller repos get them too; the workflow skills track
-[obra/superpowers](https://github.com/obra/superpowers). It is a *mirror*, not a replacement
-for the System Controller's broader skill set (rules, per-tool configs, engine scaffold skills).
+This repo is the canonical home for **every** skill: GRID domain skills, the workflow skills
+tracking [obra/superpowers](https://github.com/obra/superpowers), the auto-system scaffold
+skills, and the engineering-practice catalogue. `environment-settings` and `auto-system` are
+being migrated from shipping their own copies to consuming this repo — see the plan above.
 
 ## Install in any project (the central way)
 
@@ -52,6 +55,26 @@ Restart Claude Code afterward. Skills are now available in every session — not
 vendored into the project, so there are no local copies to keep in sync.
 
 To update everywhere: push changes here, then `/plugin marketplace update dnsmalla-skills`.
+
+### Install via the manifest (Cursor / Codex / `.agents` / System Controller)
+
+For tools that don't read the marketplace, or when you want version-pinned, stack-filtered
+skills as relative symlinks from one clone:
+
+```bash
+# all tools, gated by the host's active stacks
+scripts/install.sh <project> --stacks "python,typescript"
+# specific tools only
+scripts/install.sh <project> --tool cursor --tool codex
+# preview / clean up
+scripts/install.sh <project> --dry-run
+scripts/install.sh <project> --tool claude --prune   # drop links no longer selected
+```
+
+`install.sh` reads [`registry.yaml`](registry.yaml) and installs each skill whose `tools:`
+includes the target tool **and** whose `stacks:` are satisfied (empty = always). Adding a
+skill = one directory in `skills/` + one entry in `registry.yaml`; `scripts/validate.sh`
+enforces they stay in lock-step.
 
 ### Local development
 
