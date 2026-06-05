@@ -236,7 +236,7 @@ for tool in tools:
     destbase = os.path.join(target, base)
     if not dry:
         os.makedirs(destbase, exist_ok=True)
-    for item in ("commands", "agents"):          # whole-dir symlinks
+    for item in ("commands", "agents", "prompts"):  # whole-dir symlinks
         src = os.path.join(tdir, item)
         if os.path.isdir(src) and _relink(src, os.path.join(destbase, item)):
             total_links += 1
