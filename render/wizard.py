@@ -1,0 +1,256 @@
+#!/usr/bin/env python3
+"""Interactive wizard that writes a minimal valid `.auto_system/system.yaml`.
+
+Usage:
+    python3 wizard.py [project_root]
+
+If `project_root` is omitted, defaults to `$PWD`. The wizard:
+
+1. Prompts for the four required fields (project.name, advisor.description,
+   advisor.securityLevel) and a small set of optional ones.
+2. Asks per-platform toggles for the four standard platforms (ios, web,
+   backend, android), with sensible default paths + languages.
+3. Asks which test stages are enabled (lint / unit / integration).
+4. Writes `.auto_system/system.yaml` with `schema_version: 1` declared.
+5. Backs up any existing file as `system.yaml.bak.<ts>` before overwriting.
+6. Runs `render.py` once at the end to confirm the output is valid; if the
+   render fails, prints the error and exits non-zero.
+
+Stdlib only (no `pyyaml` for emission — we hand-format so the output is
+human-readable and stable across PyYAML versions).
+"""
+from __future__ import annotations
+
+import argparse
+import datetime
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+PLATFORM_DEFAULTS = [
+    # name, default_path_template, default_language, default_active
+    ("ios", "apps/ios/{project}App", "swift", False),
+    ("web", "apps/web", "typescript", True),
+    ("backend", "services/core-api", "nodejs", False),
+    ("android", "apps/android", "kotlin", False),
+]
+SECURITY_LEVELS = ("standard", "high", "critical")
+TEST_STAGES = ("lint", "unit", "integration", "e2e", "performance", "security", "contract")
+
+
+def prompt(question: str, default: str | None = None) -> str:
+    """Prompt user; return their answer or the default if they hit Enter."""
+    if default is not None:
+        suffix = f" [{default}]"
+    else:
+        suffix = ""
+    while True:
+        answer = input(f"{question}{suffix}: ").strip()
+        if answer:
+            return answer
+        if default is not None:
+            return default
+        print("  (this field is required; please enter a value)")
+
+
+def prompt_yes_no(question: str, default: bool) -> bool:
+    suffix = "[Y/n]" if default else "[y/N]"
+    while True:
+        answer = input(f"{question} {suffix}: ").strip().lower()
+        if not answer:
+            return default
+        if answer in ("y", "yes"):
+            return True
+        if answer in ("n", "no"):
+            return False
+        print("  (please answer y or n)")
+
+
+def prompt_choice(question: str, choices: tuple[str, ...], default: str) -> str:
+    options = "/".join(c if c != default else c.upper() for c in choices)
+    while True:
+        answer = input(f"{question} ({options}) [{default}]: ").strip().lower()
+        if not answer:
+            return default
+        if answer in choices:
+            return answer
+        print(f"  (must be one of: {', '.join(choices)})")
+
+
+def gather() -> dict:
+    print()
+    print("=" * 60)
+    print("  system.yaml wizard")
+    print("=" * 60)
+    print("Press Enter to accept the default shown in brackets.")
+    print()
+
+    name = prompt("Project name (e.g. 'Acme', 'PaymentsService')")
+    description = prompt(
+        "One-line description of what this project does",
+        default=f"{name} project.",
+    )
+    security = prompt_choice(
+        "Security level",
+        SECURITY_LEVELS,
+        default="high",
+    )
+
+    print()
+    print("Platforms — toggle each one. Default path/language can be customized.")
+    platforms = []
+    for plat_name, path_tmpl, default_lang, default_active in PLATFORM_DEFAULTS:
+        include = prompt_yes_no(
+            f"  Include '{plat_name}' platform?",
+            default=default_active,
+        )
+        if not include:
+            continue
+        default_path = path_tmpl.format(project=name)
+        path = prompt(f"    Path for '{plat_name}'", default=default_path)
+        language = prompt(f"    Language for '{plat_name}'", default=default_lang)
+        platforms.append({
+            "name": plat_name,
+            "path": path,
+            "language": language,
+            "active": True,
+        })
+
+    if not platforms:
+        print()
+        print("  (warning: no platforms selected; the renderer will reject this config)")
+        print("  (continuing anyway — you can re-run the wizard or edit system.yaml later)")
+
+    print()
+    print("Test stages — toggle each one.")
+    stages = []
+    for stage in TEST_STAGES:
+        include = prompt_yes_no(
+            f"  Enable '{stage}' stage?",
+            default=stage in ("lint", "unit", "integration"),
+        )
+        if include:
+            stages.append({"name": stage})
+
+    return {
+        "name": name,
+        "description": description,
+        "security": security,
+        "platforms": platforms,
+        "stages": stages,
+    }
+
+
+def emit_yaml(data: dict) -> str:
+    lines: list[str] = []
+    lines.append("# .auto_system/system.yaml — generated by wizard.py")
+    lines.append(f"# Generated: {datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}")
+    lines.append("# Edit by hand or re-run the wizard. The renderer reads this on every sync.")
+    lines.append("")
+    lines.append("schema_version: 1")
+    lines.append("")
+    lines.append("project:")
+    lines.append(f'  name: "{data["name"]}"')
+    lines.append('  version: "0.1.0"')
+    lines.append("")
+    lines.append("advisor:")
+    lines.append(f'  description: "{data["description"]}"')
+    lines.append(f'  securityLevel: "{data["security"]}"')
+    lines.append("  quality:")
+    lines.append('    performance: "pro"')
+    lines.append("    accessibility: true")
+    lines.append("    designPolish: true")
+    lines.append("")
+    lines.append('buildStrategy: "web_cascade"')
+    lines.append("")
+    lines.append("theme:")
+    lines.append('  style: "editorial"')
+    lines.append("  colors:")
+    lines.append('    primary: "#1D4ED8"')
+    lines.append('    background: "#F5F7FB"')
+    lines.append('    surface: "#FFFFFF"')
+    lines.append("  typography:")
+    lines.append('    fontFamily: "Manrope"')
+    lines.append("")
+    lines.append("platforms:")
+    if not data["platforms"]:
+        lines.append("  []  # no platforms — renderer will reject. Re-run wizard or add at least one.")
+    else:
+        for p in data["platforms"]:
+            lines.append(f'  - name: "{p["name"]}"')
+            lines.append(f'    path: "{p["path"]}"')
+            lines.append(f'    language: "{p["language"]}"')
+            lines.append("    active: true")
+    lines.append("")
+    lines.append("testing:")
+    lines.append("  enabled: true")
+    lines.append("  stages:")
+    if not data["stages"]:
+        lines.append("    []")
+    else:
+        for s in data["stages"]:
+            lines.append(f'    - name: "{s["name"]}"')
+    lines.append("")
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "project_root",
+        type=Path,
+        nargs="?",
+        default=Path(os.getcwd()),
+        help="Project root containing (or to contain) .auto_system/system.yaml",
+    )
+    args = parser.parse_args(argv)
+
+    target = args.project_root / ".auto_system" / "system.yaml"
+    if not sys.stdin.isatty():
+        print(
+            "error: wizard.py needs an interactive terminal (stdin is not a tty).",
+            file=sys.stderr,
+        )
+        return 1
+
+    if target.exists():
+        ts = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+        backup = target.with_suffix(f".yaml.bak.{ts}")
+        print(f"existing system.yaml at {target}")
+        if not prompt_yes_no(f"Overwrite (with backup at {backup.name})?", default=False):
+            print("aborted; existing file untouched.")
+            return 0
+        shutil.copy2(target, backup)
+        print(f"backed up to {backup}")
+
+    data = gather()
+    text = emit_yaml(data)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding="utf-8")
+    print()
+    print(f"wrote {target}")
+
+    # Smoke render to verify the output works end-to-end.
+    render_py = Path(__file__).resolve().parent / "render.py"
+    if render_py.is_file() and data["platforms"]:
+        print("running smoke render...")
+        result = subprocess.run(
+            [sys.executable, str(render_py), str(target)],
+            capture_output=True,
+            text=True,
+        )
+        if result.returncode == 0:
+            print("✓ render succeeded")
+        else:
+            print(f"✗ render failed:\n{result.stderr}", file=sys.stderr)
+            return 1
+
+    print()
+    print("Next: run `./sc.sh sync` from the project root to populate MASTER.md.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
