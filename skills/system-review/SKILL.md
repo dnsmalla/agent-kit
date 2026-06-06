@@ -1,6 +1,6 @@
 ---
 name: system-review
-description: Review the System Controller stack (env_setting + system-controller + auto-system + .doc) for architecture drift, capability gaps, test coverage, chain alignment, and improvement opportunities. Distinct from code-review (which examines individual changes) — this examines the whole platform.
+description: Review the System Controller stack (.skills kit + auto-system + system-controller) for architecture drift, capability gaps, test coverage, chain alignment, and improvement opportunities. Distinct from code-review (which examines individual changes) — this examines the whole platform.
 ---
 
 # System review
@@ -11,18 +11,18 @@ The output of this skill is a **structured review with numbered limitations**, s
 
 ## What "the system" means here
 
-The four-layer stack rooted at the host project:
+The stack rooted at the host project:
 
 ```
 host-project
 └── .system-controller          (system-controller repo)
     ├── README.md
     ├── sc.sh
+    ├── lib/
     ├── bin/
     └── submodules/
-        ├── .env_setting        (environment-settings repo)
-        ├── .auto_system_engine (auto-system repo)
-        └── .doc                (doc_control_obsidian repo)
+        ├── .skills             (central skills/kit repo — AI-tool config source)
+        └── .auto_system_engine (auto-system repo; nests .graph-kit)
 ```
 
 Plus the rendered/installed surfaces in the host project: `.claude/`, `.codex/`, `.cursor/`, `.agents/`, `AGENT_GUIDE.md`, `CLAUDE.md`, `AGENTS.md`, `.cursorrules`.
@@ -33,7 +33,7 @@ Run these phases **in order**. Each phase is a discrete data-gathering step with
 
 ### Phase 1 — chain alignment
 
-For each layer (env_setting, auto_system_engine, .doc, system-controller, host), capture:
+For each layer (.skills, auto_system_engine, system-controller, host), capture:
 
 - branch, HEAD sha, upstream branch, remote sha
 - ahead/behind counts (`git rev-list --left-right --count <upstream>...HEAD`)
@@ -57,14 +57,14 @@ Count and list, by reading the live tree (not memory):
 
 For the host project's installed surfaces, also count:
 
-- `.claude/skills/` (vs env_setting's expected count under the active stacks)
-- `.claude/rules/` (vs `_manifest.yaml` filtered by active stacks)
+- `.claude/skills/` (vs the `.skills` kit's expected count under the active stacks)
+- `.claude/rules/` (vs the kit's rule set filtered by active stacks)
 
 A drift between expected and installed is a **Critical** finding (means a setup didn't run after a change).
 
 ### Phase 3 — test and verification coverage
 
-- Pytest suite: `python3 -m pytest ai/tests/ -v` from env_setting. Capture pass/fail counts per file.
+- Test suites: the `.skills` kit's per-skill `pytest` suites (e.g. `skills/*/tests/`) and the system-controller `tests/*.bats`. Capture pass/fail counts.
 - `./sc.sh doctor`, `./sc.sh status`, `./sc.sh test`, `./sc.sh verify` — capture outcomes.
 - Helper scripts that lack tests (e.g., `scripts/sync_superpowers.sh`).
 
@@ -106,8 +106,8 @@ Use four severities:
 
 Produce a concise markdown report with these sections **in order**:
 
-1. **Chain state table** — five rows (env_setting / auto_system / .doc / system-controller / host). Each row: branch, HEAD, in sync (✓/✗), dirty count.
-2. **What changed since last review** — `git log` summary across all layers since the last review commit (search for prior `feat(env_setting): five-limitation upgrade`-style commits to find the boundary).
+1. **Chain state table** — four rows (.skills / auto_system / system-controller / host). Each row: branch, HEAD, in sync (✓/✗), dirty count.
+2. **What changed since last review** — `git log` summary across all layers since the last review commit (search for prior `feat(...): upgrade`-style commits to find the boundary).
 3. **Strengths** — three to five bullets, things genuinely working well *and* relied upon (e.g., "stack-aware filter is tested with 15 cases and proven against affilite + python projects").
 4. **Limitations** — numbered, with severity tag. For each: one-line description, why it matters, and a hint at what an upgrade would look like (don't design the fix in detail — that's the upgrade skill's job).
 5. **Single recommendation** — one sentence: "if you only do one thing next, do X."

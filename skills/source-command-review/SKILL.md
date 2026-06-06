@@ -34,7 +34,7 @@ If `gh` is not installed and a PR# is given, fall back to fetching the branch an
 
 ### Step 0 — Tier-A check (auto-system *what* before review *how*)
 
-Run [/tier-a](.Codex/commands/tier-a.md) — it loads `.auto_system/memory/facts.md`, and if the diff touches scaffold / parity / multi-platform / blueprint / `sc.sh` / `AGENT_GUIDE` paths, also `AGENT_GUIDE.md` and `.cursor/rules/agent-routing.mdc`. Per [orchestration_policy.md §0](.system-controller/submodules/.env_setting/modules/Codex/rules/orchestration_policy.md), this is mandatory before scaffold/parity work.
+Run [/tier-a](.claude/commands/tier-a.md) — it loads `.auto_system/memory/facts.md`, and if the diff touches scaffold / parity / multi-platform / blueprint / `sc.sh` / `AGENT_GUIDE` paths, also `AGENT_GUIDE.md` and `.cursor/rules/agent-routing.mdc`. Per [orchestration_policy.md §0](.system-controller/submodules/.skills/config/rules/orchestration_policy.md), this is mandatory before scaffold/parity work.
 
 ### Step 1 — Frame the review
 
@@ -42,16 +42,16 @@ Invoke the **`superpowers:requesting-code-review`** skill via the Skill tool. Th
 
 ### Step 2 — Dispatch reviewers in parallel
 
-In a **single message with multiple Agent tool calls** (per [superpowers:dispatching-parallel-agents](.system-controller/submodules/.env_setting/agents/skills_vendor/superpowers/skills/dispatching-parallel-agents/SKILL.md)), dispatch:
+In a **single message with multiple Agent tool calls** (per [superpowers:dispatching-parallel-agents](.system-controller/submodules/.skills/skills/dispatching-parallel-agents/SKILL.md)), dispatch:
 
 1. **`Agent code_review`** (project subagent — GRID standards focus)
    - Context: target diff, list of changed files, Tier-A notes if any
-   - Brief: "Review against GRID standards per [.Codex/agents/code_review.md](.Codex/agents/code_review.md). Report Critical/Major/Minor with file:line."
+   - Brief: "Review against GRID standards per [.claude/agents/code_review.md](.claude/agents/code_review.md). Report Critical/Major/Minor with file:line."
    - **Dispatch only when the diff contains at least one `.py` file.** Tell the agent to limit findings to those `.py` hunks (other files in the diff are noise to a Python-specific checklist). For pure-non-Python diffs (markdown, JSON, bash, TypeScript, etc.), substitute `Agent code-reviewer` only.
 
 2. **`Agent code-reviewer`** (vendored superpowers — general-purpose review)
    - Context: same diff + files
-   - Brief: "Independent review per [.Codex/agents/code-reviewer.md](.Codex/agents/code-reviewer.md). Report bugs, regressions, missing tests, security issues."
+   - Brief: "Independent review per [.claude/agents/code-reviewer.md](.claude/agents/code-reviewer.md). Report bugs, regressions, missing tests, security issues."
 
 If the diff touches auth / secrets / inputs / file-or-network access, also dispatch **`Agent security_analyst`** in the same parallel batch.
 
@@ -63,7 +63,7 @@ Deduplicate overlapping findings (both reviewers will catch some of the same iss
 
 ### Step 4 — Verify before reporting
 
-Per [superpowers:verification-before-completion](.system-controller/submodules/.env_setting/agents/skills_vendor/superpowers/skills/verification-before-completion/SKILL.md): before claiming an issue is real, confirm it by reading the actual file at the cited line. Reviewer agents can hallucinate locations — verify.
+Per [superpowers:verification-before-completion](.system-controller/submodules/.skills/skills/verification-before-completion/SKILL.md): before claiming an issue is real, confirm it by reading the actual file at the cited line. Reviewer agents can hallucinate locations — verify.
 
 ### Step 5 — Output
 
@@ -101,7 +101,7 @@ Produce the report in this structure:
 ## What this command guarantees
 
 - **Single canonical pipeline.** `/review` and `/code-review` produce identical structure. Change this file → both update.
-- **Project chain owns routing.** `manager_orchestrator` is not invoked here (review is single-stage), but specialist subagents (`code_review`, `security_analyst`) come from `.Codex/agents/`.
+- **Project chain owns routing.** `manager_orchestrator` is not invoked here (review is single-stage), but specialist subagents (`code_review`, `security_analyst`) come from `.claude/agents/`.
 - **Superpowers supply discipline.** The `requesting-code-review` and `verification-before-completion` skills set the *how*.
 - **No silent fallbacks.** If a step fails (e.g. `gh` missing, agent unavailable), say so in the report — don't fake success.
 
@@ -118,9 +118,9 @@ Produce the report in this structure:
 
 ## Related
 
-- Alias: [/code-review](.Codex/commands/code-review.md)
-- Project subagent: [.Codex/agents/code_review.md](.Codex/agents/code_review.md)
-- Vendored agent: [.Codex/agents/code-reviewer.md](.Codex/agents/code-reviewer.md)
+- Alias: [/code-review](.claude/commands/code-review.md)
+- Project subagent: [.claude/agents/code_review.md](.claude/agents/code_review.md)
+- Vendored agent: [.claude/agents/code-reviewer.md](.claude/agents/code-reviewer.md)
 - Skill: `superpowers:requesting-code-review`
 - Skill: `superpowers:verification-before-completion`
 - For PR-cloud reviews: `/ultrareview` (user-triggered, billed)

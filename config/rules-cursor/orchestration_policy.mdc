@@ -1,5 +1,5 @@
 ---
-description: Shared orchestration for Cursor, Claude Code, Codex—plus env_setting and auto-system alignment (classification, stages, verification).
+description: Shared orchestration for Cursor, Claude Code, Codex—plus .skills kit and auto-system alignment (classification, stages, verification).
 alwaysApply: true
 ---
 
@@ -201,9 +201,9 @@ If no skill fits, keep the same discipline: plan → minimal change → verify.
 
 | Artifact | Location |
 | -------- | -------- |
-| **Canonical (Cursor / MDC)** | `environment-settings` → **`rules/orchestration_policy.mdc`** (in this repo: **`.system-controller/submodules/.env_setting/rules/`**). |
-| **Claude / Codex (Markdown)** | **`modules/claude_code/rules/orchestration_policy.md`**, **`modules/codex/rules/orchestration_policy.md`** — keep in lockstep with the canonical body. |
-| **Host Cursor rules** | **`.cursor/rules/orchestration_policy.mdc`**, **`.cursor/rules/agent-routing.mdc`** — produced by **environment-settings** `setup.py` (symlink or copy). |
+| **Canonical (Cursor / MDC)** | the `.skills` kit → **`config/rules-cursor/orchestration_policy.mdc`** (in this repo: **`.system-controller/submodules/.skills/config/rules-cursor/`**). |
+| **Claude / Codex (Markdown)** | **`config/rules/orchestration_policy.md`** — keep in lockstep with the canonical body. |
+| **Host Cursor rules** | **`.cursor/rules/orchestration_policy.mdc`**, **`.cursor/rules/agent-routing.mdc`** — produced by the `.skills` kit render on **`./sc.sh sync`** (symlink or copy). |
 
 After changing this policy upstream, re-run **`bash .system-controller/bin/setup-host-repo.sh`** (or your env-settings install path) so Cursor and tool modules on the host stay consistent.
 

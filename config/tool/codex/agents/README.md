@@ -246,13 +246,14 @@ def process_data(df, config):  # ← Use type_hints skill
 
 ## Installation
 
-Subagents are automatically installed with Claude Code module:
+Subagents are installed from the `.skills` kit when the host syncs:
 
 ```bash
-python .env_setting/setup.py --module claude_code
+# from the host project root
+.system-controller/sc.sh sync
 ```
 
-Creates: `.claude/agents/` with all agent files
+Creates: `.codex/agents/` with all agent files
 
 ---
 

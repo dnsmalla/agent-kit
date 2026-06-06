@@ -128,7 +128,7 @@ export default function PostsPage() {
 
 - Declare entities → `configure-database`
 - Write OpenAPI spec → `model-api-contract`
-- Unit/integration tests → `testing-playbook` (env_setting skill)
+- Unit/integration tests → `testing-playbook`
 - Performance of the new endpoint → `performance-budget`
 - Deploy the feature → `deploy-prod`
 

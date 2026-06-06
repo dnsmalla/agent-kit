@@ -30,7 +30,7 @@ This is the **read** half of the review-then-upgrade loop. The **write** half is
 
 3. Use Bash for chain-state collection (`git rev-parse`, `git ls-tree`, `git rev-list --left-right --count`), the live tree for capability inventory (Bash `ls` / `find` or Glob), and `pytest` for test outcomes.
 
-4. For the host project's installed surfaces, also walk `.Codex/`, `.codex/`, `.cursor/` and compare against what env_setting would install given the project's active stacks. A drift here is **Critical**.
+4. For the host project's installed surfaces, also walk `.claude/`, `.codex/`, `.cursor/` and compare against what the `.skills` kit would install given the project's active stacks. A drift here is **Critical**.
 
 5. Categorise findings using the four severities defined in the skill (Critical / High / Medium / Low). Reserve Critical for actually-broken things.
 

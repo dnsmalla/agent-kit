@@ -95,7 +95,7 @@ These are targets at p75/p95 — not averages. Averages hide long tails.
 - Query-specific optimization → `configure-database` (add index, rewrite entity)
 - Middleware-level changes (caching, compression) → `configure-backend`
 - Observability wiring the first time → `deploy-prod`
-- Deeper perf skill (profiling, algorithmic) → `performance-opt` (env_setting)
+- Deeper perf skill (profiling, algorithmic) → `performance-opt`
 
 ## Output format
 

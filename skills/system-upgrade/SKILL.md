@@ -35,8 +35,8 @@ State explicitly:
 
 - What file(s) will change, and how (one-line description per file)
 - Whether tests are required (helper logic = yes; markdown content = no)
-- Where the change lives (env_setting? system-controller? auto-system? host?) — this determines the propagate path
-- Whether activation needs anything beyond a normal install (re-running `setup.py --force`, reloading the editor, etc.)
+- Where the change lives (the `.skills` kit? system-controller? auto-system? host?) — this determines the propagate path
+- Whether activation needs anything beyond a normal sync (re-running `./sc.sh sync`, reloading the editor, etc.)
 
 If the change crosses repo boundaries, plan each repo's commit message before starting.
 
@@ -46,7 +46,7 @@ Skill applies for: Python helpers in `core/utils.py`, scripts in `scripts/`, any
 
 Skill does **not** apply for: README updates, frontmatter additions, slash command authoring (unless you can spec a measurable behaviour).
 
-For Python: extend `ai/tests/test_install_helpers.py` or add a new `test_<feature>.py`. Run the new test and watch it fail first (TDD discipline — see `test-driven-development` skill). For shell scripts: extend `ai/tests/test_propagate.py` pattern (synthetic git-repo fixtures).
+For Python: add/extend the relevant skill's `tests/test_<feature>.py` under the `.skills` kit (e.g. `skills/<name>/tests/`), or the engine's `core/` tests. Run the new test and watch it fail first (TDD discipline — see `test-driven-development` skill). For shell scripts: add a `tests/*.bats` case (synthetic git-repo fixtures).
 
 ### Step 3 — implement
 
@@ -57,10 +57,10 @@ Smallest diff that makes the test pass. Resist scope creep. If you find adjacent
 Run, in order:
 
 - The new/extended test
-- The full suite for the affected file (`pytest ai/tests/test_install_helpers.py`)
-- The full env_setting test suite (`pytest ai/tests/`) — must stay green
+- The full suite for the affected skill/module (e.g. `pytest skills/<name>/tests/`)
+- The relevant kit / engine suite — must stay green
 - For setup-affecting changes: a smoke install into a tmp workspace under `/Users/...` (NOT `/tmp` — macOS `/private/tmp` quirk causes false negatives)
-- For host-installed changes: re-run `setup.py --force` and verify the surface in `.claude/` / `.codex/` / `.cursor/`
+- For host-installed changes: re-run `./sc.sh sync` and verify the surface in `.claude/` / `.codex/` / `.cursor/`
 
 If a verification step fails, **stop and report**. Do not proceed to commit.
 
@@ -86,9 +86,9 @@ Stage selectively. Never bundle pre-existing dirty WIP (e.g., the `ai/MASTER.md`
 
 ### Step 6 — propagate when ready
 
-After **all** limitations from the review are committed, run `./scripts/propagate.sh` from env_setting to push the chain. Don't propagate per-commit — it bloats the chain history with submodule-pointer commits.
+After **all** limitations from the review are committed, propagate the chain by hand (there is no `propagate.sh` post-cutover). Don't propagate per-commit — it bloats the chain history with submodule-pointer commits.
 
-If the changes span multiple repos (env_setting + auto-system + system-controller), commit each repo locally first, then propagate in order: env_setting → auto-system → system-controller bumps both pointers + own README → host bumps system-controller pointer.
+If the changes span multiple repos (the `.skills` kit + auto-system + system-controller), commit/push each central repo first (branch + PR + merge), then bump pointers upward in order: `.skills` / auto-system → system-controller (re-pins the submodule + its own commit) → host (re-pins system-controller).
 
 The propagator stops at the host by default. If `--auto-host` is appropriate (host has no unrelated WIP), use it; otherwise do the host bump manually.
 
@@ -113,7 +113,7 @@ After all limitations: a final chain-state table.
 ## Anti-patterns
 
 - **Don't bundle limitations.** Each gets its own commit.
-- **Don't skip tests for "trivial" Python changes.** Today's session caught two real bugs in `propagate.sh` that "looked obviously correct."
+- **Don't skip tests for "trivial" Python changes.** Chain/propagation helpers that "look obviously correct" have shipped real bugs; a synthetic-fixture test catches them.
 - **Don't commit pre-existing WIP.** Stage the limitation's files explicitly; never `git add .`. Pre-existing modifications (e.g., `ai/MASTER.md` rendered locally) are not yours to ship.
 - **Don't auto-acknowledge Tier-A while doing system upgrades.** This skill operates on the system itself, not on apps under `apps/<platform>/`, so the Tier-A hook generally won't fire here. If it does, you're in scope creep — back out.
 - **Don't propagate per-commit.** Multiple submodule-pointer-bump commits in a row is noise. Group them.
