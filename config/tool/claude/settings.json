@@ -109,14 +109,14 @@
     "maxLinesPerFile": 1000
   },
 
-  "_comment_hooks": "SessionStart: auto-load .auto_system/memory/ into context (refreshes if >7d stale). PreToolUse Write|Edit: nudge Tier-A reading before scaffold edits (warning-only; set TIER_A_BLOCK=1 to enforce).",
+  "_comment_hooks": "SessionStart: load .auto_system/memory/ (auto-system-owned) into context. PreToolUse Write|Edit: nudge Tier-A reading before scaffold edits (warning-only; set TIER_A_BLOCK=1 to enforce). Scripts live in the .skills kit at config/tool/claude/hooks/.",
   "hooks": {
     "SessionStart": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PROJECT_DIR}/.system-controller/submodules/.env_setting/modules/claude_code/hooks/load-memory.sh",
+            "command": "${CLAUDE_PROJECT_DIR}/.system-controller/submodules/.skills/config/tool/claude/hooks/load-memory.sh",
             "timeout": 10
           }
         ]
@@ -128,7 +128,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PROJECT_DIR}/.system-controller/submodules/.env_setting/modules/claude_code/hooks/tier-a-check.sh"
+            "command": "${CLAUDE_PROJECT_DIR}/.system-controller/submodules/.skills/config/tool/claude/hooks/tier-a-check.sh"
           }
         ]
       }
