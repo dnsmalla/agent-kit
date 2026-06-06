@@ -38,15 +38,15 @@ This is the **write** half of the review-then-upgrade loop. The **read** half is
    Each limitation gets its own commit. Don't bundle.
 
 4. **After all limitations are committed:**
-   - Run `./scripts/propagate.sh` from `env_setting` (unless `--no-propagate`)
-   - For changes that span multiple submodules, propagate in order: env_setting → auto-system → system-controller (bumps both pointers + own commit) → host (manual or `--auto-host`)
-   - Verify all layers `HEAD == origin` in a five-row table
+   - There is no `propagate.sh` post-cutover. Propagate by hand: land each central-repo fix (the `.skills` kit or the `auto-system` engine) on a branch, push/merge it, then bump the consuming pointer upward — `.skills` / `auto-system` → `.system-controller` (re-pins the submodule + its own commit) → host (re-pins `.system-controller`).
+   - Skip propagation with `--no-propagate` when batching several runs before pushing once.
+   - Verify all layers `HEAD == origin` (or the intended pinned sha) in a chain table.
 
 5. **Report back** in the shape specified by the skill: per-limitation summary block, then chain alignment table.
 
 ## Sandbox / hook considerations
 
-- The Tier-A hook should generally **not** fire during system upgrades — you're touching `env_setting/`, `system-controller/`, `auto-system/`, not `apps/<platform>/` or `services/`. If it does fire, you're likely in scope creep; back out and reconsider.
+- The Tier-A hook should generally **not** fire during system upgrades — you're touching the `.skills` kit, `system-controller/`, `auto-system/`, not `apps/<platform>/` or `services/`. If it does fire, you're likely in scope creep; back out and reconsider.
 - Pre-commit hooks may trip on tracked files outside the upgrade scope (e.g., a project-specific type-parity check). Surface those as warnings to the user but don't bypass them with `--no-verify`.
 - If a sandbox restriction blocks a step (e.g., `pytest` writing to `/var/folders/...`), retry with `dangerouslyDisableSandbox: true` per the system prompt's guidance and mention it in the report.
 

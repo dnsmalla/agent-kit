@@ -27,7 +27,7 @@ If `gh` is not installed and a PR# is given, fall back to fetching the branch an
 
 ### Step 0 — Tier-A check (auto-system *what* before review *how*)
 
-Run [/tier-a](.claude/commands/tier-a.md) — it loads `.auto_system/memory/facts.md`, and if the diff touches scaffold / parity / multi-platform / blueprint / `sc.sh` / `AGENT_GUIDE` paths, also `AGENT_GUIDE.md` and `.cursor/rules/agent-routing.mdc`. Per [orchestration_policy.md §0](.system-controller/submodules/.env_setting/modules/claude_code/rules/orchestration_policy.md), this is mandatory before scaffold/parity work.
+Run [/tier-a](.claude/commands/tier-a.md) — it loads `.auto_system/memory/facts.md`, and if the diff touches scaffold / parity / multi-platform / blueprint / `sc.sh` / `AGENT_GUIDE` paths, also `AGENT_GUIDE.md` and `.cursor/rules/agent-routing.mdc`. Per [orchestration_policy.md §0](.system-controller/submodules/.skills/config/rules/orchestration_policy.md), this is mandatory before scaffold/parity work.
 
 ### Step 1 — Frame the review
 
@@ -35,7 +35,7 @@ Invoke the **`superpowers:requesting-code-review`** skill via the Skill tool. Th
 
 ### Step 2 — Dispatch reviewers in parallel
 
-In a **single message with multiple Agent tool calls** (per [superpowers:dispatching-parallel-agents](.system-controller/submodules/.env_setting/agents/skills_vendor/superpowers/skills/dispatching-parallel-agents/SKILL.md)), dispatch:
+In a **single message with multiple Agent tool calls** (per [superpowers:dispatching-parallel-agents](.system-controller/submodules/.skills/skills/dispatching-parallel-agents/SKILL.md)), dispatch:
 
 1. **`Agent code_review`** (project subagent — GRID standards focus)
    - Context: target diff, list of changed files, Tier-A notes if any
@@ -56,7 +56,7 @@ Deduplicate overlapping findings (both reviewers will catch some of the same iss
 
 ### Step 4 — Verify before reporting
 
-Per [superpowers:verification-before-completion](.system-controller/submodules/.env_setting/agents/skills_vendor/superpowers/skills/verification-before-completion/SKILL.md): before claiming an issue is real, confirm it by reading the actual file at the cited line. Reviewer agents can hallucinate locations — verify.
+Per [superpowers:verification-before-completion](.system-controller/submodules/.skills/skills/verification-before-completion/SKILL.md): before claiming an issue is real, confirm it by reading the actual file at the cited line. Reviewer agents can hallucinate locations — verify.
 
 ### Step 5 — Output
 

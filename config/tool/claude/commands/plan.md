@@ -27,7 +27,7 @@ If `<goal>` is missing, ask the user one focused question for the goal — do no
 
 ### Step 0 — Tier-A check (auto-system *what* before plan *how*)
 
-Run [/tier-a](.claude/commands/tier-a.md) — it loads `.auto_system/memory/facts.md`, and if the goal touches scaffold / parity / multi-platform / blueprint / `sc.sh` / `AGENT_GUIDE` paths, also `AGENT_GUIDE.md`, `.cursor/rules/agent-routing.mdc`, and the matching skill `SKILL.md`. Per [orchestration_policy.md §0](.system-controller/submodules/.env_setting/modules/claude_code/rules/orchestration_policy.md), this is mandatory before scaffold/parity work.
+Run [/tier-a](.claude/commands/tier-a.md) — it loads `.auto_system/memory/facts.md`, and if the goal touches scaffold / parity / multi-platform / blueprint / `sc.sh` / `AGENT_GUIDE` paths, also `AGENT_GUIDE.md`, `.cursor/rules/agent-routing.mdc`, and the matching skill `SKILL.md`. Per [orchestration_policy.md §0](.system-controller/submodules/.skills/config/rules/orchestration_policy.md), this is mandatory before scaffold/parity work.
 
 State which active stacks and cascade phase apply, then proceed.
 
@@ -50,7 +50,7 @@ The brief to the manager **must** include:
   - **`planner`** → scope, requirements, acceptance criteria
   - **`architect`** → design, tradeoffs, module boundaries
   - **`security_analyst`** → only if goal touches auth / secrets / inputs / file or network access
-  - Run independent specialists in parallel per [superpowers:dispatching-parallel-agents](.system-controller/submodules/.env_setting/agents/skills_vendor/superpowers/skills/dispatching-parallel-agents/SKILL.md)
+  - Run independent specialists in parallel per [superpowers:dispatching-parallel-agents](.system-controller/submodules/.skills/skills/dispatching-parallel-agents/SKILL.md)
 
 The calling agent does **not** invoke `superpowers:writing-plans` itself — the manager does, inside its own subagent context. This avoids double-execution.
 
@@ -62,7 +62,7 @@ When the manager returns the plan, verify before saving. The plan must satisfy:
 - [ ] Acceptance criteria are **measurable** (not "works well")
 - [ ] Steps are ordered and **independently verifiable**
 - [ ] Each risky step has a rollback or escape hatch
-- [ ] Test/verification commands are written down (per [superpowers:verification-before-completion](.system-controller/submodules/.env_setting/agents/skills_vendor/superpowers/skills/verification-before-completion/SKILL.md))
+- [ ] Test/verification commands are written down (per [superpowers:verification-before-completion](.system-controller/submodules/.skills/skills/verification-before-completion/SKILL.md))
 - [ ] Tier-A conclusions are cited if they applied
 
 If any box is unchecked, send the plan back to the manager with the failed checks — do not save an incomplete plan.
@@ -82,7 +82,7 @@ Tell the user the canonical next step: [/execute-plan](.claude/commands/execute-
 ## What this command guarantees
 
 - **Single canonical pipeline.** `/plan` and its alias `/write-plan` produce identical output. Change this file → both update.
-- **Project chain owns routing.** `manager_orchestrator` (frontmatter-equipped, dispatchable) delegates to `planner` / `architect` (+ `security_analyst` if needed) per [orchestration_policy.md §3](.system-controller/submodules/.env_setting/modules/claude_code/rules/orchestration_policy.md).
+- **Project chain owns routing.** `manager_orchestrator` (frontmatter-equipped, dispatchable) delegates to `planner` / `architect` (+ `security_analyst` if needed) per [orchestration_policy.md §3](.system-controller/submodules/.skills/config/rules/orchestration_policy.md).
 - **Superpowers supply discipline.** `brainstorming`, `writing-plans`, `dispatching-parallel-agents`, and `verification-before-completion` set the *how* — loaded inside the manager's context, not the calling agent's.
 - **Tier-A first.** No plan touching scaffold/parity is written without reading the auto-system blueprint.
 
@@ -94,7 +94,7 @@ Tell the user the canonical next step: [/execute-plan](.claude/commands/execute-
 - ❌ Loading `superpowers:writing-plans` in the calling agent **and** dispatching the manager — pick one (we picked manager-led; calling agent loads only `brainstorming`)
 - ❌ Writing the plan inline in chat instead of saving to `docs/superpowers/specs/`
 - ❌ Saving a plan with "TBD" acceptance criteria
-- ❌ Skipping Tier-A on scaffold/parity/multi-platform goals — see [orchestration_policy.md §0](.system-controller/submodules/.env_setting/modules/claude_code/rules/orchestration_policy.md)
+- ❌ Skipping Tier-A on scaffold/parity/multi-platform goals — see [orchestration_policy.md §0](.system-controller/submodules/.skills/config/rules/orchestration_policy.md)
 
 ---
 

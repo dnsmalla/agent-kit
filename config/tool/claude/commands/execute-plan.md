@@ -24,7 +24,7 @@ Thin wrapper around the **`superpowers:executing-plans`** skill. Use after [/pla
 3. Invoke the **`superpowers:executing-plans`** skill via the Skill tool, passing the plan path.
 4. Follow the skill's procedure exactly — review checkpoints, TDD discipline, verification gates.
 
-For independent tasks within the plan, dispatch in parallel per [superpowers:dispatching-parallel-agents](.system-controller/submodules/.env_setting/agents/skills_vendor/superpowers/skills/dispatching-parallel-agents/SKILL.md). For implementer work, route through [`Agent implementer`](.claude/agents/implementer.md) (now frontmatter-equipped, dispatchable).
+For independent tasks within the plan, dispatch in parallel per [superpowers:dispatching-parallel-agents](.system-controller/submodules/.skills/skills/dispatching-parallel-agents/SKILL.md). For implementer work, route through [`Agent implementer`](.claude/agents/implementer.md) (now frontmatter-equipped, dispatchable).
 
 ---
 
