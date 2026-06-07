@@ -30,6 +30,8 @@ Typical read budget: ~1–2k tokens. Cheaper than grepping the repo.
 | A skill fired and completed | `./master.sh memory record-skill <skill-name>` | Re-rank skill-affinity |
 | **Fixed a bug that could recur** | `./master.sh memory add-fault "<title>" --symptom … --cause … --fix … --guard … --severity … --files … --commit …` | **After you FIX a bug, if you judge it could happen again, record it with the error (symptom/cause) and the solution (fix). `--guard` is the lesson: what to check so it can't recur. Faults are LOCAL-ONLY (gitignored) — safe to be specific. Skip purely one-off, never-again bugs.** |
 
+> **Automatic capture:** a git **post-commit hook** auto-records a fault from every `fix(…)`/`bugfix`/`hotfix` commit (subject + body + files + sha) — so the normal debug→fix→commit loop populates the KB with **no extra step**. Install once per repo: `./master.sh memory install-fault-hook` (idempotent; run it at project setup). The auto-captured entry is a stub — enrich its root-cause + `--guard` when you know them (or let `faults-review` do it). Manual `add-fault` is still right for bugs fixed without a dedicated `fix` commit.
+
 > **Feedback loop:** faults accumulate locally; periodically run the **`faults-review`** skill to cluster recurring root causes and turn them into auto-system/skill upgrades via `/upgrade-system`. That's how the system *learns* from its bugs.
 
 ## Do NOT write
