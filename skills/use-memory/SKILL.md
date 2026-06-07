@@ -28,7 +28,9 @@ Typical read budget: ~1–2k tokens. Cheaper than grepping the repo.
 | User said "remember that …" | `add-decision` (if why-bearing) or `add-activity` (if event-shaped) | |
 | User said "don't do X again" | `add-decision` with the rationale | Surfaces on every future session |
 | A skill fired and completed | `./master.sh memory record-skill <skill-name>` | Re-rank skill-affinity |
-| **Diagnosed a bug / regression** | `./master.sh memory add-fault "<title>" --symptom … --cause … --fix … --guard … --severity … --files … --commit …` | **Record EVERY bug found so it's never re-discovered blind. The `--guard` is the lesson: what to check so it can't recur.** |
+| **Fixed a bug that could recur** | `./master.sh memory add-fault "<title>" --symptom … --cause … --fix … --guard … --severity … --files … --commit …` | **After you FIX a bug, if you judge it could happen again, record it with the error (symptom/cause) and the solution (fix). `--guard` is the lesson: what to check so it can't recur. Faults are LOCAL-ONLY (gitignored) — safe to be specific. Skip purely one-off, never-again bugs.** |
+
+> **Feedback loop:** faults accumulate locally; periodically run the **`faults-review`** skill to cluster recurring root causes and turn them into auto-system/skill upgrades via `/upgrade-system`. That's how the system *learns* from its bugs.
 
 ## Do NOT write
 
