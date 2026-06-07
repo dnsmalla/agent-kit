@@ -22,9 +22,11 @@ faults-review → cluster recurring root causes → propose engine/skill upgrade
 
 ## When to use
 
+- **Threshold trigger (do this):** when the local KB holds **more than 5 faults** — the post-commit hook prints a nudge, and `./master.sh memory faults-status` reports it. At that point run this review and then `/upgrade-system` to upgrade the skills + auto-system from the accumulated faults.
 - The user asks to "learn from our bugs / faults", "improve the system", "what keeps breaking".
-- Periodically (e.g. after a sprint, or when `faults/INDEX.md` has grown).
-- After a notable regression, to ask "what system change would have caught this?".
+- Periodically (after a sprint), or after a notable regression ("what system change would have caught this?").
+
+Quick scan: `.auto_system/memory/faults/faults.csv` (recorded, severity, fault, reason, solution, commit) is the short index for production/upgrade-time review; `faults/INDEX.md` is the human table; `./master.sh memory faults` dumps full bodies.
 
 ## Procedure
 

@@ -32,7 +32,7 @@ Typical read budget: ~1–2k tokens. Cheaper than grepping the repo.
 
 > **Automatic capture:** a git **post-commit hook** auto-records a fault from every `fix(…)`/`bugfix`/`hotfix` commit (subject + body + files + sha) — so the normal debug→fix→commit loop populates the KB with **no extra step**. Install once per repo: `./master.sh memory install-fault-hook` (idempotent; run it at project setup). The auto-captured entry is a stub — enrich its root-cause + `--guard` when you know them (or let `faults-review` do it). Manual `add-fault` is still right for bugs fixed without a dedicated `fix` commit.
 
-> **Feedback loop:** faults accumulate locally; periodically run the **`faults-review`** skill to cluster recurring root causes and turn them into auto-system/skill upgrades via `/upgrade-system`. That's how the system *learns* from its bugs.
+> **Feedback loop + threshold:** faults accumulate locally (short index: `faults/faults.csv` — recorded, severity, fault, reason, solution, commit; check it at production/upgrade time). When the KB passes **>5 faults**, the post-commit hook + `memory faults-status` nudge you to run the **`faults-review`** skill, then **`/upgrade-system`**, to upgrade the skills + auto-system from the recurring root causes. That's how the system *learns* from its bugs.
 
 ## Do NOT write
 
