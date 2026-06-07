@@ -12,8 +12,9 @@ description: Read and write the agent memory store at `.auto_system/memory/` (fl
 1. **`facts.md`** — authoritative project snapshot. Read FIRST. Tells you: engine, entities count, compliance state, auth/backend summary. Refreshed automatically after `compliance`, so it's current as of the last run.
 2. **`skill-affinity.md`** — top 20 skills that fire here, ranked by usage. Bias which skill descriptions you load first.
 3. **`preferences.md`** — user/project conventions (pnpm vs npm, deploy target, editor). Use to avoid re-asking stable questions.
-4. **`activity.md`** (last 10–20 entries) — recent events. Skim before making assumptions about current state.
-5. **`decisions.md`** — consult ONLY when a design choice comes up ("why is MFA off", "why sqlite locally"). Rarely needed at every turn.
+4. **`faults/INDEX.md`** — the known-bug knowledge base. **MUST read before any audit, debug, fix, or change to a critical path** (auth, payments, conversions/commissions, deploy). Each row links a per-fault `.md` with symptom → root cause → fix → **guard** (the lesson). Prevents re-discovering a known bug and re-introducing a past regression.
+5. **`activity.md`** (last 10–20 entries) — recent events. Skim before making assumptions about current state.
+6. **`decisions.md`** — consult ONLY when a design choice comes up ("why is MFA off", "why sqlite locally"). Rarely needed at every turn.
 
 Typical read budget: ~1–2k tokens. Cheaper than grepping the repo.
 
@@ -27,6 +28,7 @@ Typical read budget: ~1–2k tokens. Cheaper than grepping the repo.
 | User said "remember that …" | `add-decision` (if why-bearing) or `add-activity` (if event-shaped) | |
 | User said "don't do X again" | `add-decision` with the rationale | Surfaces on every future session |
 | A skill fired and completed | `./master.sh memory record-skill <skill-name>` | Re-rank skill-affinity |
+| **Diagnosed a bug / regression** | `./master.sh memory add-fault "<title>" --symptom … --cause … --fix … --guard … --severity … --files … --commit …` | **Record EVERY bug found so it's never re-discovered blind. The `--guard` is the lesson: what to check so it can't recur.** |
 
 ## Do NOT write
 
@@ -45,6 +47,7 @@ Typical read budget: ~1–2k tokens. Cheaper than grepping the repo.
 ├── activity.md            # rolling 100-entry journal; auto-pruned
 ├── preferences.md         # key/value; authoritative
 ├── skill-affinity.md      # rank-ordered top-20; auto-sorted
+├── faults/                # known-bug KB: one .md per fault + INDEX.md (read before audits/fixes)
 └── graph.json             # typed nodes + edges; rebuilt by `memory graph build`
 ```
 
@@ -92,6 +95,12 @@ Flat markdown answers "what are the project's facts / recent events / decisions.
 ./master.sh memory prefer package-manager pnpm
 ./master.sh memory prefer deploy-target fly
 ./master.sh memory record-skill configure-database
+./master.sh memory add-fault "Self-referral guard rejected all conversions" \
+  --severity High --files "tracking/attribution.ts" --commit "reverted b702b899" \
+  --symptom "no commission; dashboard not updating" \
+  --cause "guard rejected whole conversion when buyer==affiliate (single-account demo)" \
+  --fix "removed blanket reject" \
+  --guard "zero only affiliate commission, keep conversion; verify the single-account flow before deploy"
 ```
 
 ## When memory replaces work
