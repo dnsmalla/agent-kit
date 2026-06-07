@@ -382,6 +382,12 @@ skills:
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
     version: 1.0.0
+  - id: faults-review
+    family: command
+    path: skills/faults-review
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
   - id: system-review
     family: command
     path: skills/system-review
