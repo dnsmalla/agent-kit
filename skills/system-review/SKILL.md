@@ -44,16 +44,16 @@ Output a table. Anything misaligned is at minimum a **High** finding.
 
 ### Phase 2 — capability inventory
 
-Count and list, by reading the live tree (not memory):
+Count and list, by reading the live tree (not memory). Paths are relative to the
+`.skills` kit root (`.system-controller/submodules/.skills/`):
 
-- Cross-tool skills: `agents/skills/` — list names
-- Domain skill bundles: `agents/skills_*/` — list bundles and their skill names + declared stacks
-- Vendored content: `agents/skills_vendor/` — version pin from `UPSTREAM`
-- Subagents per tool: `modules/{claude_code,codex}/agents/`
-- Slash commands: `modules/claude_code/commands/`
-- Rules per tool, including `_manifest.yaml` if present: `modules/{claude_code,codex}/rules/`
-- Hooks: `modules/claude_code/hooks/` and the `hooks` block in `claude_settings.json`
-- Helper scripts: `scripts/`
+- Skills: `skills/` — one dir per skill with `SKILL.md`; cross-check against `registry.yaml` (every dir registered, every registry path exists)
+- Registry: `registry.yaml` — families, per-skill `tools` and `stacks` declarations
+- Rules per tool: `config/rules/` (Claude `.md`) and `config/rules-cursor/` (`.mdc`), incl. `_manifest.yaml`; policy twins (e.g. `orchestration_policy`) must match in substance
+- Tool config: `config/tool/{claude,codex}/` — `settings.json` (permissions/hooks blocks) and `hooks/` scripts
+- Stacks/templates: `config/stacks/`, `config/templates/`
+- Helper scripts: `scripts/` (install/render/sync*)
+- Render/runtime surfaces: `render/`, `runtime/`, `agent-globals/`, `agent-tools/`
 
 For the host project's installed surfaces, also count:
 
@@ -84,10 +84,10 @@ This usually surfaces "we shipped X but never wrote a test / never updated docs 
 
 Compare what the system **claims** to do (READMEs, orchestration policy) against what it actually has installed. Common gaps to look for:
 
-- Slash commands documented but missing from `modules/claude_code/commands/`
-- Skills documented but missing from `agents/skills/`
-- Hooks listed in policy but not registered in `claude_settings.json`
+- Skills documented but missing from `skills/` (or present but unregistered in `registry.yaml`)
+- Hooks listed in policy but not registered in `config/tool/claude/settings.json`
 - `system.yaml` features (memory, schema versioning, design tokens) referenced in templates but with no live wiring
+- Engine commands (`master.sh <cmd>`) that exist but are referenced by no skill, guide, or doc — capability shipped without AI-layer adoption
 
 Each gap is at least **Medium**.
 
