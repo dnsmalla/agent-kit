@@ -12,7 +12,7 @@ screen at a time without breaking the 10/10 compliance gate.
 
 ## The loop (run all three steps — the brief and the verify are not optional)
 
-### 1. Generate the brief
+### 1. Generate the brief (NOT optional — it now carries the live context)
 
 ```sh
 ./master.sh design:brief <platform> <screen>
@@ -20,7 +20,10 @@ screen at a time without breaking the 10/10 compliance gate.
 #      ./master.sh design:brief ios Sources/Views/Auth/LoginView.swift
 ```
 
-The brief contains the screen's current code, the project's **real design tokens**
+The brief opens with a **mandatory baseline-screenshot step** (visual-verify) and
+carries the app's **real stylesheet vocabulary** (every defined class + stylesheet
+file list) — running it is strictly better than gathering context ad-hoc. It also
+contains the screen's current code, the project's **real design tokens**
 (extracted from the generated token file), the **shared primitives** to compose,
 hard constraints, and brand/domain context from `system.yaml`. Read it fully
 before editing.
