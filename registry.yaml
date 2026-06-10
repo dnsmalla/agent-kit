@@ -124,6 +124,12 @@ skills:
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
     version: 1.0.0
+  - id: design-pass
+    family: engineering
+    path: skills/design-pass
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
   - id: deploy-prod
     family: scaffold
     path: skills/deploy-prod
