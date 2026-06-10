@@ -156,6 +156,7 @@ Use the minimum subset; orchestrated work uses the full sequence.
 | Intent | Emphasis |
 | ------ | -------- |
 | **Feature / bugfix** | Reproduce or specify → fix → test |
+| **UI / frontend / styling** | `web-design` / `frontend-ux` for craft decisions; `design-pass` to elevate a screen (plus the `frontend-design` plugin skill when available). HARD RULE: study the app's existing visual language first (good screens, theme schemes incl. dark mode) and **never ship unseen styles** — UI diffs require visual verification (browser/simulator or user screenshot) before deploy. |
 | **Review** | `code-review-pro` |
 | **Debug** | `debugging-triage` |
 | **Refactor** | `refactor-safe` |

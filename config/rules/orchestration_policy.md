@@ -68,6 +68,7 @@ plan you can on the first pass** rather than drip-feeding questions.
 | Intent | Emphasis |
 | ------ | -------- |
 | Feature / bugfix | Specify → fix → test |
+| UI / frontend / styling | **`web-design` / `frontend-ux`** for craft decisions; **`design-pass`** to elevate a screen (use the `frontend-design` plugin skill when available). HARD RULE: study the app's existing visual language first (its good screens, theme schemes incl. dark mode), and **never ship unseen styles** — UI diffs require visual verification (browser/simulator or user screenshot) before deploy. |
 | Review | `code_review` subagent or review skill |
 | Debug | Reproduce → isolate → fix → verify |
 | Refactor | Preserve behavior + tests |
