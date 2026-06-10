@@ -37,6 +37,13 @@ case "$file_path" in
   .auto_system/system.yaml → .cursor/rules/agent-routing.mdc → the matching SKILL.md.
   State which active stacks and cascade phase apply, then proceed. (/tier-a loads this.)" >&2
         if [ "${TIER_A_BLOCK:-0}" = "1" ]; then
+            # Acknowledgment path: after actually reading the Tier-A docs, touch
+            # .auto_system/.tier-a-ack to unblock edits (valid 8 hours) so the
+            # block is a read-the-docs gate, not an all-or-nothing freeze.
+            ack="${CLAUDE_PROJECT_DIR:-.}/.auto_system/.tier-a-ack"
+            if [ -f "$ack" ] && [ -n "$(find "$ack" -mmin -480 2>/dev/null)" ]; then
+                exit 0
+            fi
             exit 2
         fi
         ;;

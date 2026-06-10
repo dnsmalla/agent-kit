@@ -37,11 +37,19 @@ honoring the brief's hard constraints:
   empty and error states.
 - **Accessibility** — labels, semantic roles, contrast, keyboard reachability.
 
-### 3. Verify
+### 3. Verify — compliance AND eyes on pixels
 
 ```sh
 ./master.sh compliance   # must stay green
+
+# SEE the result before it ships (agents: Read the PNG afterwards):
+bash .system-controller/submodules/.skills/scripts/visual-verify.sh \
+  http://localhost:3000/<route> /tmp/<route>.png --full
 ```
+
+Visual verification is **mandatory** for any UI diff — by the agent reading the
+screenshot, the user viewing the dev server, or both. A stylesheet shipped
+unseen once reached production and was reverted; never repeat that.
 
 If compliance fails on raw hex/px, map the offending values to tokens (or extend
 the theme in `system.yaml` + `./master.sh theme sync` if a genuinely new semantic
