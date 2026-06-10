@@ -58,13 +58,20 @@
       "**/.env_setting/**"
     ],
 
-    "_comment_allow": "Read-only project commands auto-allowed (no approval prompt). Wildcards intentionally avoided — Claude Code's bash-permission matcher does prefix matching on the whole command string, so `Bash(./foo *)` would match `./foo arg; rm -rf .` and similar appended-mutation forms. Each entry below is an exact-form command with no shell-injectable surface. Source files (.py/.yaml/.md) read/edit follow Claude Code's defaults — adding glob patterns here had no effect under the schema, so the previous nested object was removed. For graph edges/related/path queries (which take node identifiers), the user accepts a one-time prompt per session — that's the cost of safety.",
+    "_comment_allow": "Read-only project commands + the system's own deterministic verify/generate commands, auto-allowed (no approval prompt). Wildcards intentionally avoided — Claude Code's bash-permission matcher does prefix matching on the whole command string, so `Bash(./foo *)` would match `./foo arg; rm -rf .` and similar appended-mutation forms. Each entry below is an exact-form command with no shell-injectable surface. The verify/generate entries (compliance, security, theme sync, generate:*) only write engine-generated files inside the repo — that's the system's core loop, run dozens of times per session; prompting for each was the #1 approval-friction finding. Commands that take arguments (e.g. design:brief) still prompt by design.",
     "allow": [
       "Bash(./sc.sh doctor)",
       "Bash(./sc.sh status)",
+      "Bash(./sc.sh sync)",
       "Bash(./master.sh status)",
       "Bash(./master.sh help)",
       "Bash(./master.sh --help)",
+      "Bash(./master.sh compliance)",
+      "Bash(./master.sh security)",
+      "Bash(./master.sh test)",
+      "Bash(./master.sh theme sync)",
+      "Bash(./master.sh generate:guide)",
+      "Bash(./master.sh generate:templates)",
       "Bash(./master.sh memory show)",
       "Bash(./master.sh memory graph show)",
       "Bash(./master.sh memory graph list project)",
@@ -75,7 +82,8 @@
       "Bash(./master.sh memory graph list preference)",
       "Bash(./master.sh memory graph list role)",
       "Bash(./master.sh memory graph list feature)",
-      "Bash(./master.sh memory graph list extension)"
+      "Bash(./master.sh memory graph list extension)",
+      "Bash(npm test)"
     ]
   },
 
