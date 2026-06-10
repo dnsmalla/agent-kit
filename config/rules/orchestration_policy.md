@@ -38,6 +38,22 @@
 
 **Route:** **Normal** — small / obvious (still scope → change → verify lightly). **Orchestrated** — large / risky / ambiguous → full stages + **subagents** + skills.
 
+### 1a. Autonomy tiers (when to ask vs when to execute)
+
+Repeated plan/approve cycles on well-known work are friction, not safety. Classify
+each task into one of three tiers and act accordingly:
+
+| Tier | What | Behavior |
+| ---- | ---- | -------- |
+| **Pre-approved pipeline** | The system's own loop: `generate:*` → `theme sync` → `compliance`/`security` verify, `sc.sh sync`, guide/MASTER refresh, compliance fixes that don't change app behavior, chain pointer bumps after user-approved work | **Execute directly, report after.** No plan-mode round-trip. The verify gates are the safety net. |
+| **Standard work** | Features, bugfixes, refactors inside an agreed scope | Plan **inline** (a short stated plan in the reply), implement, verify. Use AskUserQuestion only for genuinely pivotal forks (data loss, public API, irreversible). |
+| **Novel / destructive scope** | New architecture, deletes/rewrites of working code, security boundaries, anything outward-facing (publish, deploy, force-push), self-modification of permissions | Full plan-mode approval before touching anything. |
+
+Two rules of thumb: (1) if the action is reverted by `git checkout` and verified by
+an automated gate, it does not need pre-approval; (2) never escalate *down* — when
+classification is uncertain, treat it as the higher tier and do the **best complete
+plan you can on the first pass** rather than drip-feeding questions.
+
 ## 2. Default stages
 
 1. **Plan** — Scope, success criteria, risks; label assumptions. If Tier A ran, cite cascade/parity/blueprint conclusions.
