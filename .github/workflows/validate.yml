@@ -29,3 +29,26 @@ jobs:
         run: bash scripts/validate.sh
       - name: Test installer behaviour (tool/stack filter, prune, symlinks)
         run: bash scripts/test-install.sh
+
+  skill-tests:
+    # Python test suites bundled with the engine-backed skills. The fixtures
+    # are tiny (2-var LPs), so gurobipy's built-in size-limited license is
+    # enough; tests importorskip("gurobipy") and degrade gracefully without it.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test dependencies
+        run: |
+          pip install pytest gurobipy
+          pip install -e skills/result-explanation
+      # The two IIS skills both ship a package named `iis_summarization`,
+      # so each suite must run in its own pytest invocation.
+      - name: Test iis-summarization
+        run: python -m pytest skills/iis-summarization/tests -q
+      - name: Test iis-summarization-score
+        run: python -m pytest skills/iis-summarization-score/tests -q
+      - name: Test result-explanation
+        run: python -m pytest skills/result-explanation/tests -q

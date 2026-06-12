@@ -191,13 +191,19 @@ def _run_large_model_filter(
         result.phases_run.append("verify")
 
         if not verified:
+            # The elastic phase can under-select: one FeasRelax pass only sees
+            # the constraints violated in a single optimal relaxation, so a
+            # conflict pair (e.g. >= vs <=) may surface only one side. The
+            # elastic set is therefore NOT a sound superset — fall back on the
+            # post-Farkas candidates, which are.
+            fallback_names = definitely_essential + candidates
             logger.warning(
                 "Phase 5 verification failed — QuickXplain result is feasible. "
-                "Falling back to Chinneck on Phase 3 elastic candidates (%d names).",
-                len(elastic_candidates),
+                "Falling back to Chinneck on post-Farkas candidates (%d names).",
+                len(fallback_names),
             )
             return _fallback_chinneck(
-                lp_file, elastic_candidates, feasibility_timeout, result, start, gp, GRB
+                lp_file, fallback_names, feasibility_timeout, result, start, gp, GRB
             )
 
         # Success.
