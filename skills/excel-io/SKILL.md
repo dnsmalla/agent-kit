@@ -1,5 +1,5 @@
 ---
-name: excel_io
+name: excel-io
 description: Read/write Excel files with Japanese (UTF-8) support via pandas + openpyxl
 type: domain
 stacks: [python]

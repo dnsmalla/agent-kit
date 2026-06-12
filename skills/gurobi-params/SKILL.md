@@ -1,5 +1,5 @@
 ---
-name: gurobi_params
+name: gurobi-params
 description: Set Gurobi solver parameters for MIP optimization (TimeLimit, MIPGap, threads, IIS, etc.)
 type: domain
 stacks: [python]

@@ -1,14 +1,13 @@
 ---
 name: lp-compare
-description: >
-  Compare two LP (Linear Programming) files to find differences in objectives and constraints.
-  Use this skill whenever the user wants to compare, diff, or check LP files against each other —
-  including phrases like "compare these LP files", "diff the LP", "what changed between these .lp files",
-  "check if these LP files match", "find differences in LP", or any mention of comparing optimization
-  model formulations. Also trigger when the user mentions comparing debug vs correct LP outputs,
-  verifying LP file correctness, or checking constraint/objective differences between solver runs.
-  If the user says "compare LP" and provides two .lp file paths, use this skill immediately — no
-  clarifying questions needed.
+description: >-
+  Compare two LP (Linear Programming) files to find differences in objectives
+  and constraints. Trigger on: "compare these LP files", "diff the LP", "what
+  changed between these .lp files", "check if LP files match", "find differences
+  in LP", "comparing optimization model formulations", "debug vs correct LP
+  outputs", "verifying LP file correctness", or "constraint/objective
+  differences between solver runs". Direct trigger: user says "compare LP" and
+  provides two .lp paths — use immediately, no clarifying questions.
 ---
 
 # LP File Comparator

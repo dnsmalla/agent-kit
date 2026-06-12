@@ -21,6 +21,15 @@ output into the template and returns the final report path.
 See `README.md` for the broader design, `FLOWCHART.md` for the data
 flow, and `agents/summarizer.md` for the summarizer's system prompt.
 
+## How this differs from iis-summarization
+
+Both skills run the same IIS pipeline. This scored variant splices the
+subagent's prose into the report template with the Edit tool and ranks
+remediation options numerically; `iis-summarization` uses the bundled
+`scripts/splice.py` and writes narrative Root Cause / Background /
+Alternatives prose instead. Prefer `iis-summarization` for end-user
+reports; use this variant when a scored ranking of fixes is wanted.
+
 ---
 
 ## Orchestration

@@ -1,6 +1,13 @@
 ---
 name: configure-app-settings
-description: Change design tokens (colors, spacing, typography, radius, z-index, motion, elevation) or user-facing Settings sections/toggles in auto-system projects. Use when the user says "change brand color", "switch to dark mode", "add a toggle on Settings", "tighten spacing", "change font", "rename Settings section", "add notifications toggle", "delete account should be last", or edits involve `theme:` / `settings:` blocks in system.yaml. Do NOT hand-edit theme.css, DesignSystem.swift, DesignTokens.kt, or app/settings/page.tsx — they are generated.
+description: >-
+  Configure theme and Settings: design tokens (colors, spacing, typography,
+  radius, z-index, motion, elevation) plus user-facing Settings
+  sections/toggles. Trigger on: "change brand color", "switch to dark mode",
+  "add a toggle on Settings", "tighten spacing", "change font", "rename Settings
+  section", "add notifications toggle", "delete account should be last", or
+  edits to the theme: / settings: blocks in system.yaml. Do NOT hand-edit
+  theme.css, DesignSystem.swift, DesignTokens.kt, or app/settings/page.tsx.
 ---
 
 # Configure app settings (theme + user-facing Settings page)

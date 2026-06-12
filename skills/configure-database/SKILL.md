@@ -1,6 +1,11 @@
 ---
 name: configure-database
-description: Add or modify database tables (entities), switch engine between postgres/mysql/sqlite, enable Postgres extensions like pgvector/pgcrypto/pg_trgm, add indexes or foreign keys, configure seed data, or change the DB URL env var. Use when the user says "add a posts table", "new entity", "migration", "switch to sqlite", "enable pgvector for AI search", "add index on user_id", "seed fixtures", or edits involve the `database:` block in system.yaml. Do NOT hand-edit services/core-api/src/db/schema.ts — declare entities in config and re-run generate:database.
+description: >-
+  Configure database schema in auto-system projects. Trigger on: "add a posts
+  table", "new entity", "migration", "switch to sqlite", "enable pgvector for AI
+  search", "add index on user_id", "seed fixtures", or edits to the database:
+  block in system.yaml. Do NOT hand-edit services/core-api/src/db/schema.ts —
+  declare entities in config and re-run generate:database.
 ---
 
 # Configure database

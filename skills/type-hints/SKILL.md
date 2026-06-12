@@ -1,5 +1,5 @@
 ---
-name: type_hints
+name: type-hints
 description: Add type hints to Python function signatures per GRID standards
 type: domain
 stacks: [python]

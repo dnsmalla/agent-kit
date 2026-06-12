@@ -2,8 +2,8 @@
 
 **The single source of truth for skills.** A self-contained Claude Code plugin marketplace of
 development-workflow process-skills (brainstorming, TDD, debugging, planning, code review),
-engineering-practice skills, auto-system scaffold/codegen skills, and GRID domain skills
-(IIS diagnosis, LP comparison, optimization advising) — **74 skills** in `skills/`, governed
+design skills, auto-system scaffold/codegen skills, and GRID domain skills
+(IIS diagnosis, LP comparison, optimization advising) — **58 skills** in `skills/`, governed
 by a single [`registry.yaml`](registry.yaml) manifest. Install it in any project via the
 marketplace (no copies) or the manifest-driven [`scripts/install.sh`](scripts/install.sh).
 
@@ -110,7 +110,7 @@ Skills activate automatically when Claude detects a matching context. You can al
 | Skill | Trigger | What It Does |
 |-------|---------|--------------|
 | [iis-summarization](./skills/iis-summarization/) | `.lp` file, "model is infeasible" | IIS computation + Chinneck reduction + plain-language root cause report |
-| [iis-summarization_score](./skills/iis-summarization_score/) | Scored IIS variant | Same pipeline with numeric remediation ranking |
+| [iis-summarization-score](./skills/iis-summarization-score/) | Scored IIS variant | Same pipeline with numeric remediation ranking |
 | [lp-compare](./skills/lp-compare/) | "compare LP", two `.lp` paths | Structured diff of objectives, constraints, and variables |
 | [optimization-advisor](./skills/optimization-advisor/) | "formulation", "solver is slow", "Big-M" | Modeling advice backed by 10 reference files (solvers, decomposition, anti-patterns, benchmarks) |
 | [math-olympiad](./skills/math-olympiad/) | "IMO", "Putnam", "prove this" | Competition math solver with adversarial verification and LaTeX/PDF output |

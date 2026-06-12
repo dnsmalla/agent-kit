@@ -50,5 +50,5 @@ Then select the code to test.
 
 ## Related
 - See `test_template.py` for full template
-- Skills: `error_handling.md`
+- Skills: `error-handling.md`
 

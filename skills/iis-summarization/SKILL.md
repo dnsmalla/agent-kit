@@ -1,21 +1,15 @@
 ---
 name: iis-summarization
-description: >
-  Diagnose an infeasible Gurobi `.lp` / `.mps` / `.ilp` model and
-  produce a plain-language report (English or Japanese, following the
-  OS locale) naming which constraints conflict and what input-data
-  changes restore feasibility — every suggested fix is re-solved and
-  verified. A Python engine computes the minimal IIS; a bundled
-  subagent writes the Root Cause / Background / Alternatives prose.
-  Use this whenever the user supplies or mentions an `.lp` / `.mps` /
-  `.ilp` file and wants to debug it or understand why it fails —
-  "model is infeasible", "IIS analysis", "debug this LP/model", "find
-  the infeasibility", "why won't my LP solve", "no result / no
-  solution from the solver", "optimization failed", "which constraints
-  conflict", or Japanese phrasings such as 実行不可能 /
-  インフィージブル / 解が出ない / 最適化が失敗 — even if they never
-  say "IIS". If a model file accompanies any infeasibility, debugging,
-  or no-solution question, use this skill immediately.
+description: >-
+  Diagnose an infeasible Gurobi .lp / .mps / .ilp model and produce a
+  plain-language report (English or Japanese) naming constraints that conflict
+  and what input changes restore feasibility. Trigger on: "model is infeasible",
+  "IIS analysis", "debug this LP", "find the infeasibility", "why won't my LP
+  solve", "no result / no solution", "optimization failed", "which constraints
+  conflict", or Japanese: 実行不可能 / インフィージブル / 解が出ない / 最適化が失敗. Even if the user
+  never says "IIS", use this immediately when a .lp/.mps/.ilp file accompanies
+  any infeasibility or no-solution question. Not for feasible models — use
+  result-explanation for "why is the output like this".
 ---
 
 # IIS Summarization Skill

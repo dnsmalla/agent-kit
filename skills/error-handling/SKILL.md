@@ -1,5 +1,5 @@
 ---
-name: error_handling
+name: error-handling
 description: Implement specific exception handling with logging per GRID standards
 type: domain
 stacks: [python]

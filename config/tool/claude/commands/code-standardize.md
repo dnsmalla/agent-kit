@@ -31,5 +31,5 @@ Then select code or specify a file to standardize.
 
 ## Related Files
 - See `CLAUDE.md` or `AGENTS.md` for full GRID standards
-- Skills: `type_hints.md`, `docstrings.md`, `error_handling.md`
+- Skills: `type-hints.md`, `docstrings.md`, `error-handling.md`
 

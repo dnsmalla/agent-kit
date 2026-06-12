@@ -36,7 +36,7 @@ Each step either (a) edits `system.yaml` and re-runs a generator, or (b) writes 
 | 7 | **Update OpenAPI contract** | `model-api-contract` | new route | `[HAND]` services/core-api/docs/openapi.yaml |
 | 8 | **Build screen** | hand | primitives | `[HAND]` apps/web/app/<feature>/page.tsx (+ iOS / Android mirrors if in scope) |
 | 9 | **Wire client** | hand | route contract | `[HAND]` apps/web/services/<feature>-api.ts (or extend auth-api pattern) |
-| 10 | **Tests** | `testing-playbook` | all of the above | `[HAND]` services/core-api/tests/<feature>.test.ts + apps/web/app/<feature>/__tests__/ |
+| 10 | **Tests** | `test-driven-development` | all of the above | `[HAND]` services/core-api/tests/<feature>.test.ts + apps/web/app/<feature>/__tests__/ |
 | 11 | **Run compliance** | `./master.sh compliance` | — | Pass, or loop on the failure |
 
 ## Entity checklist (step 1)
@@ -128,7 +128,7 @@ export default function PostsPage() {
 
 - Declare entities → `configure-database`
 - Write OpenAPI spec → `model-api-contract`
-- Unit/integration tests → `testing-playbook`
+- Unit/integration tests → `test-driven-development`
 - Performance of the new endpoint → `performance-budget`
 - Deploy the feature → `deploy-prod`
 

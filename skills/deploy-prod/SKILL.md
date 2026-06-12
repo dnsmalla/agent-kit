@@ -190,7 +190,7 @@ if (process.env.OTEL_EXPORTER_OTLP_ENDPOINT) new NodeSDK({ /* … */ }).start();
 - CORS / rate-limit / logging tweaks → `configure-backend`
 - Breaking migration planning → `configure-database`
 - Perf targets to enforce in canary → `performance-budget`
-- Security review of the deploy pipeline → `security-review`
+- Security review of the deploy pipeline → `/security-review` (built-in)
 
 ## Output format
 

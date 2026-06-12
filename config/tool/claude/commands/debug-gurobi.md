@@ -59,5 +59,5 @@ Then provide model code or error message.
 
 ## Related
 - Subagent: `agents/gurobi_specialist.md`
-- Skill: `skills/gurobi_params.md`
+- Skill: `skills/gurobi-params.md`
 

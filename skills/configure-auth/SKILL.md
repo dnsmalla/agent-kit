@@ -1,6 +1,13 @@
 ---
 name: configure-auth
-description: Change password policy, session TTLs, MFA, OAuth providers, email verification, API prefix, or roles in auto-system projects. Use when the user says things like "tighten password rules", "require MFA", "raise session timeout", "add Google sign-in", "change /v1/auth prefix", "add an admin role", "make passwords 12 chars", "rotate refresh tokens", or edits involve the `auth:` block in system.yaml. Also use before hand-editing lib/auth.ts, services/auth-api.ts, or services/core-api/src/routes/auth.ts — those are generated; modify config instead.
+description: >-
+  Configure auth: password policy, session TTLs, MFA, OAuth, email verification,
+  API prefix, roles. Trigger on: "tighten password rules", "require MFA", "raise
+  session timeout", "add Google sign-in", "change /v1/auth prefix", "add an
+  admin role", "make passwords 12 chars", "rotate refresh tokens", or edits to
+  the auth: block in system.yaml. Do NOT hand-edit lib/auth.ts,
+  services/auth-api.ts, or services/core-api/src/routes/auth.ts — those are
+  generated.
 ---
 
 # Configure auth

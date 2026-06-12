@@ -1,6 +1,14 @@
 ---
 name: excel-diff-extractor
-description: Compare two Excel (.xlsx/.xls/.xlsm) or CSV (.csv/.tsv) inputs — either a single file pair or two directories of files — cell-by-cell and extract their differences, producing a bilingual (Japanese + English) Markdown summary in chat plus one highlighted diff Excel per file pair where every mismatched cell is colored and carries the expected value as a comment. Use this skill whenever the user wants to compare spreadsheets, compare two folders of spreadsheets, check for regressions, extract version diffs, run snapshot tests, find what changed between two workbooks, compare an "expected" vs "actual" file, or detect differences between old and new versions of an xlsx/csv. Trigger this even if the user doesn't say "diff" explicitly — if they upload or reference two similar spreadsheet files (or two folders of them) and want to know what's different, this skill is the answer. Handles multi-sheet Excel files, Japanese file encodings (UTF-8, CP932, Shift-JIS), floating-point tolerance, NaN/Inf edge cases, and shape/column-name mismatches.
+description: >-
+  Compare two Excel (.xlsx/.xls/.xlsm) or CSV (.csv/.tsv) files or folders,
+  cell-by-cell, and report differences as a bilingual (Japanese + English)
+  summary plus a highlighted diff Excel. Trigger on: "compare spreadsheets",
+  "check for regressions", "snapshot tests", "extract version diffs", "what
+  changed between workbooks", "expected vs actual", or even without explicit
+  "diff" — two similar spreadsheets plus a question about their differences is
+  enough. Handles multi-sheet workbooks, Japanese encodings (UTF-8, CP932,
+  Shift-JIS), float tolerance, and column-name mismatches.
 ---
 
 # excel-diff-extractor

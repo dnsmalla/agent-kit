@@ -1,6 +1,11 @@
 ---
 name: upgrade-system
-description: Upgrade a host project to a newer auto-system (or system-controller) version. Orchestrates the `master.sh upgrade` engine AND the relevant config/security skills so nothing drifts. Use when the user says "upgrade auto-system", "bump the framework", "pull the latest", "migrate to v5.7 (or whatever)", "what changed since we last upgraded", or after a submodule pointer moves forward. The skill's job is to turn a version bump into a coherent, professional migration pass — not just running the installer.
+description: >-
+  Upgrade a host project to a newer auto-system or system-controller version.
+  Trigger on: "upgrade auto-system", "bump the framework", "pull the latest",
+  "migrate to v5.7 (or whatever)", "what changed since we last upgraded", or
+  after a submodule pointer moves forward. Orchestrates the master.sh upgrade
+  engine plus the relevant config/security skills so nothing drifts.
 ---
 
 # Upgrade system
@@ -31,7 +36,7 @@ Upgrading auto-system / system-controller in a live project is three things at o
 | 4b | **For each backend surface change** | → `configure-backend` | CORS / rate-limit / observability review |
 | 4c | **For each DB surface change** | → `configure-database` | Entity coverage check; new extensions or columns needed |
 | 4d | **For each theme/settings change** | → `configure-app-settings` | Dark-scheme gaps, new token categories |
-| 4e | **For every security-level floor change** | → `security-review` (env-settings) + `configure-auth` | Password policy / MFA / session TTL vs new floor |
+| 4e | **For every security-level floor change** | → `/security-review` (built-in) + `configure-auth` | Password policy / MFA / session TTL vs new floor |
 | 5 | **Apply the engine upgrade** | `master.sh upgrade --force` | Installs new skills/rules; emits new generated files where absent |
 | 6 | **Record architectural decisions** | `memory add-decision "upgraded to X" --why "Y"` | Permanent audit trail |
 | 7 | **Rebuild memory** | `memory refresh` + `memory graph build` | facts.md + graph.json now reflect post-upgrade state |
@@ -52,7 +57,7 @@ Read the dry-run output and map each changed path to the right skill:
 | `memory/*`, `graph.json` | `use-memory` |
 | `docs/openapi.yaml` (schema evolved) | `model-api-contract` |
 | `services/email.ts`, `jobs/`, `webhooks/` (new in L6/L8/L9) | `configure-auth` + `configure-backend` |
-| New `advisor.securityLevel` floor | `security-review` + `configure-auth` + `configure-backend.passwordHash` |
+| New `advisor.securityLevel` floor | `/security-review` (built-in) + `configure-auth` + `configure-backend.passwordHash` |
 
 ## Pre-flight checklist (step 1 — do not skip)
 
@@ -201,7 +206,7 @@ bash "$AS_MASTER" compliance
 #    auth.mfa.enabled: true
 
 # 2. Write docs/SECURITY_BASELINE.md (template in auto-system docs)
-# 3. Invoke security-review (env-settings skill) for a full audit
+# 3. Run /security-review (built-in command) for a full audit
 # 4. Re-run compliance — expect "Password policy (high)" + "Security Baseline" to pass
 
 bash "$AS_MASTER" compliance
@@ -229,7 +234,7 @@ bash "$AS_MASTER" memory add-decision "Raised securityLevel to high" --why "Prod
 | Docker/CI/k8s | `deploy-prod` |
 | Perf budgets | `performance-budget` |
 | Memory files, graph queries | `use-memory` |
-| Pure security audit (secrets, auth, inputs) | `security-review` (env-settings) |
+| Pure security audit (secrets, auth, inputs) | `/security-review` (built-in) |
 | New entity + API for a feature | `add-feature` |
 
 ## Output format

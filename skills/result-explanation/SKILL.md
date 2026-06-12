@@ -1,18 +1,14 @@
 ---
 name: result-explanation
-description: >
-  Explain WHY a finished optimization run produced the result it did. Given
-  the solved `.lp` / `.mps` model plus the run's input Excel files and output
-  Excel (or `.sol`) files, a Python engine finds the binding constraints that
-  pin each key output value, traces the limiting numbers back to specific
-  input Excel cells, breaks down the objective, and verifies the output
-  actually satisfies the model; a bundled subagent then writes a plain-language
-  Verdict / Why / What-Would-Change-It. Use this whenever a user asks "why is
-  the output like this", "why did the optimizer choose X", "why is production
-  only N", "explain this result", "is this output correct given the inputs",
-  or supplies an optimization run's lp + input/output files asking what drove
-  the numbers — even if they never say "binding constraint" or "dual". Not for
-  infeasible models (use iis-summarization for those).
+description: >-
+  Explain WHY a finished optimization run produced its result. Given the solved
+  .lp / .mps model plus input/output Excel files (or .sol), find binding
+  constraints, trace inputs that pin each output, break down the objective.
+  Trigger on: "why is the output like this", "why did the optimizer choose X",
+  "why is production only N", "explain this result", "is this correct given the
+  inputs", or the user supplies a run's lp + input/output files asking what
+  drove the numbers — even if they never say "binding constraint" or "dual". Not
+  for infeasible models (use iis-summarization for those).
 ---
 
 # Result Explanation Skill

@@ -1,6 +1,12 @@
 ---
 name: configure-backend
-description: Change server port, API prefix, CORS origins, rate limits, log level/redaction, metrics/tracing, or scrypt cost in auto-system projects. Use when the user says "allow origin X", "raise rate limit", "tighten limit on /v1/auth", "enable tracing", "change log level", "increase scrypt N", "add OTLP endpoint", "server port", or edits involve the `backend:` block in system.yaml. Also use before hand-editing services/core-api/src/config/env.ts or src/middleware/rateLimit.ts — those are generated.
+description: >-
+  Configure backend: server port, API prefix, CORS, rate limits, logging,
+  observability, scrypt cost. Trigger on: "allow origin X", "raise rate limit",
+  "tighten limit on /v1/auth", "enable tracing", "change log level", "increase
+  scrypt N", "add OTLP endpoint", or edits to the backend: block in system.yaml.
+  Do NOT hand-edit services/core-api/src/config/env.ts or
+  src/middleware/rateLimit.ts.
 ---
 
 # Configure backend

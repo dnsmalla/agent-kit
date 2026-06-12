@@ -34,27 +34,9 @@ skills:
     tools: [agents]
     stacks: []
     version: 1.0.0
-  - id: api-design-versioning
-    family: engineering
-    path: skills/api-design-versioning
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: architecture-decisions
-    family: engineering
-    path: skills/architecture-decisions
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
   - id: brainstorming
     family: process
     path: skills/brainstorming
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: ci-cd-pipelines
-    family: engineering
-    path: skills/ci-cd-pipelines
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
     version: 1.0.0
@@ -64,14 +46,8 @@ skills:
     tools: []
     stacks: []
     version: 1.0.0
-  - id: code-review-pro
-    family: review
-    path: skills/code-review-pro
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
   - id: color-selection
-    family: engineering
+    family: design
     path: skills/color-selection
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
@@ -100,32 +76,8 @@ skills:
     tools: [agents]
     stacks: []
     version: 1.0.0
-  - id: data-etl
-    family: engineering
-    path: skills/data-etl
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: db-migrations
-    family: engineering
-    path: skills/db-migrations
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: debugging-triage
-    family: engineering
-    path: skills/debugging-triage
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: dependency-upgrades
-    family: engineering
-    path: skills/dependency-upgrades
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
   - id: design-pass
-    family: engineering
+    family: design
     path: skills/design-pass
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
@@ -136,21 +88,9 @@ skills:
     tools: [agents]
     stacks: []
     version: 1.0.0
-  - id: devops-infra
-    family: engineering
-    path: skills/devops-infra
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
   - id: dispatching-parallel-agents
     family: process
     path: skills/dispatching-parallel-agents
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: docs-concise
-    family: engineering
-    path: skills/docs-concise
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
     version: 1.0.0
@@ -166,15 +106,9 @@ skills:
     tools: [agents]
     stacks: []
     version: 1.0.0
-  - id: environment-audit
-    family: engineering
-    path: skills/environment-audit
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: error_handling
+  - id: error-handling
     family: domain
-    path: skills/error_handling
+    path: skills/error-handling
     tools: [claude, cursor, codex, agents, gemini]
     stacks: [python]
     version: 1.0.0
@@ -184,9 +118,9 @@ skills:
     tools: []
     stacks: []
     version: 1.0.0
-  - id: excel_io
+  - id: excel-io
     family: domain
-    path: skills/excel_io
+    path: skills/excel-io
     tools: [claude, cursor, codex, agents, gemini]
     stacks: [python]
     version: 1.0.0
@@ -202,21 +136,15 @@ skills:
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
     version: 1.0.0
-  - id: frontend-ux
-    family: engineering
-    path: skills/frontend-ux
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
   - id: grid-pptx
     family: domain
     path: skills/grid-pptx
     tools: []
     stacks: []
     version: 1.0.0
-  - id: gurobi_params
+  - id: gurobi-params
     family: domain
-    path: skills/gurobi_params
+    path: skills/gurobi-params
     tools: [claude, cursor, codex, agents, gemini]
     stacks: [python]
     version: 1.0.0
@@ -228,14 +156,8 @@ skills:
     version: 1.0.0
   - id: iis-summarization-score
     family: domain
-    path: skills/iis-summarization_score
+    path: skills/iis-summarization-score
     tools: []
-    stacks: []
-    version: 1.0.0
-  - id: incident-response
-    family: engineering
-    path: skills/incident-response
-    tools: [claude, cursor, codex, agents, gemini]
     stacks: []
     version: 1.0.0
   - id: lp-compare
@@ -274,12 +196,6 @@ skills:
     tools: [agents]
     stacks: []
     version: 1.0.0
-  - id: observability-logging
-    family: engineering
-    path: skills/observability-logging
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
   - id: optimization-advisor
     family: domain
     path: skills/optimization-advisor
@@ -290,12 +206,6 @@ skills:
     family: scaffold
     path: skills/performance-budget
     tools: [agents]
-    stacks: []
-    version: 1.0.0
-  - id: performance-opt
-    family: engineering
-    path: skills/performance-opt
-    tools: [claude, cursor, codex, agents, gemini]
     stacks: []
     version: 1.0.0
   - id: python-standards
@@ -310,34 +220,22 @@ skills:
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
     version: 1.0.0
-  - id: refactor-safe
-    family: engineering
-    path: skills/refactor-safe
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: release-management
-    family: engineering
-    path: skills/release-management
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
   - id: requesting-code-review
     family: process
     path: skills/requesting-code-review
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
     version: 1.0.0
+  - id: result-explanation
+    family: domain
+    path: skills/result-explanation
+    tools: []
+    stacks: []
+    version: 1.0.0
   - id: reviewer
     family: review
     path: skills/reviewer
     tools: []
-    stacks: []
-    version: 1.0.0
-  - id: security-review
-    family: engineering
-    path: skills/security-review
-    tools: [claude, cursor, codex, agents, gemini]
     stacks: []
     version: 1.0.0
   - id: source-command-plan
@@ -418,15 +316,9 @@ skills:
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
     version: 1.0.0
-  - id: testing-playbook
-    family: engineering
-    path: skills/testing-playbook
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: type_hints
+  - id: type-hints
     family: domain
-    path: skills/type_hints
+    path: skills/type-hints
     tools: [claude, cursor, codex, agents, gemini]
     stacks: [python]
     version: 1.0.0
@@ -461,7 +353,7 @@ skills:
     stacks: []
     version: 1.0.0
   - id: web-design
-    family: engineering
+    family: design
     path: skills/web-design
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []

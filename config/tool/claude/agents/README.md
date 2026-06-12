@@ -215,7 +215,7 @@ Subagents are invoked when:
 ### Use a Skill
 ```python
 # Quick: Add type hints to this function
-def process_data(df, config):  # ← Use type_hints skill
+def process_data(df, config):  # ← Use type-hints skill
     pass
 ```
 

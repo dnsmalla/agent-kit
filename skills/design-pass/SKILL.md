@@ -70,5 +70,5 @@ color is needed) — do not bypass with skips.
 ## Pairs with
 
 - `frontend-design` — the design engine for step 2 (web).
-- `web-design` / `frontend-ux` — craft playbooks for layout/spacing/type decisions.
+- `web-design` — craft playbook for layout/spacing/type decisions.
 - `color-selection` — when the pass reveals the palette itself is the problem.

@@ -5,7 +5,7 @@ description: Review the System Controller stack (.skills kit + auto-system + sys
 
 # System review
 
-Use when the user asks "review the system", "audit our setup", or anything that's about the **architecture and capabilities of the whole stack**, not a code diff. Distinct from `code-review-pro` (per-PR review) and `environment-audit` (per-machine sanity check).
+Use when the user asks "review the system", "audit our setup", or anything that's about the **architecture and capabilities of the whole stack**, not a code diff. Distinct from `code-review` (per-PR review).
 
 The output of this skill is a **structured review with numbered limitations**, suitable as input to the `system-upgrade` skill.
 
@@ -120,10 +120,9 @@ Keep it focused. A good review is 30–60 lines, not a wall of text. Cut finding
 - **Don't propose fixes inline.** That's the `system-upgrade` skill. Reviews list limitations; upgrades implement them.
 - **Don't bundle severities.** "Critical" must be reserved for actually-broken things. If everything is Critical, nothing is.
 - **Don't omit positives.** A review that says only what's wrong gives the user no signal about what's stable enough to build on top of.
-- **Don't review code style.** That's `/code-review` / `code-review-pro`. This skill is about *the system* — chain integrity, capability completeness, test coverage of system-level helpers.
+- **Don't review code style.** That's `/code-review`. This skill is about *the system* — chain integrity, capability completeness, test coverage of system-level helpers.
 
 ## Pairs with
 
 - `system-upgrade` — the natural follow-up. Take a numbered limitation from this review and pass it to upgrade.
 - `requesting-code-review` / `receiving-code-review` — for individual change review (different scope).
-- `environment-audit` — for "is my machine set up correctly" checks (different scope).

@@ -1,24 +1,18 @@
 ---
 name: optimization-advisor
-description: >
-  Advisor for mathematical optimization modeling, solution methods, and solver selection.
-  Provides systematic advice based on expert knowledge and benchmark cases covering
-  formulation, strong formulations, symmetry breaking, PWL, Big-M design, decomposition
-  techniques, metaheuristics (ALNS/SA/TS etc.), solver selection (Gurobi/CPLEX/CP-SAT/
-  SCIP/HiGHS/COPT etc.), parameter tuning, and anti-pattern detection. Covers MIP, LP,
-  IP, MILP, CP, CP-SAT, QP, SOCP, SDP, combinatorial optimization, TSP, VRP, CVRP,
-  VRPTW, PDPTW, job-shop scheduling, facility location, bin packing, knapsack, set
-  covering, column generation, branch-and-price, Benders decomposition, Lagrangian
-  relaxation, rolling horizon, problem decomposition, robust optimization, stochastic
-  programming, LNS, ALNS, GA, tabu search, weighted local search, simulation optimization,
-  black-box optimization, Optuna, etc. Trigger when the user mentions keywords like
-  "I want to build a model", "review my formulation", "solver is slow", "LP gap won't
-  close", "can't find a feasible solution", "how to set Big-M", "symmetry issues",
-  "which solver to use", "solve with metaheuristics", "benchmark cases", "hard vs soft
-  constraints", "how to elicit implicit constraints", "how to agree on solution quality
-  with the client", "contract acceptance criteria", "wrote convex QP as non-convex",
-  "epigraph formulation", "considering problem decomposition", "implementing rolling
-  horizon", "practical optimization", or invokes /umetani.
+description: >-
+  Advisor for mathematical optimization: formulation, solver selection,
+  parameter tuning, and anti-pattern detection. Covers MIP, LP, MILP, CP,
+  CP-SAT, QP, SOCP, SDP, TSP, VRP/CVRP/VRPTW, job-shop scheduling, facility
+  location, bin packing, knapsack, set covering, column generation, Benders
+  decomposition, Lagrangian relaxation, rolling horizon, robust optimization,
+  stochastic programming. Metaheuristics: ALNS, SA, TS, GA, LNS. Solvers:
+  Gurobi, CPLEX, CP-SAT, SCIP, HiGHS, COPT. Trigger on: "build a model", "review
+  formulation", "solver is slow", "LP gap won't close", "can't find feasible
+  solution", "how to set Big-M", "symmetry issues", "which solver", "hard vs
+  soft constraints", "wrote convex QP as non-convex", "epigraph formulation",
+  "problem decomposition", "rolling horizon", "practical optimization", or
+  /umetani.
 ---
 
 # umetani — Mathematical Optimization Modeling & Solution Advisor
