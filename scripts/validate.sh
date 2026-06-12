@@ -12,7 +12,7 @@
 # Usage:  scripts/validate.sh        (exits non-zero on any failure)
 set -uo pipefail
 
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 ROOT="$PWD"
 MAX_BYTES=32768
 errors=0

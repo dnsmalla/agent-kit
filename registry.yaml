@@ -14,7 +14,7 @@
 # family: process | review | domain   (organisational only; does not affect discovery)
 # tools:  subset of [claude, cursor, codex, agents]
 # stacks: [] means stack-agnostic (always eligible); otherwise gated to those stacks.
-registryVersion: "2.0.0"
+registryVersion: "3.0.0"
 
 
 

@@ -10,7 +10,7 @@
 set -u
 
 KIT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$KIT_ROOT"
+cd "$KIT_ROOT" || exit 1
 
 fail=0
 note() { printf '%s\n' "$*"; }

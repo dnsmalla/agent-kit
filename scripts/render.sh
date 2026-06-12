@@ -1,4 +1,4 @@
-#\!/usr/bin/env bash
+#!/usr/bin/env bash
 # Render a project's MASTER.md from its system.yaml using the folded engine.
 # The "ai_dir" is skills/config/ (stacks/, core.md, templates/ live there).
 # Usage: scripts/render.sh <system.yaml> [out-path]

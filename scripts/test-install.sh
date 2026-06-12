@@ -14,7 +14,7 @@
 #
 # Dependency-light: bash + python3 (already required by install.sh). Run from CI.
 set -uo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 REPO="$PWD"
 fails=0
 note() { echo "  $1"; }
@@ -96,8 +96,10 @@ else fail "symlink-dir replacement produced no skills"; fi
 # --- 5: prune removes a deselected (stack-gated) skill -------------------------
 H3="$TMP/h3"; mkdir -p "$H3"
 bash "$REPO/scripts/install.sh" "$H3" --tool claude --stacks "python" >/dev/null 2>&1
+# shellcheck disable=SC2010  # skill dir names are controlled (no exotic chars)
 py_before=$(ls "$H3/.claude/skills" 2>/dev/null | grep -c 'iis-summarization\|lp-compare\|gurobi' || true)
 bash "$REPO/scripts/install.sh" "$H3" --tool claude --prune >/dev/null 2>&1   # no python stack now
+# shellcheck disable=SC2010
 py_after=$(ls "$H3/.claude/skills" 2>/dev/null | grep -c 'iis-summarization\|lp-compare\|gurobi' || true)
 if [ "$py_before" -gt 0 ] && [ "$py_after" -eq 0 ]; then
   note "✓ --prune removed deselected (python-gated) skills ($py_before → 0)"

@@ -14,6 +14,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check version consistency (plugin.json vs registry.yaml)
+        run: |
+          plugin_ver=$(python3 -c "import json; print(json.load(open('.claude-plugin/plugin.json'))['version'])")
+          registry_ver=$(grep -m1 'registryVersion:' registry.yaml | sed 's/.*"\(.*\)".*/\1/')
+          if [ "$plugin_ver" != "$registry_ver" ]; then
+            echo "Version mismatch: plugin.json=$plugin_ver registry.yaml=$registry_ver"
+            exit 1
+          fi
+          echo "version $plugin_ver consistent"
+      - name: Lint shell scripts
+        run: shellcheck -S warning scripts/*.sh tests/*.sh
       - name: Validate skill definitions + registry consistency
         run: bash scripts/validate.sh
       - name: Test installer behaviour (tool/stack filter, prune, symlinks)
