@@ -18,8 +18,9 @@ jobs:
         run: |
           plugin_ver=$(python3 -c "import json; print(json.load(open('.claude-plugin/plugin.json'))['version'])")
           registry_ver=$(grep -m1 'registryVersion:' registry.yaml | sed 's/.*"\(.*\)".*/\1/')
-          if [ "$plugin_ver" != "$registry_ver" ]; then
-            echo "Version mismatch: plugin.json=$plugin_ver registry.yaml=$registry_ver"
+          market_ver=$(python3 -c "import json; print(json.load(open('.claude-plugin/marketplace.json'))['metadata']['version'])")
+          if [ "$plugin_ver" != "$registry_ver" ] || [ "$plugin_ver" != "$market_ver" ]; then
+            echo "Version mismatch: plugin.json=$plugin_ver registry.yaml=$registry_ver marketplace.json=$market_ver"
             exit 1
           fi
           echo "version $plugin_ver consistent"

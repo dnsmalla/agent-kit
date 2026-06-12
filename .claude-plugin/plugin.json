@@ -1,6 +1,6 @@
 {
   "name": "skills",
-  "description": "Centralized skill library: development-workflow process-skills (brainstorming, TDD, debugging, planning, code review), engineering-practice skills, auto-system scaffold/codegen skills, and GRID domain skills (IIS diagnosis, LP comparison, optimization advising). The single source of truth, installed everywhere via marketplace or manifest-driven installer.",
+  "description": "Centralized skill library: development-workflow process-skills (brainstorming, TDD, debugging, planning, code review), design skills, auto-system scaffold/codegen skills, and GRID domain skills (IIS diagnosis, LP comparison, optimization advising). The single source of truth, installed everywhere via marketplace or manifest-driven installer.",
   "version": "3.0.0",
   "author": {
     "name": "Dinesh Malla",

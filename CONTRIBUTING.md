@@ -23,7 +23,7 @@ has no entry, or an entry points nowhere.
 2. **Add a `registry.yaml` entry** under `skills:`:
    ```yaml
      - id: my-skill           # unique; usually == dir name
-       family: process        # process | review | scaffold | command | domain | engineering
+       family: process        # domain | scaffold | design | process | command | review
        path: skills/my-skill
        tools: [claude, cursor, codex, agents, gemini]   # who gets it via install.sh
        stacks: []             # [] = always; else gate, e.g. [python]

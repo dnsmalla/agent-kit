@@ -1,6 +1,6 @@
 ---
 name: gurobi-params
-description: Set Gurobi solver parameters for MIP optimization (TimeLimit, MIPGap, threads, IIS, etc.)
+description: Use when configuring or tuning Gurobi solver parameters — TimeLimit, MIPGap, Threads, IIS computation — e.g. the solver is slow, hits its time limit, or a MIP run must be reproducible
 type: domain
 stacks: [python]
 ---

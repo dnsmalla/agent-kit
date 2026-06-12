@@ -1,6 +1,6 @@
 ---
 name: error-handling
-description: Implement specific exception handling with logging per GRID standards
+description: Use when adding or reviewing Python error handling — choosing specific exception types, logging failures, avoiding bare except — per GRID standards
 type: domain
 stacks: [python]
 ---

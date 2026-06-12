@@ -1,6 +1,6 @@
 ---
 name: docstrings
-description: Write Google-style docstrings for Python functions per GRID standards
+description: Use when writing or reviewing Python functions that lack docstrings, or when asked to add or fix docstrings — Google style (Args/Returns/Raises) per GRID standards
 type: domain
 stacks: [python]
 ---

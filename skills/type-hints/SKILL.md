@@ -1,6 +1,6 @@
 ---
 name: type-hints
-description: Add type hints to Python function signatures per GRID standards
+description: Use when adding type hints to Python function signatures or fixing mypy/type-check errors, per GRID standards
 type: domain
 stacks: [python]
 ---

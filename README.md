@@ -13,7 +13,7 @@ marketplace (no copies) or the manifest-driven [`scripts/install.sh`](scripts/in
 
 | Family | Dir | Consumed by | How |
 |---|---|---|---|
-| **Agent skills** (process · engineering · scaffold · domain) | `skills/` | any Claude Code / Cursor / Codex / `.agents` project | plugin marketplace (below), or `scripts/install.sh` (manifest-filtered symlinks) |
+| **Agent skills** (domain · scaffold · design · process · command · review) | `skills/` | any Claude Code / Cursor / Codex / `.agents` project | plugin marketplace (below), or `scripts/install.sh` (manifest-filtered symlinks) |
 | **App-runtime prompt-skills** | `runtime/` | Swift apps with a `SkillRunner` (InfiniteBrain) | `scripts/sync-runtime.sh` → app's bundled skills dir |
 | **Agent-loop domain tools** | `agent-tools/` | TS agent-loop apps (LLM IDE extension) | `scripts/sync-agent-tools.sh` → app's `internal/skills` dir (mirrored with `--delete`) |
 | **Agent-loop global tools** | `agent-globals/` | TS agent-loop apps (LLM IDE extension) | `scripts/sync-agent-globals.sh` → app's `global` dir (copies the `.md` defs; app-local `prompt.md`/helpers preserved) |
@@ -40,8 +40,8 @@ maintain its own skills — it pulls the family its runtime understands from thi
 
 This repo is the canonical home for **every** skill: GRID domain skills, the workflow skills
 tracking [obra/superpowers](https://github.com/obra/superpowers), the auto-system scaffold
-skills, and the engineering-practice catalogue. `environment-settings` and `auto-system` are
-being migrated from shipping their own copies to consuming this repo — see the plan above.
+skills, and the design/process/command/review catalogues. `system-controller` already
+consumes this repo as a pinned submodule; see the plan above for remaining consumers.
 
 ## Install in any project (the central way)
 

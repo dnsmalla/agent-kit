@@ -1,6 +1,6 @@
 # Skill Centralization Plan — `dnsmalla/skills` as the single source of truth
 
-> Status: IN PROGRESS · Author: derived with Claude · Date: 2026-06-05
+> Status: LARGELY COMPLETE (see 2026-06-12 update below) · Author: derived with Claude · Date: 2026-06-05
 > Goal: make `~/skills` (github.com/dnsmalla/skills) the one professional-grade,
 > plug-in-anywhere home for every skill, consumed by Claude Code, Cursor, Codex,
 > the System Controller hosts, and the Swift/TS apps — with no parallel copies.
@@ -23,6 +23,21 @@
   and `~/environment-settings` + `~/system-controller` are outside this session's
   sandbox-writable roots (and the standalone env_setting clone is stale vs origin).
   This is a separately-verified change requiring a real `sc.sh init` run.
+
+### Update 2026-06-12
+
+- ✅ **system-controller rewire is DONE upstream** — it retired its `.env_setting`
+  submodule, consumes this repo as the pinned `submodules/.skills` submodule, ships
+  no parallel skill copies, and (pending commit) its `doctor` enforces a
+  `>= 3.0.0` kit-version contract. Its docs were rewritten to the kit model.
+- ✅ **v3.0.0 consolidation** — the catalogue was trimmed 77 → 58 skills (the
+  19 engineering-family stubs deleted; underscore names normalized to
+  kebab-case). Counts above ("74 skills", "claude 74 / cursor 65 / codex 50")
+  describe the pre-3.0.0 state; `registry.yaml` / `CATALOG.md` are the live
+  inventory.
+- ⏳ Still open: bump system-controller's `.skills` pin past v3.0.0 once this
+  repo is pushed, and decide whether `auto-system` / `environment-settings`
+  still ship copies worth deleting.
 
 ---
 

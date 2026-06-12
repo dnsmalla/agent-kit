@@ -1,6 +1,6 @@
 ---
 name: excel-io
-description: Read/write Excel files with Japanese (UTF-8) support via pandas + openpyxl
+description: Use when reading or writing Excel files from Python (pandas + openpyxl), especially with Japanese text or encodings (UTF-8, CP932) or multi-sheet workbooks
 type: domain
 stacks: [python]
 ---

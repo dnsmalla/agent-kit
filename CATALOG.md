@@ -30,12 +30,12 @@
 
 | skill | tools | stacks | description |
 |---|---|---|---|
-| `docstrings` | claude, cursor, codex, agents, gemini | python | Write Google-style docstrings for Python functions per GRID standards |
-| `error-handling` | claude, cursor, codex, agents, gemini | python | Implement specific exception handling with logging per GRID standards |
+| `docstrings` | claude, cursor, codex, agents, gemini | python | Use when writing or reviewing Python functions that lack docstrings, or when asked to add or fix docstrings — Google style (Args/Returns/Rai… |
+| `error-handling` | claude, cursor, codex, agents, gemini | python | Use when adding or reviewing Python error handling — choosing specific exception types, logging failures, avoiding bare except — per GRID st… |
 | `excel-diff-extractor` | — | all | - |
-| `excel-io` | claude, cursor, codex, agents, gemini | python | Read/write Excel files with Japanese (UTF-8) support via pandas + openpyxl |
+| `excel-io` | claude, cursor, codex, agents, gemini | python | Use when reading or writing Excel files from Python (pandas + openpyxl), especially with Japanese text or encodings (UTF-8, CP932) or multi-… |
 | `grid-pptx` | — | all | - |
-| `gurobi-params` | claude, cursor, codex, agents, gemini | python | Set Gurobi solver parameters for MIP optimization (TimeLimit, MIPGap, threads, IIS, etc.) |
+| `gurobi-params` | claude, cursor, codex, agents, gemini | python | Use when configuring or tuning Gurobi solver parameters — TimeLimit, MIPGap, Threads, IIS computation — e.g. the solver is slow, hits its ti… |
 | `iis-summarization` | — | all | - |
 | `iis-summarization-score` | — | all | Diagnose an infeasible Gurobi `.lp` model and produce a plain-language report naming which constraints conflict and what input-data changes … |
 | `lp-compare` | — | all | - |
@@ -43,7 +43,7 @@
 | `optimization-advisor` | — | all | - |
 | `python-standards` | claude, cursor, codex, agents, gemini | all | Apply GRID Python coding standards. Use when writing or reviewing Python code—type hints, Google-style docstrings, pathlib, logging, line le… |
 | `result-explanation` | — | all | - |
-| `type-hints` | claude, cursor, codex, agents, gemini | python | Add type hints to Python function signatures per GRID standards |
+| `type-hints` | claude, cursor, codex, agents, gemini | python | Use when adding type hints to Python function signatures or fixing mypy/type-check errors, per GRID standards |
 
 ## process
 
