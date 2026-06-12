@@ -352,6 +352,18 @@ skills:
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
     version: 1.0.0
+  - id: verify-conclusion
+    family: review
+    path: skills/verify-conclusion
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
+  - id: viz-artifact
+    family: design
+    path: skills/viz-artifact
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
   - id: web-design
     family: design
     path: skills/web-design

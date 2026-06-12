@@ -80,7 +80,26 @@ explicitly — they are where products feel unfinished. No spinner without a lay
 - Text contrast ≥ WCAG AA (4.5:1 body, 3:1 large/UI). Verify with `color-selection`.
 - Respect `prefers-reduced-motion`; never convey meaning by color alone.
 
-## 8. Professional-polish checklist
+## 8. Data-visualization rules
+
+Born from real review comments on shipped dashboards; treat as hard rules:
+
+- **Highlight by fading everything else** (drop non-selected to low opacity /
+  desaturation), not by adding a new color to the selection — the palette
+  keeps its meaning.
+- **Icons are inline SVG using `currentColor`**, never emoji — emoji break
+  theming and render differently per platform.
+- **The legend must use the exact symbol, color, and line style the rendering
+  uses.** A legend that approximates is a legend that lies.
+- **Clipped text is a defect, not a style issue.** Verify rendered labels fit
+  their boxes (long names, Japanese text, narrow widths); fail the pass
+  rather than ship truncated labels.
+
+Meta-pattern: when a design review comment recurs, convert it into a rule in
+this list (or an automated check) — review feedback should become machinery,
+not folklore.
+
+## 9. Professional-polish checklist
 
 Run this last pass before calling a screen done:
 

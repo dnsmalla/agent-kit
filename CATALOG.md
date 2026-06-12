@@ -2,7 +2,7 @@
 
 > Auto-generated from `registry.yaml` + each `SKILL.md` by `scripts/gen-catalog.sh`. Do not hand-edit.
 
-**58 skills.** `tools` = which consumers get it via `install.sh`; `[]` stacks = always eligible.
+**60 skills.** `tools` = which consumers get it via `install.sh`; `[]` stacks = always eligible.
 
 ## command
 
@@ -24,6 +24,7 @@
 |---|---|---|---|
 | `color-selection` | claude, cursor, codex, agents, gemini | all | Choose a professional, WCAG-accessible color palette and write it into system.yaml theme schemes, then safely regenerate cross-platform desi… |
 | `design-pass` | claude, cursor, codex, agents, gemini | all | Elevate a generated/structural screen to a distinctive, production-grade UI via the auto-system design-pass loop — brief, redesign with fron… |
+| `viz-artifact` | claude, cursor, codex, agents, gemini | all | Use when delivering an analysis result as a shareable visualization — "make a dashboard/report/map for the customer", "visualize this result… |
 | `web-design` | claude, cursor, codex, agents, gemini | all | Professional web design playbook — layout, spacing rhythm, type hierarchy, component and state patterns, responsive and accessible UI. Use w… |
 
 ## domain
@@ -71,6 +72,7 @@
 |---|---|---|---|
 | `code-review` | — | all | Token-efficient code review using memory-cached project context. Reviews current diff or a PR for bugs, security, and convention compliance. |
 | `reviewer` | — | all | Multi-agent PR code review. Launches 5 parallel agents to independently review changes for bugs, CLAUDE.md compliance, and historical contex… |
+| `verify-conclusion` | claude, cursor, codex, agents, gemini | all | Use when an analytical conclusion is about to be presented, visualized, or sent to a stakeholder — "the result shows X", "CO2/cost went up/d… |
 
 ## scaffold
 
