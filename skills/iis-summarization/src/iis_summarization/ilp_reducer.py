@@ -9,12 +9,12 @@ summarizer subagent:
   and returns a small set of representative names.
 * :func:`write_subset_ilp` — serialises a chosen subset of the parsed
   IIS into a minimal ``.ilp`` file.
-* :func:`verify_subset_infeasible` — confirms a chosen subset of
-  constraint names is still infeasible on its own (Gurobi solve).
+* :func:`verify_subset_infeasible` — solver-backed check that a chosen
+  constraint subset of the original model is genuinely infeasible
+  (used as Phase 5 of the large-model fast filter).
 
 The first two are text-level operations with no Gurobi dependency;
-:func:`verify_subset_infeasible` imports Gurobi lazily so the text-only
-helpers remain importable without a solver license.
+:func:`verify_subset_infeasible` requires gurobipy.
 """
 
 from __future__ import annotations
@@ -161,19 +161,18 @@ def write_subset_ilp(
 
 def verify_subset_infeasible(
     lp_file: Path,
-    keep_names: list[str],
+    constraint_names: list[str],
     timeout: int = 30,
 ) -> bool:
-    """Return True iff the *keep_names* subset of *lp_file* is infeasible.
+    """Return True iff keeping only *constraint_names* leaves the model infeasible.
 
-    Loads *lp_file*, removes every constraint whose name is not in
-    *keep_names*, and solves the residual model. Only a Gurobi status of
-    ``INFEASIBLE`` counts as verified — ``OPTIMAL``/``SUBOPTIMAL`` (the
-    subset is feasible) and any inconclusive status (time limit, numeric
-    trouble, missing solver) all return False so the caller falls back to
-    a more exhaustive method rather than trusting an unproven subset.
+    Loads *lp_file*, removes every constraint not in *constraint_names*
+    (variable bounds are kept — they are part of any IIS context), and
+    optimizes. Only a definitive INFEASIBLE status returns True;
+    feasible, time-limit, or error outcomes all return False so callers
+    treat an unverifiable subset as "not proven infeasible".
     """
-    if not keep_names:
+    if not constraint_names:
         return False
 
     from iis_summarization._gurobi import import_gurobi
@@ -182,28 +181,28 @@ def verify_subset_infeasible(
     try:
         gp, GRB = import_gurobi()
     except GurobiUnavailableError as exc:
-        logger.warning("Cannot verify subset infeasibility: %s", exc)
+        logger.warning("verify_subset_infeasible: %s", exc)
         return False
 
     model = None
     try:
-        keep = set(keep_names)
         model = gp.read(str(lp_file))
         model.setParam("OutputFlag", 0)
         model.setParam("TimeLimit", timeout)
-        # Disable dual reductions so the solver commits to INFEASIBLE
-        # rather than the ambiguous INF_OR_UNBD status.
+        # Commit to INFEASIBLE vs UNBOUNDED instead of INF_OR_UNBD.
         model.setParam("DualReductions", 0)
+
+        keep = set(constraint_names)
         for c in list(model.getConstrs()):
             if c.ConstrName not in keep:
                 model.remove(c)
         model.update()
         model.optimize()
-        return bool(model.status == GRB.INFEASIBLE)
+        return model.status == GRB.INFEASIBLE
     except gp.GurobiError as exc:
-        logger.warning("Gurobi error during subset verification: %s", exc)
+        logger.warning("verify_subset_infeasible: Gurobi error: %s", exc)
         return False
     finally:
         if model is not None:
-            with contextlib.suppress(AttributeError, gp.GurobiError):
+            with contextlib.suppress(Exception):
                 model.dispose()

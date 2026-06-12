@@ -19,6 +19,7 @@ import pytest
 
 from iis_summarization.models import (
     ConstraintRelaxation,
+    IISRunResult,
     ParsedILP,
     RelaxationResult,
     RemovalResult,
@@ -88,7 +89,6 @@ class TestReportShape:
     ) -> None:
         self.path = generate_report(
             lp_file=FIXTURES / "tiny_infeasible.lp",
-            ilp_file=FIXTURES / "tiny_infeasible_iis.ilp",
             parsed_ilp=tiny_parsed,
             removal_result=success_result,
             output_dir=tmp_path,
@@ -104,8 +104,8 @@ class TestReportShape:
     def test_model_path_present(self) -> None:
         assert "tiny_infeasible.lp" in self.content
 
-    def test_title_is_diagnosis_and_fix(self) -> None:
-        assert "# Infeasibility Diagnosis & Fix" in self.content
+    def test_title_is_infeasibility_report(self) -> None:
+        assert "# Infeasibility Report —" in self.content
 
     def test_narrative_placeholder_present(self) -> None:
         # The orchestrator identifies this line verbatim via Edit to
@@ -113,8 +113,8 @@ class TestReportShape:
         # contract change and must be coordinated with SKILL.md.
         assert _NARRATIVE_PLACEHOLDER in self.content
 
-    def test_appendix_header_present(self) -> None:
-        assert "## Appendix — Culprit Constraints" in self.content
+    def test_technical_details_section_present(self) -> None:
+        assert "Technical details" in self.content
 
     def test_culprit_constraint_in_appendix(self) -> None:
         assert "capacity_max" in self.content
@@ -151,7 +151,6 @@ class TestAppendixFallback:
         # the reader has something concrete.
         path = generate_report(
             lp_file=FIXTURES / "tiny_infeasible.lp",
-            ilp_file=FIXTURES / "tiny_infeasible_iis.ilp",
             parsed_ilp=tiny_parsed,
             removal_result=failure_result,
             output_dir=tmp_path,
@@ -181,7 +180,6 @@ class TestAppendixFallback:
         )
         path = generate_report(
             lp_file=FIXTURES / "tiny_infeasible.lp",
-            ilp_file=FIXTURES / "tiny_infeasible_iis.ilp",
             parsed_ilp=tiny_parsed,
             removal_result=failure_result,
             relaxation_result=relaxation,
@@ -191,9 +189,168 @@ class TestAppendixFallback:
         assert "capacity_max" in content
 
 
+class TestRemediationBlock:
+    def test_remediation_table_with_verified_fix(
+        self,
+        tmp_path: Path,
+        tiny_parsed: ParsedILP,
+        failure_result: RemovalResult,
+    ) -> None:
+        """When Step 7 produced relaxation amounts and the fix was
+        verified, the report must show the suggested new RHS and the
+        verification statement — that IS the 'how to solve' answer."""
+        relaxation = RelaxationResult(
+            success=True,
+            constraint_relaxations=[
+                ConstraintRelaxation(
+                    constraint_name="capacity_max",
+                    current_rhs=5.0,
+                    sense="<=",
+                    violation=5.0,
+                    direction="increase RHS (or reduce LHS contribution)",
+                ),
+            ],
+            total_violation=5.0,
+            fix_verified=True,
+            fix_verification_message=(
+                "Applying the suggested changes to a copy of the model "
+                "restored feasibility (verified by re-solving)."
+            ),
+        )
+        path = generate_report(
+            lp_file=FIXTURES / "tiny_infeasible.lp",
+            parsed_ilp=tiny_parsed,
+            removal_result=failure_result,
+            relaxation_result=relaxation,
+            output_dir=tmp_path,
+        )
+        content = path.read_text()
+        # Suggested new RHS = 5 + 5 = 10 must appear in a remediation table.
+        assert "Remediation" in content
+        assert "10" in content
+        assert "verified by re-solving" in content
+
+    def test_unverified_fix_is_flagged(
+        self,
+        tmp_path: Path,
+        tiny_parsed: ParsedILP,
+        failure_result: RemovalResult,
+    ) -> None:
+        relaxation = RelaxationResult(
+            success=True,
+            constraint_relaxations=[
+                ConstraintRelaxation(
+                    constraint_name="capacity_max",
+                    current_rhs=5.0,
+                    sense="<=",
+                    violation=5.0,
+                    direction="increase RHS (or reduce LHS contribution)",
+                ),
+            ],
+            total_violation=5.0,
+            fix_verified=False,
+            fix_verification_message="Re-solve ended with status 3.",
+        )
+        path = generate_report(
+            lp_file=FIXTURES / "tiny_infeasible.lp",
+            parsed_ilp=tiny_parsed,
+            removal_result=failure_result,
+            relaxation_result=relaxation,
+            output_dir=tmp_path,
+        )
+        content = path.read_text()
+        assert "NOT verified" in content
+
+
 # ─────────────────────────────────────────────────────────────
 # Template integrity
 # ─────────────────────────────────────────────────────────────
+
+
+class TestProductionWarnings:
+    def test_numerics_warnings_rendered(
+        self,
+        tmp_path: Path,
+        tiny_parsed: ParsedILP,
+        success_result: RemovalResult,
+    ) -> None:
+        iis_result = IISRunResult(
+            success=True,
+            numerics_warnings=[
+                "Matrix coefficients span 1.0e+15 — beyond Gurobi's 1e9 guideline."
+            ],
+        )
+        path = generate_report(
+            lp_file=FIXTURES / "tiny_infeasible.lp",
+            parsed_ilp=tiny_parsed,
+            removal_result=success_result,
+            output_dir=tmp_path,
+            iis_result=iis_result,
+        )
+        content = path.read_text()
+        assert "Numerical health" in content
+        assert "1e9 guideline" in content
+
+    def test_nonlinear_caveat_rendered(
+        self,
+        tmp_path: Path,
+        tiny_parsed: ParsedILP,
+        success_result: RemovalResult,
+    ) -> None:
+        iis_result = IISRunResult(
+            success=True,
+            has_nonlinear_constraints=True,
+            nonlinear_iis_members=["indicator: ind"],
+        )
+        path = generate_report(
+            lp_file=FIXTURES / "tiny_infeasible.lp",
+            parsed_ilp=tiny_parsed,
+            removal_result=success_result,
+            output_dir=tmp_path,
+            iis_result=iis_result,
+        )
+        content = path.read_text()
+        assert "indicator: ind" in content
+        # The feasRelax-coverage caveat must be stated.
+        assert "linear constraints and variable bounds" in content
+
+
+class TestIndicatorRemediationBlock:
+    def test_indicator_alternative_rendered(
+        self,
+        tmp_path: Path,
+        tiny_parsed: ParsedILP,
+        failure_result: RemovalResult,
+    ) -> None:
+        relaxation = RelaxationResult(
+            success=False,  # linear Step 7 may have been skipped entirely
+            indicator_relaxations=[
+                ConstraintRelaxation(
+                    constraint_name="ind",
+                    current_rhs=10.0,
+                    sense=">=",
+                    violation=5.0,
+                    direction="decrease RHS",
+                ),
+            ],
+            indicator_fix_verified=True,
+            indicator_fix_message=(
+                "Applying the suggested indicator RHS changes to a copy of "
+                "the model restored feasibility (verified by re-solving)."
+            ),
+        )
+        path = generate_report(
+            lp_file=FIXTURES / "tiny_infeasible.lp",
+            parsed_ilp=tiny_parsed,
+            removal_result=failure_result,
+            relaxation_result=relaxation,
+            output_dir=tmp_path,
+        )
+        content = path.read_text()
+        assert "Indicator-constraint remediation" in content
+        assert "`ind`" in content
+        assert "**5**" in content  # suggested new RHS 10 - 5
+        assert "verified by re-solving" in content
 
 
 class TestTemplateIntegrity:
@@ -213,7 +370,6 @@ class TestTemplateIntegrity:
     ) -> None:
         path = generate_report(
             lp_file=FIXTURES / "tiny_infeasible.lp",
-            ilp_file=FIXTURES / "tiny_infeasible_iis.ilp",
             parsed_ilp=tiny_parsed,
             removal_result=success_result,
             output_dir=tmp_path,
@@ -233,11 +389,9 @@ class TestFactoryInterface:
         gen = ReportGenerator.create()
         out = gen.generate(
             lp_file=FIXTURES / "tiny_infeasible.lp",
-            ilp_file=FIXTURES / "tiny_infeasible_iis.ilp",
             parsed_ilp=tiny_parsed,
             removal_result=success_result,
             relaxation_result=None,
-            deletion_result=None,
             classification_result=None,
             grouping_result=None,
             output_dir=tmp_path,

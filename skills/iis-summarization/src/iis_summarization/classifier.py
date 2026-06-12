@@ -62,11 +62,13 @@ class Classifier(IClassifier):
 def classify_iis_constraints(
     lp_file: str | Path,
     iis_constraint_names: list[str],
+    model: Any | None = None,
 ) -> ClassificationResult:
     """Functional convenience wrapper around :class:`Classifier`."""
     return Classifier.create().classify(
         lp_file=Path(lp_file),
         iis_constraint_names=list(iis_constraint_names),
+        model=model,
     )
 
 
@@ -83,14 +85,16 @@ def _classify_iis_impl(
         result.error_message = str(exc)
         return result
 
-    # When the caller supplies a pre-loaded model, reuse it (and leave
-    # disposal to the caller). Otherwise read the LP ourselves and own
-    # the model's lifecycle.
+    # A model passed in by the orchestrator is borrowed, not owned —
+    # never dispose it here.
     owns_model = shared_model is None
-    model: Any = None
+    model = None
     try:
-        model = gp.read(str(lp_file)) if owns_model else shared_model
-        model.setParam("OutputFlag", 0)
+        if shared_model is not None:
+            model = shared_model
+        else:
+            model = gp.read(str(lp_file))
+            model.setParam("OutputFlag", 0)
         model.update()
 
         var_bounds: dict[str, tuple[float, float]] = {

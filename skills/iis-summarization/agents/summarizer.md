@@ -18,7 +18,10 @@ see there, and stop.
 
 ## Inputs
 
-The orchestrator appends a short block naming:
+The orchestrator appends a short block naming the input file paths.
+Items 3–6 below usually arrive inside a single **agent context file**
+(`*_agent_context.txt`) whose path is given — Read it; it also states
+the report `language:`. The block names:
 
 1. **`.ilp` file path** — read it with the `Read` tool. This is the
    minimal infeasible set of constraints.

@@ -29,6 +29,12 @@ class IISBoundInfo:
     varname: str
     bound_type: str  # "lb" or "ub"
     bound_value: float
+    range_of: str = ""
+    """Non-empty when *varname* is the internal slack Gurobi adds for a
+    ranged constraint (``addRange`` stores ``L <= a'x <= U`` as an
+    equality plus a slack named ``Rg<constrname>`` bounded by the range
+    width). Holds the originating ranged constraint's name so reports
+    never surface a variable the user did not create."""
 
 
 @dataclass
@@ -62,12 +68,29 @@ class IISRunResult:
     """True if Gurobi confirmed the IIS is irreducible (IISMinimal=1),
     False if it may contain redundant constraints, None if the attribute
     was unavailable."""
-    bound_conflicts: list[str] = field(default_factory=list)
-    """Variables with LB > UB (trivial infeasibility, no IIS needed)."""
-    iis_lb_vars: list[str] = field(default_factory=list)
-    """Variables whose lower bounds participate in the IIS."""
-    iis_ub_vars: list[str] = field(default_factory=list)
-    """Variables whose upper bounds participate in the IIS."""
+    used_lp_relaxation: bool = False
+    """True when the model is a MIP whose LP relaxation was already
+    infeasible, so the IIS was computed on the relaxation (every solve
+    is an LP — much faster, and the result is a valid infeasible
+    subsystem of the original MIP)."""
+    has_nonlinear_constraints: bool = False
+    """True when the model contains quadratic, SOS, or general/indicator
+    constraints. Important caveat: feasRelax relaxes ONLY linear
+    constraints and variable bounds (documented Gurobi limitation), so
+    remediation amounts cover just the linear side of the conflict."""
+    nonlinear_iis_members: list[str] = field(default_factory=list)
+    """Quadratic / SOS / general constraints that participate in the IIS,
+    queried via ``IISQConstr`` / ``IISSOS`` / ``IISGenConstr``. Each entry
+    is prefixed with its type, e.g. ``"indicator: ind"``."""
+    numerics_warnings: list[str] = field(default_factory=list)
+    """Proactive numerics screen per Gurobi's scaling guidelines:
+    non-empty when coefficient / RHS / bound magnitudes are outside the
+    recommended ranges, meaning IIS membership may be unreliable and the
+    model should be rescaled first."""
+    used_seed: bool = False
+    """True when a previous run's IIS names were verified still
+    infeasible under today's data and used directly as the candidate
+    set, skipping computeIIS (daily warm-start path)."""
 
 
 # ─────────────────────────────────────────────────────────────
@@ -273,6 +296,10 @@ class VariableBoundRelaxation:
     current_ub: float
     lb_violation: float = 0.0
     ub_violation: float = 0.0
+    range_of: str = ""
+    """Non-empty when *variable_name* is the internal slack of a ranged
+    constraint — loosening its UB WIDENS the range ``[L, U]`` of that
+    constraint rather than changing a real variable's bound."""
 
 
 @dataclass
@@ -285,6 +312,23 @@ class RelaxationResult:
     """True when feasRelax initially returned UNBOUNDED, triggering the
     variable-bound-relaxation fallback. Signals that the model is unbounded
     rather than classically infeasible."""
+
+    fix_verified: bool | None = None
+    """True when applying the suggested RHS/bound changes to a fresh copy
+    of the model and re-optimizing produced a FEASIBLE model — i.e. the
+    recommendation is certified, not just computed. False when the
+    verification solve did NOT reach feasibility; None when verification
+    was skipped (e.g. no relaxations to apply)."""
+
+    fix_verification_message: str = ""
+
+    indicator_relaxations: list[ConstraintRelaxation] = field(default_factory=list)
+    """Minimum RHS deltas for INDICATOR constraints in the IIS, computed
+    via slack injection (feasRelax cannot relax general constraints).
+    These are an ALTERNATIVE fix to the linear changes, not additive."""
+
+    indicator_fix_verified: bool | None = None
+    indicator_fix_message: str = ""
 
     error_message: str = ""
 
@@ -325,3 +369,62 @@ class BatchRefinementResult:
     @property
     def has_root_cause(self) -> bool:
         return self.success and self.root_cause is not None
+
+
+# ─────────────────────────────────────────────────────────────
+# Step 5.5 — value-propagation forcing chain
+# ─────────────────────────────────────────────────────────────
+
+
+@dataclass
+class TraceStep:
+    """One forced implication discovered by bound propagation.
+
+    Records that *constraint_name*, given the domains known so far,
+    tightened *variable* from *old_domain* to *new_domain*. The
+    ``explanation`` is a one-line human-readable rendering with numbers.
+    """
+
+    constraint_name: str
+    variable: str
+    old_domain: tuple[float, float]
+    new_domain: tuple[float, float]
+    explanation: str
+
+
+@dataclass
+class Contradiction:
+    """The first point where propagation produced an empty domain.
+
+    A variable was driven to require ``lower <= variable <= upper`` with
+    ``lower > upper`` — no feasible value exists. *constraint_name* is the
+    constraint whose implication closed the gap. This contradiction is
+    sound (real), but propagation is order-dependent: it is the first
+    empty domain reached, not provably the only or root-most one.
+    """
+
+    variable: str
+    constraint_name: str
+    lower: float
+    upper: float
+    detail: str
+    lb_is_default: bool = False
+    """True when the conflicting lower bound is Gurobi's default 0 on a
+    continuous variable — a common unintentional source of infeasibility."""
+
+
+@dataclass
+class PropagationTrace:
+    """Result of Step 5.5 feasibility-based bound tightening.
+
+    ``reached_contradiction`` is True when propagation isolated an empty
+    domain (a fully numeric "why"). When False the conflict is
+    combinatorial — beyond what bound propagation alone can prove — and
+    the report falls back to the constraint list.
+    """
+
+    success: bool = False
+    steps: list[TraceStep] = field(default_factory=list)
+    contradiction: Contradiction | None = None
+    reached_contradiction: bool = False
+    error_message: str = ""

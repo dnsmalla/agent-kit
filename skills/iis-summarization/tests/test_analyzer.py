@@ -37,9 +37,14 @@ class TestAnalyzerRun:
         )
         assert report_path.exists()
         text = report_path.read_text(encoding="utf-8")
-        assert "Infeasibility Diagnosis & Fix" in text
-        assert "## Verdict" in text
-        assert "## Fix" in text
+        assert "# Infeasibility Report —" in text
+        # Narrative prose is the summarizer subagent's job — the Python
+        # pipeline must emit only the placeholder, never the sections.
+        # Exact-line match: the Step 5.5 header legitimately starts with
+        # "## Why infeasible…" and must not trip this check.
+        for heading in ["## Verdict\n", "## Why\n", "## Fix\n", "## Root Cause\n"]:
+            assert heading not in text
+        assert "summarizer subagent" in text
         for emoji in ["🚨", "⚠️", "✅", "📊", "🔍", "❌", "📝"]:
             assert emoji not in text
 

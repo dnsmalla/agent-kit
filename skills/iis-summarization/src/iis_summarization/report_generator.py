@@ -21,12 +21,14 @@ from importlib import resources
 from pathlib import Path
 from string import Template
 
+from iis_summarization.i18n import DEFAULT_LANGUAGE, tr
 from iis_summarization.interfaces import IReportGenerator
 from iis_summarization.models import (
     BatchRefinementResult,
     ClassificationResult,
     IISRunResult,
     ParsedILP,
+    PropagationTrace,
     RelaxationResult,
     RemovalResult,
     SemanticGroupResult,
@@ -82,6 +84,8 @@ class ReportGenerator(IReportGenerator):
         output_dir: Path,
         refinement_result: BatchRefinementResult | None = None,
         iis_result: IISRunResult | None = None,
+        language: str = DEFAULT_LANGUAGE,
+        propagation_result: PropagationTrace | None = None,
     ) -> Path:
         return _generate_report_impl(
             template_path=self._template_path,
@@ -94,6 +98,8 @@ class ReportGenerator(IReportGenerator):
             refinement_result=refinement_result,
             output_dir=output_dir,
             iis_result=iis_result,
+            language=language,
+            propagation_result=propagation_result,
         )
 
 
@@ -107,12 +113,15 @@ def generate_report(
     output_dir: str | Path | None = None,
     refinement_result: BatchRefinementResult | None = None,
     iis_result: IISRunResult | None = None,
+    language: str = DEFAULT_LANGUAGE,
 ) -> Path:
     """Functional convenience wrapper around :class:`ReportGenerator`.
 
     ``classification_result``, ``grouping_result``, and
     ``refinement_result`` populate the ``## Diagnostic findings``
-    section when they carry useful signal.
+    section when they carry useful signal. ``language`` (``"en"`` /
+    ``"ja"``) localizes every Python-written header and label;
+    constraint/variable names and numbers stay verbatim.
     """
     lp_path = Path(lp_file)
     out_dir = Path(output_dir) if output_dir is not None else lp_path.parent
@@ -126,6 +135,7 @@ def generate_report(
         output_dir=out_dir,
         refinement_result=refinement_result,
         iis_result=iis_result,
+        language=language,
     )
 
 
@@ -142,6 +152,57 @@ def generate_report(
 # report readable even when the reduced IIS still has hundreds of
 # constraint-name templates.
 _APPENDIX_LINE_LIMIT = 200
+
+# Show at most this many forcing-chain steps; an IIS whose propagation
+# produces many tightenings cannot flood the report. The contradiction
+# line is always shown regardless.
+_TRACE_STEP_LIMIT = 40
+
+
+def _value_trace_block(
+    propagation: PropagationTrace | None,
+    language: str = DEFAULT_LANGUAGE,
+) -> str:
+    """Render the Step 5.5 forcing chain as a top-level section.
+
+    When propagation reached a numeric contradiction this is the most
+    valuable part of the report — the ordered "what forces what" with
+    real values, ending at the exact empty domain. When it did not, a
+    single honest line says the conflict is combinatorial and points to
+    the constraint list below. The per-step explanations and the
+    contradiction detail are already localized by :mod:`propagation`;
+    this wrapper localizes only its own header and labels.
+    """
+    if propagation is None or not propagation.success:
+        return ""
+
+    header = "## " + tr(language, "value_trace_header")
+
+    if not propagation.reached_contradiction:
+        if not propagation.steps:
+            return ""
+        return header + "\n\n" + tr(language, "value_trace_combinatorial")
+
+    lines = [
+        header,
+        "",
+        tr(language, "value_trace_intro"),
+        "",
+    ]
+    steps = propagation.steps
+    omitted = 0
+    if len(steps) > _TRACE_STEP_LIMIT:
+        omitted = len(steps) - _TRACE_STEP_LIMIT
+        steps = steps[-_TRACE_STEP_LIMIT:]
+    if omitted:
+        lines.append(tr(language, "value_trace_omitted", n=omitted))
+    for i, step in enumerate(steps, start=1):
+        lines.append(f"{i}. {step.explanation}")
+    lines.append("")
+    c = propagation.contradiction
+    if c is not None:
+        lines.append(f"**{tr(language, 'contradiction_label')}:** {c.detail}")
+    return "\n".join(lines)
 
 
 def _refinement_block(refinement: BatchRefinementResult | None) -> str:
@@ -277,12 +338,157 @@ def _grouping_block(grouping: SemanticGroupResult | None) -> str:
     return "\n".join(lines)
 
 
+def _numerics_block(
+    iis_result: IISRunResult | None, language: str = DEFAULT_LANGUAGE
+) -> str:
+    """Render the proactive numerics screen (Gurobi scaling guidelines).
+
+    The warning sentences themselves come from the engine in English —
+    they carry numeric evidence and Gurobi terminology that must not
+    drift in translation; only the section header is localized.
+    """
+    if iis_result is None or not iis_result.numerics_warnings:
+        return ""
+    lines = ["### " + tr(language, "numerics_header") + "\n"]
+    for w in iis_result.numerics_warnings:
+        lines.append(f"- {w}")
+    return "\n".join(lines)
+
+
+def _nonlinear_block(
+    iis_result: IISRunResult | None, language: str = DEFAULT_LANGUAGE
+) -> str:
+    """Render quadratic/SOS/general IIS members with per-type remedies.
+
+    feasRelax can relax only linear constraints and variable bounds
+    (documented Gurobi limitation); the remedy differs by type:
+    indicators get slack injection (Step 7b), convex quadratics admit
+    the same pattern, SOS sets have no numeric relaxation at all.
+    """
+    if iis_result is None or not iis_result.has_nonlinear_constraints:
+        return ""
+    lines = ["### " + tr(language, "nonlinear_header") + "\n"]
+    if iis_result.nonlinear_iis_members:
+        for m in iis_result.nonlinear_iis_members:
+            kind = m.split(":", 1)[0]
+            remedy_key = f"remedy_{kind}"
+            try:
+                hint = tr(language, remedy_key)
+            except KeyError:
+                hint = tr(language, "remedy_fallback")
+            lines.append(f"- `{m}` — {hint}.")
+        lines.append("")
+    lines.append(tr(language, "nonlinear_note"))
+    return "\n".join(lines)
+
+
+def _remediation_block(
+    relaxation: RelaxationResult | None, language: str = DEFAULT_LANGUAGE
+) -> str:
+    """Render Step 7's numeric remediation plan: per-constraint RHS
+    changes, per-bound changes, and the fix-verification verdict.
+
+    This is the concrete "how to solve" answer — only rendered when
+    feasRelax actually produced violation amounts. Indicator-constraint
+    remediation (slack injection) is rendered even when the linear pass
+    was skipped or failed, since it is computed independently.
+    """
+    if relaxation is None:
+        return ""
+
+    parts: list[str] = []
+    linear = _linear_remediation_block(relaxation, language)
+    if linear:
+        parts.append(linear)
+    indicator = _indicator_remediation_block(relaxation, language)
+    if indicator:
+        parts.append(indicator)
+    return "\n\n".join(parts)
+
+
+def _indicator_remediation_block(
+    relaxation: RelaxationResult, language: str = DEFAULT_LANGUAGE
+) -> str:
+    """Render slack-injection results for indicator constraints in the IIS."""
+    if not relaxation.indicator_relaxations:
+        return ""
+    lines = [
+        "### " + tr(language, "indicator_header") + "\n",
+        tr(language, "indicator_intro") + "\n",
+        tr(language, "indicator_table_header"),
+        "|---|---|---|---|---|",
+    ]
+    for r in relaxation.indicator_relaxations:
+        lines.append(
+            f"| `{r.constraint_name}` | {r.sense} | {r.current_rhs:.6g} "
+            f"| **{r.suggested_new_rhs:.6g}** | {r.direction} |"
+        )
+    if relaxation.indicator_fix_verified is True:
+        lines.append("")
+        lines.append(tr(language, "fix_verified_line"))
+    elif relaxation.indicator_fix_verified is False:
+        lines.append("")
+        lines.append(
+            tr(language, "fix_not_verified_line", msg=relaxation.indicator_fix_message)
+        )
+    return "\n".join(lines)
+
+
+def _linear_remediation_block(
+    relaxation: RelaxationResult, language: str = DEFAULT_LANGUAGE
+) -> str:
+    """Render Step 7's linear feasRelax remediation table."""
+    if not relaxation.success:
+        return ""
+    if not relaxation.constraint_relaxations and not relaxation.variable_bound_relaxations:
+        return ""
+
+    lines = ["### " + tr(language, "remediation_header") + "\n"]
+    if relaxation.constraint_relaxations:
+        lines.append(tr(language, "remediation_table_header"))
+        lines.append("|---|---|---|---|---|")
+        for r in relaxation.constraint_relaxations:
+            lines.append(
+                f"| `{r.constraint_name}` | {r.sense} | {r.current_rhs:.6g} "
+                f"| **{r.suggested_new_rhs:.6g}** | {r.direction} |"
+            )
+    if relaxation.variable_bound_relaxations:
+        lines.append("")
+        lines.append(tr(language, "bound_relax_table_header"))
+        lines.append("|---|---|---|")
+        for b in relaxation.variable_bound_relaxations:
+            moves = []
+            if b.lb_violation > 0:
+                moves.append(tr(language, "lb_down_by", v=f"{b.lb_violation:.6g}"))
+            if b.ub_violation > 0:
+                moves.append(tr(language, "ub_up_by", v=f"{b.ub_violation:.6g}"))
+            if b.range_of:
+                moves.append(tr(language, "widens_range_note", name=b.range_of))
+            lines.append(
+                f"| `{b.variable_name}` | [{b.current_lb:.6g}, {b.current_ub:.6g}] "
+                f"| {'; '.join(moves)} |"
+            )
+    lines.append("")
+    lines.append(
+        tr(language, "total_violation_line", v=f"{relaxation.total_violation:.6g}")
+    )
+    if relaxation.fix_verified is True:
+        lines.append(tr(language, "fix_verified_line"))
+    elif relaxation.fix_verified is False:
+        lines.append(
+            tr(language, "fix_not_verified_line", msg=relaxation.fix_verification_message)
+        )
+    return "\n".join(lines)
+
+
 def _diagnostics_block(
     refinement: BatchRefinementResult | None,
     classification: ClassificationResult | None,
     grouping: SemanticGroupResult | None,
+    relaxation: RelaxationResult | None = None,
+    language: str = DEFAULT_LANGUAGE,
 ) -> str:
-    """Combine the three deterministic-pipeline signals into one section.
+    """Combine the deterministic-pipeline signals into one section.
 
     Returns an empty string when every sub-block is empty, so the
     surrounding ``---`` separators in the template don't leave a bare
@@ -292,11 +498,12 @@ def _diagnostics_block(
         _refinement_block(refinement),
         _classification_block(classification),
         _grouping_block(grouping),
+        _remediation_block(relaxation, language),
     ]
     body = "\n\n".join(p for p in parts if p)
     if not body:
         return ""
-    return "## Diagnostic findings\n\n" + body + "\n\n---\n"
+    return "## " + tr(language, "diagnostics_header") + "\n\n" + body + "\n\n---\n"
 
 
 def _constraint_blocks(names: list[str], parsed_ilp: ParsedILP) -> str:
@@ -346,12 +553,23 @@ def _culprit_names(
     return list(parsed_ilp.constraints.keys())
 
 
-def _default_lb_warning(iis_result: IISRunResult | None) -> str:
+def _default_lb_warning(
+    iis_result: IISRunResult | None, language: str = DEFAULT_LANGUAGE
+) -> str:
     """Emit a warning when variables with Gurobi's default LB=0 appear in the IIS."""
     if not iis_result or not iis_result.has_default_lb_issues:
         return ""
     vars_list = ", ".join(f"`{v}`" for v in iis_result.has_default_lb_issues[:10])
     more = f" (and {len(iis_result.has_default_lb_issues) - 10} more)" if len(iis_result.has_default_lb_issues) > 10 else ""
+    if language == "ja":
+        return (
+            tr(language, "default_lb_header") + "\n\n"
+            "Gurobi はすべての変数に自動的に下限 0 を設定します。次の変数は "
+            f"IIS に下限 0 で含まれており、負の値を許容すべき変数であれば意図"
+            f"しない設定の可能性があります: {vars_list}{more}\n\n"
+            "自由変数（下に非有界）にすべき変数があれば "
+            "`var.LB = -GRB.INFINITY` を設定してください。\n"
+        )
     return (
         "**Warning: Default Lower Bound = 0**\n\n"
         "Gurobi automatically sets a lower bound of 0 on all variables. The following "
@@ -362,18 +580,32 @@ def _default_lb_warning(iis_result: IISRunResult | None) -> str:
     )
 
 
-def _iis_bounds_block(iis_result: IISRunResult | None) -> str:
+def _iis_bounds_block(
+    iis_result: IISRunResult | None, language: str = DEFAULT_LANGUAGE
+) -> str:
     """Render IIS variable bounds as a Markdown table."""
     if not iis_result or not iis_result.iis_bounds:
         return ""
     lines = [
-        "**IIS Variable Bounds:**\n",
-        "| Variable | Bound Type | Value |",
+        tr(language, "iis_bounds_header") + "\n",
+        tr(language, "iis_bounds_table_header"),
         "|----------|-----------|-------|",
     ]
+    has_range_slack = False
     for b in iis_result.iis_bounds:
-        btype = "Lower bound (LB)" if b.bound_type == "lb" else "Upper bound (UB)"
-        lines.append(f"| `{b.varname}` | {btype} | {b.bound_value} |")
+        btype = tr(
+            language,
+            "lower_bound_label" if b.bound_type == "lb" else "upper_bound_label",
+        )
+        if b.range_of:
+            has_range_slack = True
+            label = tr(language, "range_slack_label", var=b.varname, name=b.range_of)
+        else:
+            label = f"`{b.varname}`"
+        lines.append(f"| {label} | {btype} | {b.bound_value} |")
+    if has_range_slack:
+        lines.append("")
+        lines.append(tr(language, "range_slack_note"))
     return "\n".join(lines)
 
 
@@ -388,15 +620,25 @@ def _generate_report_impl(
     refinement_result: BatchRefinementResult | None,
     output_dir: Path,
     iis_result: IISRunResult | None = None,
+    language: str = DEFAULT_LANGUAGE,
+    propagation_result: PropagationTrace | None = None,
 ) -> Path:
     output_dir.mkdir(parents=True, exist_ok=True)
 
     culprit_names = _culprit_names(removal_result, relaxation_result, parsed_ilp)
 
     diag_parts = [
-        _diagnostics_block(refinement_result, classification_result, grouping_result),
-        _default_lb_warning(iis_result),
-        _iis_bounds_block(iis_result),
+        _diagnostics_block(
+            refinement_result,
+            classification_result,
+            grouping_result,
+            relaxation_result,
+            language,
+        ),
+        _numerics_block(iis_result, language),
+        _nonlinear_block(iis_result, language),
+        _default_lb_warning(iis_result, language),
+        _iis_bounds_block(iis_result, language),
     ]
     diagnostics = "\n\n".join(p for p in diag_parts if p)
 
@@ -406,6 +648,11 @@ def _generate_report_impl(
         "narrative": _NARRATIVE_PLACEHOLDER,
         "diagnostics": diagnostics,
         "culprit_constraints_blocks": _constraint_blocks(culprit_names, parsed_ilp),
+        "report_title": tr(language, "report_title"),
+        "generated_label": tr(language, "generated_label"),
+        "tech_details_summary": tr(language, "tech_details_summary"),
+        "report_footer": tr(language, "report_footer"),
+        "value_trace": _value_trace_block(propagation_result, language),
     }
 
     if template_path is None:
@@ -420,4 +667,54 @@ def _generate_report_impl(
     report_path.write_text(rendered, encoding="utf-8")
     logger.info("Report written to %s", report_path)
 
+    _write_agent_context(
+        lp_file=lp_file,
+        output_dir=output_dir,
+        report_path=report_path,
+        classification_result=classification_result,
+        refinement_result=refinement_result,
+        iis_result=iis_result,
+        language=language,
+    )
+
     return report_path
+
+
+def _write_agent_context(
+    lp_file: Path,
+    output_dir: Path,
+    report_path: Path,
+    classification_result: ClassificationResult | None,
+    refinement_result: BatchRefinementResult | None,
+    iis_result: IISRunResult | None,
+    language: str,
+) -> Path:
+    """Write ``<stem>_agent_context.txt`` — everything the skill orchestrator
+    previously had to Read out of the report and paste into the summarizer
+    prompt (classifier table, default-LB warnings, root-cause hint, report
+    language). With this sidecar the orchestrator passes file paths to the
+    subagent and never loads the report into its own context."""
+    stem = lp_file.stem
+    reduced = output_dir / f"{stem}_iis_reduced.ilp"
+    raw = output_dir / f"{stem}_iis.ilp"
+    classifier = _classification_block(classification_result) or "not available"
+    default_lb = _default_lb_warning(iis_result, language) or "none"
+    root_cause = _refinement_block(refinement_result) or "not isolated"
+    content = (
+        f"language: {language}\n"
+        f"report: {report_path}\n"
+        f"reduced_ilp: {reduced if reduced.exists() else 'none'}\n"
+        f"raw_ilp: {raw if raw.exists() else 'none'}\n"
+        "\n"
+        "## Classifier labels (DATA = infeasible in isolation, STRUCTURE = "
+        "conflicts only in combination)\n\n"
+        f"{classifier}\n\n"
+        "## Default-LB=0 warnings\n\n"
+        f"{default_lb}\n\n"
+        "## Root cause hint\n\n"
+        f"{root_cause}\n"
+    )
+    context_path = output_dir / f"{stem}_agent_context.txt"
+    context_path.write_text(content, encoding="utf-8")
+    logger.info("Agent context written to %s", context_path)
+    return context_path

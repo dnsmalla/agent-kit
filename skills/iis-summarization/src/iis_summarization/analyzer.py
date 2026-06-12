@@ -29,7 +29,7 @@ import logging
 from dataclasses import dataclass
 from pathlib import Path
 
-from iis_summarization.batch_refiner import BatchRefiner, bisect_refine
+from iis_summarization.batch_refiner import BatchRefiner
 from iis_summarization.classifier import Classifier
 from iis_summarization.constraint_remover import ConstraintRemover, create_modified_lp
 from iis_summarization.deletion_filter import DeletionFilter
@@ -46,6 +46,7 @@ from iis_summarization.interfaces import (
     IIISRunner,
     IILPParser,
     ILargeModelFilter,
+    IPropagator,
     IRelaxer,
     IReportGenerator,
     ISemanticGrouper,
@@ -56,10 +57,12 @@ from iis_summarization.models import (
     DeletionFilterResult,
     IISRunResult,
     ParsedILP,
+    PropagationTrace,
     RelaxationResult,
     RemovalResult,
     SemanticGroupResult,
 )
+from iis_summarization.propagation import Propagator
 from iis_summarization.relaxation import Relaxer
 from iis_summarization.report_generator import ReportGenerator
 from iis_summarization.semantic_groups import SemanticGrouper
@@ -78,7 +81,7 @@ ITERATION_HARD_CAP = 100
 # run add-back refinement directly on the IIS itself to isolate a
 # single root cause. The cap exists because add-back cost is O(|IIS|)
 # feasibility solves on the full LP.
-AGENT_MODE_REFINE_IIS_THRESHOLD = 50
+AGENT_MODE_REFINE_IIS_THRESHOLD = 20
 
 
 @dataclass(frozen=True)
@@ -128,6 +131,43 @@ class AnalysisOptions:
     """Auto-route to LargeModelFilter when |IIS| exceeds this value.
     Default: 200 constraints."""
 
+    iis_method: int | None = None
+    """Gurobi ``IISMethod`` parameter for Step 1 (0–3). ``None`` keeps
+    Gurobi's automatic choice. Try 1 (conservative) or 2 (aggressive)
+    when computeIIS is slow; 3 focuses on bound conflicts."""
+
+    numeric_focus: int | None = None
+    """Gurobi ``NumericFocus`` parameter for Step 1 (0–3). Higher values
+    trade speed for numerical stability."""
+
+    threads: int | None = None
+    """Gurobi ``Threads`` parameter for Step 1. The IIS outer loop is
+    sequential, but extra threads speed up each subproblem solve."""
+
+    seed_ilp: Path | None = None
+    """A previous run's ``.ilp`` whose constraint names seed today's
+    candidate set. Verified still infeasible under today's data before
+    use; a stale seed silently falls back to a fresh computeIIS."""
+
+    iis_target: int | None = None
+    """Callback-based early exit for Step 1: terminate ``computeIIS``
+    once the live IIS-size upper bound drops to this value. The partial
+    IIS is guaranteed infeasible; Step 4 minimizes it."""
+
+    language: str = "en"
+    """Output language for the Python-written report parts (``"en"`` /
+    ``"ja"``). Resolved once on the CLI (explicit --lang ▸ OS locale ▸
+    English) and threaded into the value-propagation trace and the
+    report generator so the report is language-consistent."""
+
+    skip_trace: bool = False
+    """Skip Step 5.5 (value-propagation forcing-chain trace)."""
+
+    trace_max_constraints: int = 30
+    """Run the Step 5.5 trace only when ``|IIS| ≤`` this value. The
+    trace is solver-free (pure interval arithmetic) but its narrative
+    value drops sharply on large IISes."""
+
 
 class Analyzer:
     """
@@ -149,6 +189,7 @@ class Analyzer:
         semantic_grouper: ISemanticGrouper,
         relaxer: IRelaxer,
         report_generator: IReportGenerator,
+        propagator: IPropagator | None = None,
     ) -> None:
         self._iis_runner = iis_runner
         self._ilp_parser = ilp_parser
@@ -160,6 +201,7 @@ class Analyzer:
         self._semantic_grouper = semantic_grouper
         self._relaxer = relaxer
         self._report_generator = report_generator
+        self._propagator = propagator if propagator is not None else Propagator.create()
 
     @classmethod
     def create(cls) -> Analyzer:
@@ -198,12 +240,12 @@ class Analyzer:
         ilp_file
             Pre-computed .ilp file. If ``None``, Step 1 computes it.
         output_dir
-            Root output directory (defaults to ``<lp_file>.parent/iis_output/``).
+            Root output directory (defaults to ``<lp_file>.parent/iis_summary/``).
         options
             Runtime tuning parameters (see :class:`AnalysisOptions`).
         """
         opts = options or AnalysisOptions()
-        out_dir = output_dir if output_dir is not None else lp_file.parent / "iis_output"
+        out_dir = output_dir if output_dir is not None else lp_file.parent / "iis_summary"
         work_dir = out_dir / "iterations"
         out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -264,23 +306,22 @@ class Analyzer:
         deletion = DeletionFilterResult(success=False, error_message="Skipped.")
         CHINNECK_SIZE_CUTOFF = 5 * opts.reduce_target
         need_reduction = len(iis_names) > opts.reduce_target
-        chinneck_feasible = len(iis_names) <= CHINNECK_SIZE_CUTOFF
+        chinneck_unhelpful = len(iis_names) > CHINNECK_SIZE_CUTOFF
         use_large_model_filter = (
             opts.large_model_mode or len(iis_names) > opts.large_model_threshold
         )
 
+        # large_model_mode (--fast-mode) forces the fast pipeline regardless
+        # of IIS size — even when |IIS| ≤ reduce_target where no Chinneck
+        # reduction would normally run.
         if not opts.skip_minimize and (need_reduction or use_large_model_filter):
-            # For any IIS that needs reduction, prefer LargeModelFilter
-            # (QuickXplain-based, O(k*log(n/k))) over Chinneck (O(n)).
-            # Only fall back to Chinneck for small IIS where its O(n)
-            # cost is acceptable and it produces a tighter result.
-            if use_large_model_filter or not chinneck_feasible:
+            if use_large_model_filter:
                 logger.info(
                     "Step 4: |IIS|=%d → using LargeModelFilter (threshold=%d, "
                     "fast_mode=%s).",
                     len(iis_names),
                     opts.large_model_threshold,
-                    opts.large_model_mode or not chinneck_feasible,
+                    opts.large_model_mode,
                 )
                 deletion = self._large_model_filter.minimize(
                     lp_file=lp_file,
@@ -299,7 +340,7 @@ class Analyzer:
                     )
                 else:
                     logger.warning("Step 4 (fast) failed: %s", deletion.error_message)
-            else:
+            elif not chinneck_unhelpful:
                 deletion = self._deletion_filter.minimize(
                     lp_file=lp_file,
                     iis_constraint_names=iis_names,
@@ -319,6 +360,23 @@ class Analyzer:
                     )
                 else:
                     logger.warning("Step 4 skipped: %s", deletion.error_message)
+            else:
+                logger.info(
+                    "Step 4: |IIS|=%d > 5×target (%d); Chinneck skipped. "
+                    "Family-collapse will be used to reduce the .ilp.",
+                    len(iis_names),
+                    opts.reduce_target,
+                )
+                deletion = DeletionFilterResult(
+                    success=True,
+                    minimal_iis=iis_names,
+                    dropped_as_redundant=[],
+                    iterations=0,
+                    elapsed_seconds=0.0,
+                    error_message=(
+                        f"Chinneck skipped: |IIS|={len(iis_names)} > 5×target ({opts.reduce_target})."
+                    ),
+                )
         elif not opts.skip_minimize:
             logger.info(
                 "Step 4: |IIS|=%d ≤ target=%d; no reduction needed.",
@@ -420,6 +478,19 @@ class Analyzer:
             else:
                 logger.warning("Step 6 skipped: %s", grouping.error_message)
 
+        # ── Step 5.5 — Value-propagation forcing chain ─────
+        # Solver-free interval arithmetic over the IIS rows: turns a
+        # small all-STRUCTURE IIS into an ordered "what forces what"
+        # chain ending at the exact contradiction. Reuses the shared
+        # model (read-only) before it is disposed below.
+        propagation = self._run_step55(
+            lp_file=lp_file,
+            effective_iis=effective_iis,
+            classification=classification,
+            shared_model=shared_model,
+            opts=opts,
+        )
+
         if shared_model is not None:
             self._dispose_model(shared_model)
 
@@ -455,6 +526,39 @@ class Analyzer:
             else:
                 logger.warning("Step 7 skipped: %s", relaxation.error_message)
 
+        # ── Step 7b — indicator slack injection ───────────────────
+        # feasRelax cannot relax general constraints; when the IIS
+        # contains indicator constraints, compute their minimum RHS
+        # deltas via the Gurobi-recommended slack-injection pattern.
+        # One cheap solve — runs even in agent-mode.
+        indicator_names = [
+            m.split(": ", 1)[1]
+            for m in (iis_result.nonlinear_iis_members if iis_result else [])
+            if m.startswith("indicator:")
+        ]
+        if indicator_names:
+            from iis_summarization.indicator_relaxation import (
+                compute_indicator_relaxations,
+            )
+
+            ind = compute_indicator_relaxations(
+                lp_file=lp_file,
+                gen_constr_names=indicator_names,
+                timeout=opts.feasibility_timeout,
+            )
+            if ind.success and ind.constraint_relaxations:
+                relaxation.indicator_relaxations = ind.constraint_relaxations
+                relaxation.indicator_fix_verified = ind.fix_verified
+                relaxation.indicator_fix_message = ind.fix_verification_message
+                logger.info(
+                    "Step 7b: %d indicator relaxation(s) computed "
+                    "(fix_verified=%s).",
+                    len(ind.constraint_relaxations),
+                    ind.fix_verified,
+                )
+            elif not ind.success:
+                logger.warning("Step 7b failed: %s", ind.error_message)
+
         # ── Step 8 ─────────────────────────────────────────
         report_path = self._report_generator.generate(
             lp_file=lp_file,
@@ -466,9 +570,72 @@ class Analyzer:
             output_dir=out_dir,
             refinement_result=refinement,
             iis_result=iis_result,
+            language=opts.language,
+            propagation_result=propagation,
         )
         logger.info("Analysis complete: report=%s", report_path)
         return report_path
+
+    def _run_step55(
+        self,
+        lp_file: Path,
+        effective_iis: list[str],
+        classification: ClassificationResult,
+        shared_model: object | None,
+        opts: AnalysisOptions,
+    ) -> PropagationTrace:
+        """Step 5.5 dispatch — the value-propagation forcing chain.
+
+        Gated to the case the trace exists for: a small IIS with no
+        single DATA constraint already explaining it. A DATA constraint
+        is infeasible in isolation, so the existing classifier output is
+        already actionable and the trace would add noise.
+        """
+        if opts.skip_trace:
+            return PropagationTrace(success=False, error_message="Skipped by --skip-trace.")
+
+        n = len(effective_iis)
+        if n == 0 or n > opts.trace_max_constraints:
+            logger.info(
+                "Step 5.5 skipped: |IIS|=%d outside trace range (1..%d).",
+                n,
+                opts.trace_max_constraints,
+            )
+            return PropagationTrace(
+                success=False,
+                error_message=f"|IIS|={n} outside trace range.",
+            )
+
+        if classification.success and classification.data_problems:
+            logger.info(
+                "Step 5.5 skipped: %d DATA constraint(s) already explain the conflict.",
+                len(classification.data_problems),
+            )
+            return PropagationTrace(
+                success=False,
+                error_message="DATA constraint already explains the conflict.",
+            )
+
+        propagation = self._propagator.trace(
+            lp_file=lp_file,
+            iis_constraint_names=effective_iis,
+            model=shared_model,
+            language=opts.language,
+        )
+        if propagation.success and propagation.reached_contradiction:
+            logger.info(
+                "Step 5.5: forcing chain isolated a contradiction on `%s` "
+                "(%d step(s)).",
+                propagation.contradiction.variable if propagation.contradiction else "?",
+                len(propagation.steps),
+            )
+        elif propagation.success:
+            logger.info(
+                "Step 5.5: no single contradiction — conflict is combinatorial."
+            )
+        else:
+            logger.info("Step 5.5 unavailable: %s", propagation.error_message)
+        return propagation
 
     @staticmethod
     def _load_shared_model(lp_file: Path) -> object | None:
@@ -560,15 +727,13 @@ class Analyzer:
             )
 
         # Agent-mode direct path: probe the IIS itself.
-        # Two tiers: add-back (O(n)) for ≤50, bisect (O(log n)) for 51-100.
-        BISECT_CEILING = 100
         iis_names = list(parsed.constraints.keys())
-        if len(iis_names) > BISECT_CEILING:
+        if len(iis_names) > AGENT_MODE_REFINE_IIS_THRESHOLD:
             return BatchRefinementResult(
                 success=False,
                 error_message=(
                     f"Skipped (agent-mode, |IIS|={len(iis_names)} > "
-                    f"{BISECT_CEILING})."
+                    f"{AGENT_MODE_REFINE_IIS_THRESHOLD})."
                 ),
             )
         if len(iis_names) <= 1:
@@ -595,33 +760,17 @@ class Analyzer:
             logger.info("Step 3.5 (IIS-direct): %s", msg)
             return BatchRefinementResult(success=False, error_message=msg)
 
-        use_bisect = len(iis_names) > AGENT_MODE_REFINE_IIS_THRESHOLD
-        if use_bisect:
-            logger.info(
-                "Step 3.5 (IIS-direct): bisect refinement on %d IIS constraint(s) "
-                "(> %d threshold for add-back)",
-                len(iis_names),
-                AGENT_MODE_REFINE_IIS_THRESHOLD,
-            )
-            refinement = bisect_refine(
-                base_lp_file=lp_file,
-                batch=iis_names,
-                parsed_ilp=parsed,
-                work_dir=work_dir,
-                feasibility_timeout=opts.feasibility_timeout,
-            )
-        else:
-            logger.info(
-                "Step 3.5 (IIS-direct): add-back refinement on %d IIS constraint(s)",
-                len(iis_names),
-            )
-            refinement = self._batch_refiner.refine(
-                base_lp_file=lp_file,
-                batch=iis_names,
-                parsed_ilp=parsed,
-                work_dir=work_dir,
-                feasibility_timeout=opts.feasibility_timeout,
-            )
+        logger.info(
+            "Step 3.5 (IIS-direct): probing %d IIS constraint(s)",
+            len(iis_names),
+        )
+        refinement = self._batch_refiner.refine(
+            base_lp_file=lp_file,
+            batch=iis_names,
+            parsed_ilp=parsed,
+            work_dir=work_dir,
+            feasibility_timeout=opts.feasibility_timeout,
+        )
         self._log_step35(refinement)
         return refinement
 
@@ -832,6 +981,34 @@ class Analyzer:
             logger.info("Step 1: using pre-computed ILP file: %s", ilp_file)
             return ilp_file, None
 
+        if opts.seed_ilp is not None and not opts.seed_ilp.exists():
+            logger.warning(
+                "Step 1: --seed-ilp %s does not exist — running a fresh "
+                "computeIIS.",
+                opts.seed_ilp,
+            )
+        if opts.seed_ilp is not None and opts.seed_ilp.exists():
+            from iis_summarization.iis_runner import run_seeded_iis
+
+            seed_names = list(self._ilp_parser.parse(opts.seed_ilp).constraints.keys())
+            seeded = run_seeded_iis(
+                lp_file=lp_file,
+                seed_names=seed_names,
+                output_dir=out_dir,
+                feasibility_timeout=opts.feasibility_timeout,
+            )
+            if seeded is not None and seeded.ilp_file is not None:
+                logger.info(
+                    "Step 1: warm-started from seed %s (computeIIS skipped).",
+                    opts.seed_ilp,
+                )
+                return seeded.ilp_file, seeded
+            logger.info(
+                "Step 1: seed %s rejected (stale or unusable) — running "
+                "a fresh computeIIS.",
+                opts.seed_ilp,
+            )
+
         sibling_ilp = lp_file.with_suffix(".ilp")
         if sibling_ilp.exists():
             if sibling_ilp.stat().st_mtime >= lp_file.stat().st_mtime:
@@ -850,6 +1027,10 @@ class Analyzer:
             lp_file=lp_file,
             timeout_seconds=opts.iis_timeout,
             output_dir=out_dir,
+            iis_method=opts.iis_method,
+            numeric_focus=opts.numeric_focus,
+            threads=opts.threads,
+            iis_target=opts.iis_target,
         )
         if not iis_result.success or iis_result.ilp_file is None:
             raise AnalysisAbortedError(
@@ -873,36 +1054,10 @@ class Analyzer:
                 len(iis_result.has_default_lb_issues),
             )
 
-        self._auto_update_sibling_ilp(lp_file, iis_result.ilp_file)
-
+        # All generated files stay inside the single output folder
+        # (default `iis_summary/`) — the fresh .ilp is cached there and
+        # nothing is written next to the model file.
         return iis_result.ilp_file, iis_result
-
-    @staticmethod
-    def _auto_update_sibling_ilp(lp_file: Path, fresh_ilp: Path) -> None:
-        """Copy *fresh_ilp* to ``<lp_file>.with_suffix('.ilp')`` if possible.
-
-        Safe to call after any successful fresh ``computeIIS`` — silently
-        no-ops when the fresh file is already at the sibling path, when
-        the parent directory isn't writable, or when copying would fail
-        a permission check.
-        """
-        import os
-        import shutil
-
-        sibling_ilp = lp_file.with_suffix(".ilp")
-        if fresh_ilp.resolve() == sibling_ilp.resolve():
-            return
-        if not sibling_ilp.parent.is_dir() or not os.access(sibling_ilp.parent, os.W_OK):
-            logger.warning(
-                "Auto-update skipped: sibling location %s is not writable.",
-                sibling_ilp.parent,
-            )
-            return
-        shutil.copy2(fresh_ilp, sibling_ilp)
-        logger.info(
-            "Auto-updated sibling ILP cache: %s (next run will reuse it).",
-            sibling_ilp,
-        )
 
 
 def run_analysis(

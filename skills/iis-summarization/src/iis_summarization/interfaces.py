@@ -21,24 +21,12 @@ from iis_summarization.models import (
     DeletionFilterResult,
     FeasibilityResult,
     IISRunResult,
+    PropagationTrace,
     ParsedILP,
     RelaxationResult,
     RemovalResult,
     SemanticGroupResult,
 )
-
-
-class IFeasibilityTester(ABC):
-    """Tests whether an LP file is feasible within a time budget."""
-
-    @classmethod
-    @abstractmethod
-    def create(cls) -> IFeasibilityTester:
-        """Factory returning an :class:`IFeasibilityTester`."""
-
-    @abstractmethod
-    def test(self, lp_file: Path, timeout: int) -> FeasibilityResult:
-        """Optimize *lp_file* under *timeout* seconds and return its status."""
 
 
 class IIISRunner(ABC):
@@ -50,8 +38,19 @@ class IIISRunner(ABC):
         lp_file: Path,
         timeout_seconds: int,
         output_dir: Path | None,
+        iis_method: int | None = None,
+        numeric_focus: int | None = None,
+        threads: int | None = None,
+        iis_target: int | None = None,
     ) -> IISRunResult:
-        """Load *lp_file*, confirm it is infeasible, then call computeIIS()."""
+        """Load *lp_file*, confirm it is infeasible, then call computeIIS().
+
+        *iis_method* / *numeric_focus* / *threads* map to Gurobi's
+        ``IISMethod``, ``NumericFocus``, and ``Threads`` parameters;
+        ``None`` keeps Gurobi defaults. *iis_target* enables the
+        callback-based early exit (terminate once the IIS-size upper
+        bound reaches the target).
+        """
 
 
 class IILPParser(ABC):
@@ -164,6 +163,14 @@ class ISemanticGrouper(ABC):
         """
 
 
+class IFeasibilityTester(ABC):
+    """Tests whether an LP file is feasible within a time budget."""
+
+    @abstractmethod
+    def test(self, lp_file: Path, timeout: int) -> FeasibilityResult:
+        """Optimize *lp_file* with a time limit and return feasibility status."""
+
+
 class IRelaxer(ABC):
     """Computes minimum numeric adjustments per constraint/bound via feasRelax."""
 
@@ -209,6 +216,35 @@ class ILargeModelFilter(ABC):
         """
 
 
+class IPropagator(ABC):
+    """Step 5.5 — feasibility-based bound tightening over a small IIS.
+
+    Follows the chain of forced variable implications (binaries pinned
+    by big-M terms, equalities, bound tightening) to a fixed point and
+    reports the exact numeric contradiction when one is reached.
+    """
+
+    @classmethod
+    @abstractmethod
+    def create(cls) -> IPropagator:
+        """Factory returning an :class:`IPropagator`."""
+
+    @abstractmethod
+    def trace(
+        self,
+        lp_file: Path,
+        iis_constraint_names: list[str],
+        model: Any | None = None,
+        language: str = "en",
+    ) -> PropagationTrace:
+        """Return the forced-implication trace for *iis_constraint_names*.
+
+        When *model* is a pre-loaded gurobipy ``Model`` it is reused
+        (read-only); the human-readable step text is rendered in
+        *language*.
+        """
+
+
 class IReportGenerator(ABC):
     """Renders the final Markdown infeasibility report."""
 
@@ -224,5 +260,11 @@ class IReportGenerator(ABC):
         output_dir: Path,
         refinement_result: BatchRefinementResult | None = None,
         iis_result: IISRunResult | None = None,
+        language: str = "en",
+        propagation_result: PropagationTrace | None = None,
     ) -> Path:
-        """Write a Markdown report and return its path."""
+        """Write a Markdown report and return its path.
+
+        *language* (``"en"`` / ``"ja"``) localizes the Python-written
+        headers and labels; names and numbers stay verbatim.
+        """

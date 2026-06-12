@@ -19,6 +19,7 @@ from pathlib import Path
 
 from iis_summarization.analyzer import AnalysisOptions, Analyzer
 from iis_summarization.errors import IISSummarizationError
+from iis_summarization.i18n import resolve_language
 from iis_summarization.logging_config import configure_logging
 
 
@@ -48,7 +49,7 @@ def _build_parser() -> argparse.ArgumentParser:
         type=Path,
         default=None,
         metavar="DIR",
-        help="Output directory (default: <lp_dir>/iis_output/).",
+        help="Output directory (default: <lp_dir>/iis_summary/).",
     )
     parser.add_argument(
         "--iis-timeout",
@@ -192,6 +193,17 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Cap on number of IISes for --enumerate-iises (default: 10).",
     )
     parser.add_argument(
+        "--relax-instead-of-remove",
+        action="store_true",
+        help=(
+            "For --enumerate-iises: loosen each found IIS's RHS values "
+            "instead of deleting the constraints, then remove a single "
+            "member if the same IIS recurs. Reveals IISes that OVERLAP "
+            "already-found ones (removal hides them), per Gurobi's "
+            "guidance."
+        ),
+    )
+    parser.add_argument(
         "--enumerate-budget",
         type=int,
         default=3600,
@@ -199,10 +211,100 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Total wall-clock budget for --enumerate-iises (default: 3600).",
     )
     parser.add_argument(
+        "--iis-method",
+        type=int,
+        default=None,
+        choices=[0, 1, 2, 3],
+        metavar="N",
+        help=(
+            "Gurobi IISMethod parameter. 0/1 are alternative algorithms "
+            "(1 is often faster on hard models), 2 ignores the time "
+            "limit until an IIS is found, 3 focuses on bound conflicts. "
+            "Default: Gurobi automatic (-1)."
+        ),
+    )
+    parser.add_argument(
+        "--numeric-focus",
+        type=int,
+        default=None,
+        choices=[0, 1, 2, 3],
+        metavar="N",
+        help=(
+            "Gurobi NumericFocus parameter — higher values trade speed "
+            "for numerical stability. Use 2-3 when the model is "
+            "numerically delicate. Default: Gurobi automatic (0)."
+        ),
+    )
+    parser.add_argument(
+        "--seed-ilp",
+        type=Path,
+        default=None,
+        metavar="PATH",
+        help=(
+            "Warm-start with a previous run's .ilp: its constraint names "
+            "are verified still infeasible under TODAY's data, and if so "
+            "computeIIS is skipped entirely (the reduction steps minimize "
+            "from the seed). A stale seed falls back to a normal run. "
+            "Recommended for daily runs on structurally identical models."
+        ),
+    )
+    parser.add_argument(
+        "--threads",
+        type=int,
+        default=None,
+        metavar="N",
+        help=(
+            "Gurobi Threads parameter for Step 1. The IIS outer loop is "
+            "sequential, but extra threads speed up each subproblem "
+            "solve on large models. Default: Gurobi automatic."
+        ),
+    )
+    parser.add_argument(
+        "--iis-target",
+        type=int,
+        default=None,
+        metavar="N",
+        help=(
+            "Terminate computeIIS early (via the IIS callback) once the "
+            "live IIS-size upper bound drops to N. The partial IIS is "
+            "guaranteed infeasible — Step 4 minimizes it. Smarter than a "
+            "blind --iis-timeout for very large models."
+        ),
+    )
+    parser.add_argument(
+        "--skip-trace",
+        action="store_true",
+        help="Skip the value-propagation forcing-chain trace (Step 5.5).",
+    )
+    parser.add_argument(
+        "--trace-max-constraints",
+        type=int,
+        default=30,
+        metavar="N",
+        help=(
+            "Run the Step 5.5 value trace only when the IIS has at most "
+            "N constraints (default: 30). The trace is solver-free."
+        ),
+    )
+    parser.add_argument(
+        "--lang",
+        default="auto",
+        metavar="LANG",
+        help=(
+            "Output language for the report (default: auto — detect the "
+            "OS locale from LC_ALL/LC_MESSAGES/LANG and use Japanese when "
+            "it names a ja locale, English otherwise). Pass 'en' or 'ja' "
+            "to force a language."
+        ),
+    )
+    parser.add_argument(
         "--log-level",
-        default="INFO",
+        default=None,
         choices=["DEBUG", "INFO", "WARNING", "ERROR"],
-        help="Logging level (default: INFO).",
+        help=(
+            "Logging level (default: INFO; WARNING in --agent-mode so the "
+            "orchestrating LLM does not pay tokens for progress logs)."
+        ),
     )
     return parser
 
@@ -212,8 +314,27 @@ def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
 
-    configure_logging(level=getattr(logging, args.log_level))
+    # In --agent-mode the stdout/stderr stream lands in an LLM context
+    # window, so progress logs cost tokens on every invocation. Default
+    # to WARNING there; an explicit --log-level always wins.
+    if args.log_level is None:
+        level_name = "WARNING" if args.agent_mode else "INFO"
+    else:
+        level_name = args.log_level
+    configure_logging(level=getattr(logging, level_name))
     logger = logging.getLogger("iis_summarization.cli")
+
+    if level_name in ("WARNING", "ERROR"):
+        # Gurobi prints its own console banner ("Read LP format model...",
+        # 3 lines per sub-model read) outside Python logging — on a large
+        # model the Chinneck/QuickXplain loops read hundreds of sub-models.
+        # Silence the default environment globally in quiet mode.
+        try:
+            import gurobipy as gp
+
+            gp.setParam("OutputFlag", 0)
+        except Exception:  # noqa: BLE001 — quieting is best-effort only
+            pass
 
     lp_path: Path = args.lp_file
     if not lp_path.exists():
@@ -229,7 +350,7 @@ def main(argv: list[str] | None = None) -> int:
             write_enumeration_summary,
         )
 
-        out_dir = args.output_dir if args.output_dir else lp_path.parent / "iis_output"
+        out_dir = args.output_dir if args.output_dir else lp_path.parent / "iis_summary"
         out_dir.mkdir(parents=True, exist_ok=True)
         enum_result = enumerate_iises(
             lp_file=lp_path,
@@ -239,12 +360,14 @@ def main(argv: list[str] | None = None) -> int:
                 budget_seconds=float(args.enumerate_budget),
                 iis_timeout=args.iis_timeout,
                 feasibility_timeout=args.feasibility_timeout,
+                relax_instead_of_remove=args.relax_instead_of_remove,
             ),
         )
         summary_path = write_enumeration_summary(
             result=enum_result,
             lp_file=lp_path,
             output_dir=out_dir,
+            language=resolve_language(args.lang),
         )
         logger.info(
             "Enumeration: %d IIS(es) found (%s). Summary: %s",
@@ -259,8 +382,11 @@ def main(argv: list[str] | None = None) -> int:
     # the computation cleanly; once the .ilp exists we should never
     # recompute it. If the caller did not pass --ilp explicitly and a
     # cached file exists at the conventional output path, use it.
-    if args.ilp is None:
-        candidate_dir = args.output_dir if args.output_dir else lp_path.parent / "iis_output"
+    # An explicit --seed-ilp means the user wants today's data verified
+    # against a previous IIS — the cached-.ilp shortcut would silently
+    # reuse stale constraint bodies, so it is skipped in that case.
+    if args.ilp is None and args.seed_ilp is None:
+        candidate_dir = args.output_dir if args.output_dir else lp_path.parent / "iis_summary"
         candidate = candidate_dir / f"{lp_path.stem}_iis.ilp"
         if candidate.exists():
             logger.info(
@@ -299,6 +425,14 @@ def main(argv: list[str] | None = None) -> int:
         reduce_budget_seconds=args.reduce_budget,
         large_model_mode=args.fast_mode,
         large_model_threshold=args.large_model_threshold,
+        iis_method=args.iis_method,
+        numeric_focus=args.numeric_focus,
+        threads=args.threads,
+        seed_ilp=args.seed_ilp,
+        iis_target=args.iis_target,
+        language=resolve_language(args.lang),
+        skip_trace=args.skip_trace,
+        trace_max_constraints=args.trace_max_constraints,
     )
 
     try:
@@ -313,6 +447,10 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     logger.info("Report written to: %s", report)
+    # Plain-stdout contract for the skill orchestrator: the report path is
+    # always printed even at WARNING level. Sibling artifacts live next to
+    # it (<stem>_iis_reduced.ilp, <stem>_agent_context.txt).
+    print(report)
     return 0
 
 

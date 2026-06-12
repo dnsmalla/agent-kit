@@ -87,11 +87,13 @@ class SemanticGrouper(ISemanticGrouper):
 def group_by_shared_variables(
     lp_file: str | Path,
     iis_constraint_names: list[str],
+    model: Any | None = None,
 ) -> SemanticGroupResult:
     """Functional convenience wrapper around :class:`SemanticGrouper`."""
     return SemanticGrouper.create().group(
         lp_file=Path(lp_file),
         iis_constraint_names=list(iis_constraint_names),
+        model=model,
     )
 
 
@@ -112,13 +114,16 @@ def _group_impl(
         result.error_message = str(exc)
         return result
 
-    # Reuse a caller-supplied model (and leave its disposal to the
-    # caller); otherwise read the LP ourselves and own the lifecycle.
+    # A model passed in by the orchestrator is borrowed, not owned —
+    # never dispose it here.
     owns_model = shared_model is None
-    model: Any = None
+    model = None
     try:
-        model = gp.read(str(lp_file)) if owns_model else shared_model
-        model.setParam("OutputFlag", 0)
+        if shared_model is not None:
+            model = shared_model
+        else:
+            model = gp.read(str(lp_file))
+            model.setParam("OutputFlag", 0)
         model.update()
 
         target = set(iis_constraint_names)

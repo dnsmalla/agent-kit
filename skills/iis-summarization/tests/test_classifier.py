@@ -69,3 +69,28 @@ class TestClassifyLPFile:
             iis_constraint_names=["demand_min"],
         )
         assert result.success is True
+
+
+@requires_gurobi
+class TestSharedModel:
+    def test_classify_accepts_preloaded_model(self) -> None:
+        """classify(model=...) reuses the shared model and must not dispose it."""
+        import gurobipy as gp
+
+        shared = gp.read(str(FIXTURES / "tiny_infeasible.lp"))
+        try:
+            clf = Classifier.create()
+            result = clf.classify(
+                lp_file=FIXTURES / "tiny_infeasible.lp",
+                iis_constraint_names=["demand_min", "capacity_max"],
+                model=shared,
+            )
+            assert result.success is True
+            assert {c.constraint_name for c in result.classifications} == {
+                "demand_min",
+                "capacity_max",
+            }
+            # The shared model must still be usable after classify().
+            assert shared.NumConstrs == 4
+        finally:
+            shared.dispose()

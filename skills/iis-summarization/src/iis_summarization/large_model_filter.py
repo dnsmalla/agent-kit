@@ -135,6 +135,13 @@ def _run_large_model_filter(
             return result
 
         # ── Phase 2: Farkas filter ──────────────────────────────────────
+        # FarkasDual is only populated when InfUnbdInfo=1 was set BEFORE
+        # the solve — without it the attribute raises AttributeError and
+        # the filter silently degrades to a no-op. Dual simplex (Method=1)
+        # is the only algorithm guaranteed to produce the certificate
+        # basis; barrier without crossover never does.
+        model.setParam("InfUnbdInfo", 1)
+        model.setParam("Method", 1)
         model.optimize()
         if model.status == GRB.INFEASIBLE:
             candidates = extract_farkas_candidates(model, candidates)
@@ -167,11 +174,15 @@ def _run_large_model_filter(
                 lp_file, iis_constraint_names, feasibility_timeout, result, start, gp, GRB
             )
 
-        # Check budget.
+        # Check budget. Fall back on the ORIGINAL IIS names: the elastic
+        # candidates are not guaranteed to contain a complete IIS (the
+        # L1-minimal relaxation may pick one of several alternative
+        # optima), so running Chinneck on them alone can return a
+        # feasible — i.e. wrong — "IIS".
         if budget_seconds is not None and (time.perf_counter() - start) > budget_seconds:
             logger.warning("Budget exhausted after Phase 3.")
             return _fallback_chinneck(
-                lp_file, elastic_candidates, feasibility_timeout, result, start, gp, GRB
+                lp_file, iis_constraint_names, feasibility_timeout, result, start, gp, GRB
             )
 
         # ── Phase 4: QuickXplain ────────────────────────────────────────
@@ -191,13 +202,17 @@ def _run_large_model_filter(
         result.phases_run.append("verify")
 
         if not verified:
+            # The elastic filter dropped a true IIS member (alternative
+            # L1 optima relax a different constraint set than the IIS),
+            # so the candidate narrowing cannot be trusted. Restart the
+            # search from the ORIGINAL IIS names — correctness over speed.
             logger.warning(
                 "Phase 5 verification failed — QuickXplain result is feasible. "
-                "Falling back to Chinneck on Phase 3 elastic candidates (%d names).",
-                len(elastic_candidates),
+                "Falling back to Chinneck on the original %d IIS names.",
+                len(iis_constraint_names),
             )
             return _fallback_chinneck(
-                lp_file, elastic_candidates, feasibility_timeout, result, start, gp, GRB
+                lp_file, iis_constraint_names, feasibility_timeout, result, start, gp, GRB
             )
 
         # Success.
@@ -304,11 +319,71 @@ def _phase3_elastic(
     timeout: int,
     gp: object,
     GRB: object,
+    rounds: int = 3,
+    penalty_multiplier: float = 10.0,
 ) -> list[str]:
-    """Run FeasRelax on *candidates* and return those with positive slack.
+    """Run iterative re-penalized FeasRelax on *candidates*; return the
+    union of constraints that received positive slack in any round.
 
-    Uses a fresh model copy so the original model object is not mutated.
-    Returns an empty list if the elastic solve fails or finds no violations.
+    A single L1 FeasRelax has alternative optima: when several
+    constraint subsets achieve the same minimal total violation, one
+    pass relaxes only one of them and true IIS members go unseen
+    (Gurobi's documented limitation). Per Gurobi's guidance the cure is
+    iterative re-penalization — multiply the penalty on each violated
+    constraint and re-solve, so the next round breaks the tie toward a
+    *different* subset. The union across rounds covers the IIS.
+
+    Stops early once a round adds no new violated constraints. Returns
+    all candidates unchanged if the very first solve fails (safe
+    over-approximation); later-round failures return the union so far.
+    """
+    kept_union: set[str] = set()
+    penalties: dict[str, float] = dict.fromkeys(candidates, 1.0)
+
+    for round_idx in range(rounds):
+        violated = _run_elastic_round(candidates, penalties, model, timeout, GRB)
+        if violated is None:
+            if not kept_union:
+                logger.warning(
+                    "Phase 3 elastic round 1 failed; returning all candidates."
+                )
+                return list(candidates)
+            logger.warning(
+                "Phase 3 elastic round %d failed; returning union of %d "
+                "candidates from earlier rounds.",
+                round_idx + 1,
+                len(kept_union),
+            )
+            break
+
+        new_names = violated - kept_union
+        kept_union |= violated
+        logger.info(
+            "Phase 3 elastic round %d: %d violated (%d new).",
+            round_idx + 1,
+            len(violated),
+            len(new_names),
+        )
+        if not new_names:
+            break
+        for name in violated:
+            penalties[name] *= penalty_multiplier
+
+    return [n for n in candidates if n in kept_union]
+
+
+def _run_elastic_round(
+    candidates: list[str],
+    penalties: dict[str, float],
+    model: object,
+    timeout: int,
+    GRB: object,
+) -> set[str] | None:
+    """One weighted FeasRelax solve; return the violated candidate names.
+
+    Returns ``None`` when the solve fails or ends without an optimal
+    solution, so the caller can distinguish "no violations" from
+    "no answer".
     """
     elastic_model = None
     try:
@@ -316,18 +391,23 @@ def _phase3_elastic(
         elastic_model.setParam("OutputFlag", 0)
         elastic_model.setParam("TimeLimit", timeout)
 
-        candidate_set = set(candidates)
         all_constrs = elastic_model.getConstrs()
         all_vars = elastic_model.getVars()
 
-        rhspen = [
-            1.0 if c.ConstrName in candidate_set else 0.0
-            for c in all_constrs
-        ]
-        lbpen = [0.0] * len(all_vars)
-        ubpen = [0.0] * len(all_vars)
+        # Gurobi convention: GRB.INFINITY forbids relaxing an element;
+        # a penalty of 0 would make its violation FREE, silently
+        # absorbing the infeasibility into non-candidates/bounds and
+        # blinding the filter.
+        forbid = GRB.INFINITY
+        rhspen = [penalties.get(c.ConstrName, forbid) for c in all_constrs]
+        lbpen = [forbid] * len(all_vars)
+        ubpen = [forbid] * len(all_vars)
 
         # Zero out objective so phase-2 of feasRelax is trivially bounded.
+        # Multi-objective models must be reduced to a pure feasibility
+        # problem first — feasRelax rejects minrelax=True on them.
+        if getattr(elastic_model, "NumObj", 0) > 1:
+            elastic_model.NumObj = 0
         for v in all_vars:
             v.Obj = 0.0
         elastic_model.update()
@@ -348,10 +428,10 @@ def _phase3_elastic(
             GRB.SUBOPTIMAL,
         ):
             logger.warning(
-                "Phase 3 elastic solve status = %d; returning empty candidate list.",
+                "Elastic round solve status = %d; treating as failed.",
                 elastic_model.status,
             )
-            return []
+            return None
 
         art_vars = {
             v.VarName: v.X
@@ -359,18 +439,17 @@ def _phase3_elastic(
             if v.VarName.startswith(("ArtP_", "ArtN_"))
         }
 
-        kept = []
+        violated: set[str] = set()
         for name in candidates:
             pos = art_vars.get(f"ArtP_{name}", 0.0)
             neg = art_vars.get(f"ArtN_{name}", 0.0)
             if pos + neg > _EPS:
-                kept.append(name)
-
-        return kept
+                violated.add(name)
+        return violated
 
     except Exception as exc:
-        logger.warning("Phase 3 elastic filter failed (%s); returning all candidates.", exc)
-        return candidates
+        logger.warning("Elastic round failed (%s).", exc)
+        return None
     finally:
         if elastic_model is not None:
             with contextlib.suppress(Exception):

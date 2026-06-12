@@ -84,3 +84,25 @@ class TestGroupByVariables:
             iis_constraint_names=["demand_min", "capacity_max"],
         )
         assert result.success is True
+
+
+@requires_gurobi
+class TestSharedModelGrouping:
+    def test_group_accepts_preloaded_model(self) -> None:
+        """group(model=...) reuses the shared model and must not dispose it."""
+        import gurobipy as gp
+
+        shared = gp.read(str(FIXTURES / "tiny_infeasible.lp"))
+        try:
+            grouper = SemanticGrouper.create()
+            result = grouper.group(
+                lp_file=FIXTURES / "tiny_infeasible.lp",
+                iis_constraint_names=["demand_min", "capacity_max"],
+                model=shared,
+            )
+            assert result.success is True
+            assert result.group_count == 1
+            # The shared model must still be usable after group().
+            assert shared.NumConstrs == 4
+        finally:
+            shared.dispose()

@@ -47,7 +47,7 @@ iis-analyze path/to/model.lp --ilp model_iis.ilp
 iis-analyze path/to/model.lp --skip-minimize --skip-classify --skip-grouping
 ```
 
-Reports land in `<lp_dir>/iis_output/` by default (override with `--output-dir`).
+Reports land in `<lp_dir>/iis_summary/` by default (override with `--output-dir`).
 
 ---
 
@@ -123,7 +123,7 @@ Full diagrams (Mermaid + ASCII + data contracts) live in [`FLOWCHART.md`](./FLOW
 |------|---------|-------------|
 | `lp_file` | *required* | Positional argument — path to infeasible `.lp` model |
 | `--ilp FILE` | auto | Pre-computed `.ilp` file; skips Step 1 if provided |
-| `--output-dir DIR`, `-o` | `<lp_dir>/iis_output/` | Report + intermediate output directory |
+| `--output-dir DIR`, `-o` | `<lp_dir>/iis_summary/` | Report + intermediate output directory |
 | `--iis-timeout SEC` | 300 | Wall-clock limit for Step 1 |
 | `--max-iter N` | 10 | Max iterations for Step 3 |
 | `--batch-fraction F` | 0.10 | Fraction of constraints removed per Step 3 iteration |

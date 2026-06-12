@@ -128,7 +128,12 @@ flowchart LR
 │ Step 1 — IIS Computation          (iis_runner)              │
 │   • gp.read(lp) → model                                     │
 │   • model.optimize() — confirm status == INFEASIBLE         │
-│   • model.computeIIS()                                      │
+│   • MIP? solve LP relaxation first; if relaxation is        │
+│     infeasible, compute the IIS on it (all-LP, faster)      │
+│   • computeIIS() — on "Cannot compute IIS on a feasible     │
+│     model", retry once with NumericFocus=3 + Presolve=0     │
+│   • query IISConstr / IISLB / IISUB / IISMinimal attrs;     │
+│     flag default-LB=0 variables in the IIS                  │
 │   • model.write(model_iis.ilp)                              │
 └─────────────────────┬───────────────────────────────────────┘
                       ▼
@@ -224,6 +229,12 @@ The analyzer accepts runtime flags to skip expensive stages. Useful for large mo
 │ --batch-fraction F       │ Fraction removed per Step 3 iteration  │
 │ --iis-timeout SEC        │ Step 1 wall-clock limit                │
 │ --feasibility-timeout    │ Per-trial limit for Steps 3/4          │
+│ --iis-method N           │ Gurobi IISMethod (0-3) for Step 1      │
+│ --numeric-focus N        │ Gurobi NumericFocus (0-3) for Step 1   │
+│ --threads N              │ Gurobi Threads for Step 1 sub-solves   │
+│ --seed-ilp PATH          │ Warm-start from a previous IIS (the    │
+│                          │ seed is verified against today's data; │
+│                          │ stale seeds fall back to computeIIS)   │
 └──────────────────────────┴────────────────────────────────────────┘
 ```
 
