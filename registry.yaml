@@ -154,12 +154,6 @@ skills:
     tools: []
     stacks: []
     version: 1.0.0
-  - id: iis-summarization-score
-    family: domain
-    path: skills/iis-summarization-score
-    tools: []
-    stacks: []
-    version: 1.0.0
   - id: lp-compare
     family: domain
     path: skills/lp-compare

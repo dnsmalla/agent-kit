@@ -10,6 +10,24 @@ opens from `file://`, no backend, no build step. The file is an immutable,
 git-archivable snapshot that still works when the API, notebook kernel, or
 dashboard server is long gone.
 
+## Why visualize — and for whom
+
+A visualization exists to lower **cognitive load**, and it pays off at three
+stages. Name the one you're serving — it decides what the artifact must do:
+
+- **You (the maker):** seeing your own work whole lets you step back and notice
+  what a wall of numbers hides. If a CSV already makes the point to you, a
+  visualization may not be worth building — be honest about which stage you're
+  serving.
+- **The team (reviewers):** lowers the cost of explaining, so problems get
+  caught earlier. Optimize for *fast correct reading*, not polish.
+- **The client (decision-makers):** the answer must land in the first glance and
+  feel trustworthy. This is **why "answer-first" is a rule, not a preference** —
+  the decision-maker reads the conclusion before any control.
+
+If you can't say which audience and which decision the artifact serves, you're
+decorating, not visualizing.
+
 ## The contract
 
 Every artifact must have:
@@ -40,8 +58,20 @@ Every artifact must have:
 | Facilities, routes, candidate sites | geo map | Leaflet |
 | Scenario side-by-side, matrices | comparison table | vanilla JS + CSS grid |
 | Long-form "why" answer with embedded figures | narrative report | vanilla + Plotly |
+| A comparison **set** of figures (not one chart) | figure set | Plotly, one file per figure |
+| A deck to present / walk through | slide deck | vanilla HTML, one `<section>` per slide; may `iframe` other artifacts |
 | Data trustworthiness proof | **checker page** | vanilla |
 | Investigation/project status | portal (task graph) | vanilla, hash routing |
+
+Two notes:
+
+- **Figure set:** an analysis usually needs a *comparison set* (baseline vs
+  scenario, before/after), not a single chart — generate the set with one
+  consistent layout/scale so they read side by side.
+- **Slide deck:** a deck is a viz-artifact too — self-contained HTML, one
+  section per slide, and it can embed the other archetypes via `iframe`. The
+  same contract applies (answer-first per slide, provenance, design rules); a
+  deck made this way passes the very design checks it presents.
 
 The **checker page** archetype deserves emphasis: a page listing the data's
 invariants (sum ≡ Σ parts, decompositions reconcile), each with its tolerance,

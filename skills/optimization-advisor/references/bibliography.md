@@ -70,7 +70,6 @@
 - Jiro Iwanaga, Kyota Ishihara, Naoki Nishimura, Kazuki Tanaka, *Beginning Mathematical Optimization with Python (2nd Edition)* (Pythonではじめる数理最適化 (第2版)), Ohmsha, 2024.
 - Shunmin Nakayama et al., *Mathematical Optimization Understood Through Manga* (マンガでわかる数理最適化), Ohmsha, 2024.
 - Daigo Miyoshi, *Learning Mathematical Optimization by Hands-On Practice with Excel* (Excelで手を動かしながら学ぶ数理最適化), Impress, 2023.
-- Genji Ito et al., *How to Think About Mathematical Optimization in Practice* (実務で使える数理最適化の考え方), Ohmsha, 2025.
 
 ### Applications & Specialization
 - Katsuki Fujisawa, Junya Goto, Yuichiro Yasui, *50 Optimization Problems Useful for Applications* (応用に役立つ50の最適化問題), Asakura Shoten, 2009.
@@ -119,6 +118,8 @@
 - J. F. Benders, "Partitioning procedures for solving mixed-variables programming problems," *Numerische Mathematik* 4:238-252, 1962.
 - R. M. Van Slyke, R. Wets, "L-shaped linear programs with applications to optimal control and stochastic programming," *SIAM J. Applied Mathematics* 17(4):638-663, 1969.
 - R. Rahmaniani, T. G. Crainic, M. Gendreau, W. Rei, "The Benders decomposition algorithm: A literature review," *EJOR* 259(3):801-817, 2017.
+- T. L. Magnanti, R. T. Wong, "Accelerating Benders decomposition: Algorithmic enhancement and model selection criteria," *Operations Research* 29(3):464-484, 1981.
+- M. Fischetti, I. Ljubić, M. Sinnl, "Redesigning Benders decomposition for large-scale facility location," *Management Science* 63(7):2146-2162, 2017. (modern single-tree branch-and-Benders-cut)
 
 ### Lagrangian / Duality
 - M. Held, R. M. Karp, "The traveling salesman problem and minimum spanning trees," *Operations Research* 18:1138-1162, 1970.
@@ -139,6 +140,15 @@
 
 ### ADMM
 - S. Boyd, N. Parikh, E. Chu, B. Peleato, J. Eckstein, "Distributed optimization and statistical learning via the alternating direction method of multipliers," *Foundations and Trends in Machine Learning* 3(1):1-122, 2011.
+
+### Modern Methods (GPU LP, ML-for-Optimization) — see `modern-advances.md`
+- D. Applegate, M. Díaz, O. Hinder, H. Lu, M. Lubin, B. O'Donoghue, W. Schudy, "Practical large-scale linear programming using primal-dual hybrid gradient," *NeurIPS* 2021, arXiv:2106.04756. (PDLP)
+- H. Lu, J. Yang, "cuPDLP-C: A strengthened implementation of cuPDLP for LP using C," arXiv:2312.14832, 2024. (GPU LP)
+- M. Gasse, D. Chételat, N. Ferroni, L. Charlin, A. Lodi, "Exact combinatorial optimization with graph convolutional neural networks," *NeurIPS* 2019, arXiv:1906.01629. (learning to branch)
+- Y. Bengio, A. Lodi, A. Prouvost, "Machine learning for combinatorial optimization: a methodological tour d'horizon," *EJOR* 290(2):405-421, 2021. (survey)
+- W. Kool, H. van Hoof, M. Welling, "Attention, learn to solve routing problems!", *ICLR* 2019, arXiv:1803.08475. (neural combinatorial optimization)
+- A. N. Elmachtoub, P. Grigas, "Smart 'Predict, then Optimize'," *Management Science* 68(1):9-26, 2022. (decision-focused learning)
+- L. Accorsi, D. Vigo, "A fast and scalable heuristic for the solution of large-scale capacitated vehicle routing problems," *Transportation Science* 55(4):832-856, 2021. (FILO)
 
 ---
 

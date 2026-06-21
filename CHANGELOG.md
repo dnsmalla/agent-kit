@@ -13,6 +13,17 @@ Consumers pin this repo via `.skills-lock` (full commit SHA). To upgrade:
 re-run your sync script against the new ref, run your test suite, then
 commit the updated lock. Check this file first for `BREAKING` entries.
 
+## [Unreleased]
+
+### Added
+- `verify-conclusion` (review) and `viz-artifact` (design) skills, absorbed
+  from the visualization-system findings.
+
+### Removed
+- **BREAKING:** deleted `iis-summarization-score` — the scored IIS variant
+  was a near-duplicate of `iis-summarization` (same pipeline, numeric
+  remediation ranking). Use `iis-summarization` for IIS diagnosis.
+
 ## [3.0.0] — 2026-06-12
 
 ### Removed

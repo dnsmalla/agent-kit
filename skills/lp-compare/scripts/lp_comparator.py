@@ -13,11 +13,13 @@ import argparse
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 try:
     import pandas as pd
+
     HAS_PANDAS = True
 except ImportError:
     HAS_PANDAS = False
@@ -26,6 +28,7 @@ try:
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     from openpyxl.utils import get_column_letter
+
     HAS_OPENPYXL = True
 except ImportError:
     HAS_OPENPYXL = False
@@ -35,6 +38,7 @@ except ImportError:
 # SOS Constraint Parsing & Comparison
 # ---------------------------------------------------------------------------
 
+
 class SOSConstraintParser:
     _sos2_re = re.compile(r"([-+]?\d+(?:\.\d+)?)\s+([^\s]*SOS2_y[^\s]*)")
     _rhs_re = re.compile(r"piecewise_hv[^=]*=\s*([-+]?\d+(?:\.\d+)?)")
@@ -42,12 +46,12 @@ class SOSConstraintParser:
     @classmethod
     def extract_values(cls, content: str) -> Dict[str, float]:
         values: Dict[str, float] = {}
-        for line in content.split('\n'):
-            if 'SOS2_y' in line:
+        for line in content.split("\n"):
+            if "SOS2_y" in line:
                 m = cls._sos2_re.search(line)
                 if m:
                     values[m.group(2)] = float(m.group(1))
-            elif 'piecewise_hv' in line and '=' in line:
+            elif "piecewise_hv" in line and "=" in line:
                 m = cls._rhs_re.search(line)
                 if m:
                     values["RHS"] = float(m.group(1))
@@ -86,32 +90,33 @@ class SOSConstraintComparator:
 # Term Parsing & Normalization
 # ---------------------------------------------------------------------------
 
+
 class Term:
     __slots__ = ("sign", "coefficient", "variable")
 
-    _extra_underscores_between_chars = re.compile(r'([^_])_+([^_])')
-    _extra_underscores_before_paren = re.compile(r'_+\)')
-    _spaces_before_paren = re.compile(r'\s*\(\s*')
-    _spaces_after_paren = re.compile(r'\s*\)\s*')
+    _extra_underscores_between_chars = re.compile(r"([^_])_+([^_])")
+    _extra_underscores_before_paren = re.compile(r"_+\)")
+    _spaces_before_paren = re.compile(r"\s*\(\s*")
+    _spaces_after_paren = re.compile(r"\s*\)\s*")
 
     def __init__(self, sign: str, coefficient: str, variable: str):
-        self.sign = sign if sign in ['+', '-'] else '+'
+        self.sign = sign if sign in ["+", "-"] else "+"
         self.coefficient = self._normalize_coefficient(coefficient)
         self.variable = self._normalize_variable(variable)
 
     @staticmethod
     def _normalize_coefficient(coef: str) -> str:
-        if not coef or coef == '.':
-            return '1'
+        if not coef or coef == ".":
+            return "1"
         return coef
 
     @staticmethod
     def _normalize_variable(var: str) -> str:
-        var = ''.join(var.split())
-        var = Term._extra_underscores_between_chars.sub(r'\1_\2', var)
-        var = Term._extra_underscores_before_paren.sub(')', var)
-        var = Term._spaces_before_paren.sub('(', var)
-        var = Term._spaces_after_paren.sub(')', var)
+        var = "".join(var.split())
+        var = Term._extra_underscores_between_chars.sub(r"\1_\2", var)
+        var = Term._extra_underscores_before_paren.sub(")", var)
+        var = Term._spaces_before_paren.sub("(", var)
+        var = Term._spaces_after_paren.sub(")", var)
         return var
 
     def __str__(self) -> str:
@@ -119,8 +124,8 @@ class Term:
 
 
 class TermParser:
-    _term_pattern = re.compile(r'[+-]?\s*\d*\.?\d*\s*[a-zA-Z][a-zA-Z0-9_()]*')
-    _term_parts_pattern = re.compile(r'([+-])?(\d*\.?\d*)?([a-zA-Z][a-zA-Z0-9_()]*)')
+    _term_pattern = re.compile(r"[+-]?\s*\d*\.?\d*\s*[a-zA-Z][a-zA-Z0-9_()]*")
+    _term_parts_pattern = re.compile(r"([+-])?(\d*\.?\d*)?([a-zA-Z][a-zA-Z0-9_()]*)")
 
     @classmethod
     def parse_term(cls, term_str: str) -> Optional[Term]:
@@ -131,7 +136,7 @@ class TermParser:
         if not match:
             return None
         sign, coef, var = match.groups()
-        return Term(sign or '+', coef, var)
+        return Term(sign or "+", coef, var)
 
     @classmethod
     def extract_terms(cls, expression: str) -> List[str]:
@@ -142,9 +147,10 @@ class TermParser:
 # LP Normalization
 # ---------------------------------------------------------------------------
 
+
 class LPNormalizer:
-    OPERATORS = ['<=', '>=', '=']
-    _operator_split_re = re.compile(r'(<=|>=|=)')
+    OPERATORS = ["<=", ">=", "="]
+    _operator_split_re = re.compile(r"(<=|>=|=)")
 
     @classmethod
     def normalize_term(cls, term: str) -> str:
@@ -159,13 +165,13 @@ class LPNormalizer:
         normalized_terms = []
         for t in terms:
             if parsed_term := TermParser.parse_term(t):
-                var_parts = parsed_term.variable.split('*')
-                parsed_term.variable = '*'.join(sorted(var_parts))
+                var_parts = parsed_term.variable.split("*")
+                parsed_term.variable = "*".join(sorted(var_parts))
                 normalized_terms.append(str(parsed_term))
 
-        normalized_terms.sort(key=lambda x: (x[1:] if x.startswith('+') else x))
+        normalized_terms.sort(key=lambda x: (x[1:] if x.startswith("+") else x))
 
-        rhs = ''
+        rhs = ""
         for op in cls.OPERATORS:
             if op in term:
                 parts = term.split(op)
@@ -173,7 +179,7 @@ class LPNormalizer:
                     rhs = op + parts[1].strip()
                 break
 
-        return ''.join(normalized_terms) + rhs
+        return "".join(normalized_terms) + rhs
 
     @classmethod
     def normalize_constraint(cls, constraint: str) -> str:
@@ -188,7 +194,7 @@ class LPNormalizer:
 
         left_side = parts[0]
         operator = parts[1]
-        right_side = ''.join(parts[2:])
+        right_side = "".join(parts[2:])
 
         return f"{cls.normalize_term(left_side)}{operator}{cls.normalize_term(right_side)}"
 
@@ -196,6 +202,7 @@ class LPNormalizer:
 # ---------------------------------------------------------------------------
 # Comparators
 # ---------------------------------------------------------------------------
+
 
 class ObjectiveComparator:
     @staticmethod
@@ -210,7 +217,7 @@ class ObjectiveComparator:
                 continue
             try:
                 coef = float(parts[0])
-                var = ' '.join(parts[1:])
+                var = " ".join(parts[1:])
                 terms[var] = f"{coef} {var}"
             except (ValueError, IndexError):
                 continue
@@ -282,9 +289,15 @@ class ConstraintComparator:
                 if identical:
                     common_count += 1
                 else:
-                    different_content[name] = {"file1_content": c1, "file2_content": c2, "differences": diffs}
+                    different_content[name] = {
+                        "file1_content": c1,
+                        "file2_content": c2,
+                        "differences": diffs,
+                    }
                 continue
-            if self._normalizer.normalize_constraint(c1) == self._normalizer.normalize_constraint(c2):
+            if self._normalizer.normalize_constraint(c1) == self._normalizer.normalize_constraint(
+                c2
+            ):
                 common_count += 1
             else:
                 different_content[name] = {"file1_content": c1, "file2_content": c2}
@@ -299,8 +312,46 @@ class ConstraintComparator:
 
 
 # ---------------------------------------------------------------------------
+# Constraint-family collapsing (for index-heavy Pyomo / Gurobi LP files)
+# ---------------------------------------------------------------------------
+#
+# Pyomo emits one constraint per index, e.g. `pump_v_qw_cal_hp(0_0)`,
+# `pump_v_qw_cal_hp(0_1)`, ... — so a name-by-name diff of two such models
+# returns thousands of near-duplicate rows. Collapsing the *index* part of the
+# name yields a "family" (`pump_v_qw_cal_hp`); counting families per file gives
+# the structural diff a human actually wants: which constraint families were
+# added / removed / changed in count between the two formulations.
+#
+# Only loop/time indices are collapsed; semantically meaningful numbers that
+# are part of the name (e.g. `bigm1` vs `bigm2`, `com1`/`com2`/`com3`,
+# `LEVEL4`, `gen1`) are preserved so distinct constraint types stay distinct.
+
+_FAM_PAREN_IDX = re.compile(r"\([0-9_,]+\)")  # parenthesised index, e.g. (0_1)
+_FAM_TIME_IDX = re.compile(r"_t\d+_?")  # time index, e.g. _t10_
+_FAM_MID_IDX = re.compile(r"_\d+_")  # underscore-bounded index, _16_
+_FAM_END_IDX = re.compile(r"_\d+$")  # trailing index, ..._8
+
+
+def collapse_family(name: str) -> str:
+    """Reduce an indexed constraint name to its index-free family name.
+
+    Strips parenthesised indices and underscore-delimited loop/time indices,
+    while keeping numbers fused to a word (bigm1, gen2) intact.
+    """
+    name = _FAM_PAREN_IDX.sub("", name)
+    name = _FAM_TIME_IDX.sub("_t*_", name)
+    prev = None
+    while prev != name:  # repeat: adjacent indices like _1_2_ need two passes
+        prev = name
+        name = _FAM_MID_IDX.sub("_*_", name)
+    name = _FAM_END_IDX.sub("_*", name)
+    return name
+
+
+# ---------------------------------------------------------------------------
 # Main Comparator
 # ---------------------------------------------------------------------------
+
 
 class LPComparator:
     def __init__(self, file1_path: str, file2_path: str):
@@ -308,12 +359,12 @@ class LPComparator:
         self.file2_path = Path(file2_path)
         self.file1_name = self.file1_path.name
         self.file2_name = self.file2_path.name
-        self.lp1_content = None
-        self.lp2_content = None
-        self.lp1_objective = None
-        self.lp2_objective = None
-        self.lp1_constraints = None
-        self.lp2_constraints = None
+        self.lp1_content: Optional[str] = None
+        self.lp2_content: Optional[str] = None
+        self.lp1_objective: Optional[str] = None
+        self.lp2_objective: Optional[str] = None
+        self.lp1_constraints: Optional[Dict[str, str]] = None
+        self.lp2_constraints: Optional[Dict[str, str]] = None
         self.normalizer = LPNormalizer()
 
     def read_files(self) -> bool:
@@ -354,16 +405,16 @@ class LPComparator:
         return "\n".join(obj_lines)
 
     def _extract_constraints(self, lp_content: str) -> Dict[str, str]:
-        constraints = {}
-        lines = lp_content.split('\n')
-        current_constraint = []
-        current_name = None
+        constraints: Dict[str, str] = {}
+        lines = lp_content.split("\n")
+        current_constraint: List[str] = []
+        current_name: Optional[str] = None
         in_constraints = False
 
         def save():
             nonlocal current_constraint, current_name
             if current_constraint and current_name:
-                constraints[current_name] = '\n'.join(current_constraint)
+                constraints[current_name] = "\n".join(current_constraint)
                 current_constraint = []
                 current_name = None
 
@@ -372,19 +423,19 @@ class LPComparator:
             if not line:
                 save()
                 continue
-            if line.startswith('Subject To') or line.startswith('s.t.'):
+            if line.startswith("Subject To") or line.startswith("s.t."):
                 in_constraints = True
                 continue
-            elif line in ('Bounds', 'Binary', 'End', 'Integer', 'Generals'):
+            elif line in ("Bounds", "Binary", "End", "Integer", "Generals"):
                 save()
                 in_constraints = False
                 continue
             if not in_constraints:
                 continue
-            if ':' in line:
+            if ":" in line:
                 save()
-                current_name = line.split(':')[0].strip()
-                current_constraint = [line.split(':', 1)[1].strip()]
+                current_name = line.split(":")[0].strip()
+                current_constraint = [line.split(":", 1)[1].strip()]
             elif current_name:
                 current_constraint.append(line)
 
@@ -395,6 +446,8 @@ class LPComparator:
         if not self.lp1_content or not self.lp2_content:
             if not self.read_files():
                 return False
+        if self.lp1_content is None or self.lp2_content is None:
+            return False
         self.lp1_objective = self._extract_objective(self.lp1_content)
         self.lp1_constraints = self._extract_constraints(self.lp1_content)
         self.lp2_objective = self._extract_objective(self.lp2_content)
@@ -407,8 +460,8 @@ class LPComparator:
         obj_comp = ObjectiveComparator()
         con_comp = ConstraintComparator(self.normalizer, self._is_sos_name)
         return {
-            "objective": obj_comp.compare(self.lp1_objective, self.lp2_objective),
-            "constraints": con_comp.compare(self.lp1_constraints, self.lp2_constraints),
+            "objective": obj_comp.compare(self.lp1_objective or "", self.lp2_objective or ""),
+            "constraints": con_comp.compare(self.lp1_constraints or {}, self.lp2_constraints or {}),
         }
 
     @staticmethod
@@ -422,18 +475,93 @@ class LPComparator:
         if "error" in differences:
             print(f"Error: {differences['error']}", file=sys.stderr)
             return pd.DataFrame(
-                columns=["section", "type", "variable",
-                          f"{self.file1_name} (file1)", f"{self.file2_name} (file2)"]
+                columns=[
+                    "section",
+                    "type",
+                    "variable",
+                    f"{self.file1_name} (file1)",
+                    f"{self.file2_name} (file2)",
+                ]
             )
         builder = SummaryBuilder(self.file1_name, self.file2_name, self._is_sos_name)
         builder.add_objective_section(differences["objective"])
         builder.add_constraints_section(differences["constraints"])
         return builder.to_dataframe()
 
+    def family_summary(self, filter_re: Optional[str] = None) -> Dict[str, Any]:
+        """Group constraints into index-free families and count them per file.
+
+        Returns a dict with a ``rows`` list (one entry per family) sorted with
+        differences first. ``filter_re`` (case-insensitive regex) restricts the
+        result to matching family names, e.g. ``"pump|_hp"``.
+        """
+        if not self.parse_lp_files():
+            return {"error": "Failed to parse LP files"}
+
+        cons1 = self.lp1_constraints or {}
+        cons2 = self.lp2_constraints or {}
+        fam1: "Counter[str]" = Counter(collapse_family(n) for n in cons1)
+        fam2: "Counter[str]" = Counter(collapse_family(n) for n in cons2)
+
+        pat = re.compile(filter_re, re.IGNORECASE) if filter_re else None
+        families: Set[str] = set(fam1) | set(fam2)
+        if pat:
+            families = {f for f in families if pat.search(f)}
+
+        rows: List[Dict[str, Any]] = []
+        for fam in families:
+            c1 = fam1.get(fam, 0)
+            c2 = fam2.get(fam, 0)
+            if c1 and not c2:
+                status = "only_in_file1"
+            elif c2 and not c1:
+                status = "only_in_file2"
+            elif c1 != c2:
+                status = "count_differs"
+            else:
+                status = "same"
+            rows.append({
+                "family": fam,
+                "count1": c1,
+                "count2": c2,
+                "diff": c2 - c1,
+                "status": status,
+            })
+
+        rank = {"only_in_file2": 0, "only_in_file1": 1, "count_differs": 2, "same": 3}
+        rows.sort(key=lambda r: (rank[str(r["status"])], str(r["family"])))
+        return {"rows": rows, "filter": filter_re}
+
+    def get_family_dataframe(self, filter_re: Optional[str] = None):
+        if not HAS_PANDAS:
+            return None
+        summary = self.family_summary(filter_re)
+        if "error" in summary:
+            print(f"Error: {summary['error']}", file=sys.stderr)
+            return None
+        c1_col = f"{self.file1_name} (file1)"
+        c2_col = f"{self.file2_name} (file2)"
+        records = [
+            {
+                "constraint_family": r["family"],
+                c1_col: r["count1"],
+                c2_col: r["count2"],
+                "diff(file2-file1)": r["diff"],
+                "status": r["status"],
+            }
+            for r in summary["rows"]
+        ]
+        if not records:
+            return pd.DataFrame(
+                columns=["constraint_family", c1_col, c2_col, "diff(file2-file1)", "status"]
+            )
+        return pd.DataFrame(records)
+
 
 # ---------------------------------------------------------------------------
 # Summary Builder
 # ---------------------------------------------------------------------------
+
 
 class SummaryBuilder:
     def __init__(self, file1_name: str, file2_name: str, is_sos_name):
@@ -456,23 +584,35 @@ class SummaryBuilder:
             return
         for diff in obj_diff.get("variable_differences", []):
             self._append(
-                "Objective", "Different Value", diff["variable"],
+                "Objective",
+                "Different Value",
+                diff["variable"],
                 diff["file1_term"] or "Not present",
                 diff["file2_term"] or "Not present",
             )
         for var in obj_diff.get("in_file1_only", []):
-            self._append("Objective", "In File 1 Only", var, obj_diff["file1_objective"], "Not present")
+            self._append(
+                "Objective", "In File 1 Only", var, obj_diff["file1_objective"], "Not present"
+            )
         for var in obj_diff.get("in_file2_only", []):
-            self._append("Objective", "In File 2 Only", var, "Not present", obj_diff["file2_objective"])
+            self._append(
+                "Objective", "In File 2 Only", var, "Not present", obj_diff["file2_objective"]
+            )
 
     def add_constraints_section(self, const_diff: Dict[str, Any]):
         for name, content in const_diff.get("different_content", {}).items():
             if self._is_sos_name(name):
                 self._add_sos_rows(name, content)
 
-        non_sos_diff = [n for n in const_diff.get("different_content", {}) if not self._is_sos_name(n)]
-        only1 = {n: v for n, v in const_diff.get("in_file1_only", {}).items() if not self._is_sos_name(n)}
-        only2 = {n: v for n, v in const_diff.get("in_file2_only", {}).items() if not self._is_sos_name(n)}
+        non_sos_diff = [
+            n for n in const_diff.get("different_content", {}) if not self._is_sos_name(n)
+        ]
+        only1 = {
+            n: v for n, v in const_diff.get("in_file1_only", {}).items() if not self._is_sos_name(n)
+        }
+        only2 = {
+            n: v for n, v in const_diff.get("in_file2_only", {}).items() if not self._is_sos_name(n)
+        }
         all_non_sos = sorted(set(only1.keys()) | set(only2.keys()) | set(non_sos_diff))
         for name in all_non_sos:
             if name in only1:
@@ -482,37 +622,57 @@ class SummaryBuilder:
                 self._append("Constraints", "In File 2 Only", name, "MISSING", only2[name])
                 continue
             content = const_diff["different_content"][name]
-            self._append("Constraints", "Different Value", name, content["file1_content"], content["file2_content"])
+            self._append(
+                "Constraints",
+                "Different Value",
+                name,
+                content["file1_content"],
+                content["file2_content"],
+            )
 
     def _add_sos_rows(self, name: str, content: Dict[str, Any]):
-        if 'differences' not in content:
+        if "differences" not in content:
             self._append(
-                "Constraints", "Different Value (SOS)", name,
+                "Constraints",
+                "Different Value (SOS)",
+                name,
                 content.get("file1_content", "Not present"),
                 content.get("file2_content", "Not present"),
             )
             return
-        diffs = content['differences']
+        diffs = content["differences"]
         if len(diffs) == 1:
             _, values = next(iter(diffs.items()))
-            self._append("Constraints", "Different Value (SOS)", name,
-                          str(values['debug_value']), str(values['correct_value']))
+            self._append(
+                "Constraints",
+                "Different Value (SOS)",
+                name,
+                str(values["debug_value"]),
+                str(values["correct_value"]),
+            )
             return
         debug_content = content.get("file1_content", "").strip()
         correct_content = content.get("file2_content", "").strip()
         if debug_content or correct_content:
-            self._append("Constraints", "Different Value (SOS)", name,
-                          debug_content or "Not present", correct_content or "Not present")
+            self._append(
+                "Constraints",
+                "Different Value (SOS)",
+                name,
+                debug_content or "Not present",
+                correct_content or "Not present",
+            )
             return
         debug_values = []
         correct_values = []
         for var, values in diffs.items():
-            if values['debug_value'] != "Not present":
+            if values["debug_value"] != "Not present":
                 debug_values.append(f"{var} = {values['debug_value']}")
-            if values['correct_value'] != "Not present":
+            if values["correct_value"] != "Not present":
                 correct_values.append(f"{var} = {values['correct_value']}")
         self._append(
-            "Constraints", "Different Value (SOS)", name,
+            "Constraints",
+            "Different Value (SOS)",
+            name,
             "; ".join(debug_values) if debug_values else "Not present",
             "; ".join(correct_values) if correct_values else "Not present",
         )
@@ -521,13 +681,16 @@ class SummaryBuilder:
         if not HAS_PANDAS:
             return None
         if not self._rows:
-            return pd.DataFrame(columns=["section", "type", "variable", self._file1_col, self._file2_col])
+            return pd.DataFrame(
+                columns=["section", "type", "variable", self._file1_col, self._file2_col]
+            )
         return pd.DataFrame(self._rows)
 
 
 # ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
+
 
 def export_excel(df, output_path: str, file1_name: str, file2_name: str) -> str:
     if not HAS_OPENPYXL:
@@ -543,11 +706,17 @@ def export_excel(df, output_path: str, file1_name: str, file2_name: str) -> str:
     # --- Colors ---
     HEADER_FILL = PatternFill(start_color="1F4E79", end_color="1F4E79", fill_type="solid")
     HEADER_FONT = Font(bold=True, color="FFFFFF", size=11)
-    DIFF_FILL = PatternFill(start_color="FFF2CC", end_color="FFF2CC", fill_type="solid")       # yellow
-    FILE1_ONLY_FILL = PatternFill(start_color="FCE4EC", end_color="FCE4EC", fill_type="solid")  # red/pink
-    FILE2_ONLY_FILL = PatternFill(start_color="E8F5E9", end_color="E8F5E9", fill_type="solid")  # green
-    SOS_FILL = PatternFill(start_color="E3F2FD", end_color="E3F2FD", fill_type="solid")         # blue
-    SECTION_FILL = PatternFill(start_color="F5F5F5", end_color="F5F5F5", fill_type="solid")     # light grey
+    DIFF_FILL = PatternFill(start_color="FFF2CC", end_color="FFF2CC", fill_type="solid")  # yellow
+    FILE1_ONLY_FILL = PatternFill(
+        start_color="FCE4EC", end_color="FCE4EC", fill_type="solid"
+    )  # red/pink
+    FILE2_ONLY_FILL = PatternFill(
+        start_color="E8F5E9", end_color="E8F5E9", fill_type="solid"
+    )  # green
+    SOS_FILL = PatternFill(start_color="E3F2FD", end_color="E3F2FD", fill_type="solid")  # blue
+    SECTION_FILL = PatternFill(
+        start_color="F5F5F5", end_color="F5F5F5", fill_type="solid"
+    )  # light grey
     THIN_BORDER = Border(
         left=Side(style="thin", color="D9D9D9"),
         right=Side(style="thin", color="D9D9D9"),
@@ -638,10 +807,18 @@ def export_excel(df, output_path: str, file1_name: str, file2_name: str) -> str:
         ("Blue", "SOS/Piecewise — special constraint difference"),
     ]
     legend_fills = [
-        HEADER_FILL, DIFF_FILL, FILE1_ONLY_FILL, FILE2_ONLY_FILL, SOS_FILL,
+        HEADER_FILL,
+        DIFF_FILL,
+        FILE1_ONLY_FILL,
+        FILE2_ONLY_FILL,
+        SOS_FILL,
     ]
     legend_fonts = [
-        HEADER_FONT, NORMAL_FONT, NORMAL_FONT, NORMAL_FONT, NORMAL_FONT,
+        HEADER_FONT,
+        NORMAL_FONT,
+        NORMAL_FONT,
+        NORMAL_FONT,
+        NORMAL_FONT,
     ]
     for i, (color_label, meaning) in enumerate(legend_items, 1):
         c1 = ws_legend.cell(row=i, column=1, value=color_label)
@@ -667,7 +844,9 @@ def format_differences_text(differences: Dict[str, Any], file1_name: str, file2_
     else:
         lines.append("OBJECTIVE: Differences found")
         for d in obj.get("variable_differences", []):
-            lines.append(f"  {d['variable']}: {d['file1_term'] or 'MISSING'} vs {d['file2_term'] or 'MISSING'}")
+            lines.append(
+                f"  {d['variable']}: {d['file1_term'] or 'MISSING'} vs {d['file2_term'] or 'MISSING'}"
+            )
         for v in obj.get("in_file1_only", []):
             lines.append(f"  {v}: only in {file1_name}")
         for v in obj.get("in_file2_only", []):
@@ -679,11 +858,17 @@ def format_differences_text(differences: Dict[str, Any], file1_name: str, file2_
     else:
         lines.append(f"\nCONSTRAINTS: Differences found (common: {con['common_count']})")
         if con["in_file1_only"]:
-            lines.append(f"  In {file1_name} only: {', '.join(sorted(con['in_file1_only'].keys()))}")
+            lines.append(
+                f"  In {file1_name} only: {', '.join(sorted(con['in_file1_only'].keys()))}"
+            )
         if con["in_file2_only"]:
-            lines.append(f"  In {file2_name} only: {', '.join(sorted(con['in_file2_only'].keys()))}")
+            lines.append(
+                f"  In {file2_name} only: {', '.join(sorted(con['in_file2_only'].keys()))}"
+            )
         if con["different_content"]:
-            lines.append(f"  Different content: {', '.join(sorted(con['different_content'].keys()))}")
+            lines.append(
+                f"  Different content: {', '.join(sorted(con['different_content'].keys()))}"
+            )
             for name, content in sorted(con["different_content"].items()):
                 lines.append(f"\n  --- {name} ---")
                 lines.append(f"  {file1_name}: {content['file1_content'][:200]}")
@@ -692,24 +877,85 @@ def format_differences_text(differences: Dict[str, Any], file1_name: str, file2_
     return "\n".join(lines)
 
 
+def run_family_mode(comparator: "LPComparator", file1: Path, args) -> None:
+    """Family-level comparison path (``--group-families``)."""
+    summary = comparator.family_summary(args.filter)
+    if "error" in summary:
+        print(f"Error: {summary['error']}", file=sys.stderr)
+        sys.exit(1)
+
+    if args.json:
+        print(json.dumps(summary, indent=2, default=str))
+        return
+
+    rows = summary["rows"]
+    diff_rows = [r for r in rows if r["status"] != "same"]
+    print("=" * 60)
+    print("LP CONSTRAINT-FAMILY COMPARISON")
+    print("=" * 60)
+    print(f"File 1: {comparator.file1_name}")
+    print(f"File 2: {comparator.file2_name}")
+    if args.filter:
+        print(f"Filter: {args.filter}")
+    print(f"Families total: {len(rows)}  |  differing: {len(diff_rows)}")
+    print()
+
+    if not rows:
+        print("No constraint families matched.")
+        return
+
+    if HAS_PANDAS:
+        df = comparator.get_family_dataframe(args.filter)
+        print(df.to_string(index=False))
+        csv_path = args.csv or str(file1.parent / "lp_family_comparison.csv")
+        df.to_csv(csv_path, index=False, encoding="utf-8-sig")
+        print(f"\nCSV saved to: {csv_path}")
+    else:
+        for r in rows:
+            print(
+                f"  {r['family']}: {r['count1']} vs {r['count2']} "
+                f"({r['status']}, diff {r['diff']:+d})"
+            )
+        print("\n(Install pandas for a CSV export: pip install pandas)")
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Compare two LP (Linear Programming) files and report differences.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="Examples:\n"
-               "  python lp_comparator.py model_debug.lp model_correct.lp\n"
-               "  python lp_comparator.py a.lp b.lp --label1 debug --label2 correct\n"
-               "  python lp_comparator.py a.lp b.lp --xlsx /path/to/output.xlsx\n"
-               "  python lp_comparator.py a.lp b.lp --csv /path/to/output.csv\n"
-               "  python lp_comparator.py a.lp b.lp --json",
+        "  python lp_comparator.py model_debug.lp model_correct.lp\n"
+        "  python lp_comparator.py a.lp b.lp --label1 debug --label2 correct\n"
+        "  python lp_comparator.py a.lp b.lp --xlsx /path/to/output.xlsx\n"
+        "  python lp_comparator.py a.lp b.lp --csv /path/to/output.csv\n"
+        "  python lp_comparator.py a.lp b.lp --json",
     )
     parser.add_argument("file1", help="Path to the first LP file")
     parser.add_argument("file2", help="Path to the second LP file")
-    parser.add_argument("--label1", default=None, help="Label for file 1 in output (default: filename)")
-    parser.add_argument("--label2", default=None, help="Label for file 2 in output (default: filename)")
-    parser.add_argument("--xlsx", default=None, help="Path to save Excel output (default: auto-generated)")
+    parser.add_argument(
+        "--label1", default=None, help="Label for file 1 in output (default: filename)"
+    )
+    parser.add_argument(
+        "--label2", default=None, help="Label for file 2 in output (default: filename)"
+    )
+    parser.add_argument(
+        "--xlsx", default=None, help="Path to save Excel output (default: auto-generated)"
+    )
     parser.add_argument("--csv", default=None, help="Save as CSV instead of Excel")
     parser.add_argument("--json", action="store_true", help="Output raw JSON instead of table")
+    parser.add_argument(
+        "--group-families",
+        action="store_true",
+        help="Collapse Pyomo index suffixes into constraint families and compare "
+        "per-family counts (use for large index-heavy LP files).",
+    )
+    parser.add_argument(
+        "--filter",
+        default=None,
+        metavar="REGEX",
+        help="With --group-families: keep only families matching this "
+        "case-insensitive regex, e.g. 'pump|_hp'.",
+    )
     args = parser.parse_args()
 
     file1 = Path(args.file1)
@@ -727,6 +973,10 @@ def main():
         comparator.file1_name = args.label1
     if args.label2:
         comparator.file2_name = args.label2
+
+    if args.group_families:
+        run_family_mode(comparator, file1, args)
+        return
 
     differences = comparator.compare()
 

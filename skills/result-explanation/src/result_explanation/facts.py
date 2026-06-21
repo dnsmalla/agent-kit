@@ -41,11 +41,16 @@ def build_facts(
     duals: dict[str, float],
     reduced_costs: dict[str, float],
     value_index: dict,
+    obj_sense: str = "minimize",
+    rhs_ranges: dict[str, tuple[float, float]] | None = None,
+    obj_ranges: dict[str, tuple[float, float]] | None = None,
     constr_expr_fn=None,
     var_decl_fn=None,
     max_binding_per_var: int = 5,
     max_other_binding: int = 15,
 ) -> dict:
+    rhs_ranges = rhs_ranges or {}
+    obj_ranges = obj_ranges or {}
     binding_by_name = {e["name"]: e for e in constr_analysis["binding"]}
     var_to_binding: dict[str, list[str]] = {}
     for entry in constr_analysis["binding"]:
@@ -65,7 +70,21 @@ def build_facts(
         if constr_expr_fn is not None:
             fact["expression"] = constr_expr_fn(name)
         if name in duals and duals[name]:
-            fact["shadow_price"] = duals[name]
+            pi = duals[name]
+            fact["shadow_price"] = pi
+            # Gurobi's Pi is d(objective)/d(RHS) in the model's own sense.
+            # Raising the RHS improves the objective when that derivative points
+            # the optimization's way: negative for minimize, positive for
+            # maximize. Precomputed so the narrator never guesses the sign.
+            fact["raising_rhs_improves_objective"] = (
+                pi < 0 if obj_sense == "minimize" else pi > 0
+            )
+            # The shadow price is only the valid derivative while the RHS stays
+            # within this range; outside it the basis changes and Pi no longer
+            # holds. Lets the narrator bound "raise this limit" levers.
+            if name in rhs_ranges:
+                lo, hi = rhs_ranges[name]
+                fact["rhs_valid_range"] = [lo, hi]
         return fact
 
     driver_facts = []
@@ -88,11 +107,24 @@ def build_facts(
         }
         if var_decl_fn is not None:
             fact["declaration"] = var_decl_fn(name)
+        # Objective-coefficient sensitivity range [SAObjLow, SAObjUp]: how far
+        # this variable's objective coefficient could move before the optimal
+        # basis changes (only for continuous vars; meaningless for int/binary).
+        if name in obj_ranges and status.get("vtype", "C") == "C":
+            lo, hi = obj_ranges[name]
+            fact["obj_coeff_range"] = [lo, hi]
         if status["at"] != "interior":
             bound = status["lb"] if status["at"] == "lower_bound" else status["ub"]
             if bound is not None:
                 fact["bound_source"] = provenance.trace(bound, value_index)
-        if name in reduced_costs and reduced_costs[name]:
+        # Reduced cost is only meaningful for CONTINUOUS variables. Gurobi
+        # explicitly warns that the RC of an integer/binary variable in the
+        # fixed model is meaningless, so we never surface it for those.
+        if (
+            name in reduced_costs
+            and reduced_costs[name]
+            and status.get("vtype", "C") == "C"
+        ):
             fact["reduced_cost"] = reduced_costs[name]
         driver_facts.append(fact)
 

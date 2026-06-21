@@ -56,7 +56,7 @@ def top_contributors(
     model: gp.Model, values: dict[str, float], top: int = 20
 ) -> list[dict]:
     """Individual variables ranked by |objective contribution|."""
-    rows = []
+    rows: list[dict] = []
     for var in model.getVars():
         x = values.get(var.VarName)
         if x is None or var.Obj == 0.0:
@@ -65,5 +65,5 @@ def top_contributors(
             {"name": var.VarName, "value": x, "obj_coeff": var.Obj,
              "contribution": var.Obj * x}
         )
-    rows.sort(key=lambda r: -abs(r["contribution"]))
+    rows.sort(key=lambda r: -abs(float(r["contribution"])))
     return rows[:top]

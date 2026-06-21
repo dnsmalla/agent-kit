@@ -2,6 +2,8 @@
 
 Guidance for addressing inquiries: "The solver is slow," "LP gap is not shrinking," "Feasible solutions cannot be found."
 
+> For copy-ready `gurobipy` code — a log-section walkthrough and a stalled-gap tuning workflow with the parameter priority order — see `gurobi-gurobipy-guide.md` §1, §4.
+
 ## Table of Contents
 
 1. [Diagnostic Priority Order](#1-diagnostic-priority-order)

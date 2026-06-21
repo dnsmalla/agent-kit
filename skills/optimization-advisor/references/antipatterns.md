@@ -130,7 +130,7 @@ A checklist of "usual failures." When reviewing a user's model, always check aga
 - **Convex PWL → epigraph with linear constraints only** (no binaries needed)
 - **Non-convex → Incremental (Markowitz-Manne) or Logarithmic (Vielma-Nemhauser 2011)**
 - Use Gurobi's `addGenConstrPWL` (internally makes the right choice) for stability
-- From Gurobi 13, function constraints are deprecated → use `addGenConstrNL`
+- Gurobi 12 (Dec 2024) added exact nonlinear constraints via `addGenConstrNL`, superseding the older piecewise-approximation function-constraint API (`addGenConstrExp`/`Poly`/… with `FuncPieces`). Version-check before relying on either.
 
 ### References
 - `modeling-techniques.md` §4 (PWL)

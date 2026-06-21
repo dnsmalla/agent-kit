@@ -110,7 +110,6 @@ Skills activate automatically when Claude detects a matching context. You can al
 | Skill | Trigger | What It Does |
 |-------|---------|--------------|
 | [iis-summarization](./skills/iis-summarization/) | `.lp` file, "model is infeasible" | IIS computation + Chinneck reduction + plain-language root cause report |
-| [iis-summarization-score](./skills/iis-summarization-score/) | Scored IIS variant | Same pipeline with numeric remediation ranking |
 | [lp-compare](./skills/lp-compare/) | "compare LP", two `.lp` paths | Structured diff of objectives, constraints, and variables |
 | [optimization-advisor](./skills/optimization-advisor/) | "formulation", "solver is slow", "Big-M" | Modeling advice backed by 10 reference files (solvers, decomposition, anti-patterns, benchmarks) |
 | [math-olympiad](./skills/math-olympiad/) | "IMO", "Putnam", "prove this" | Competition math solver with adversarial verification and LaTeX/PDF output |

@@ -9,9 +9,14 @@ description: Use when facing 2+ independent tasks that can be worked on without 
 
 You delegate tasks to specialized agents with isolated context. By precisely crafting their instructions and context, you ensure they stay focused and succeed at their task. They should never inherit your session's context or history — you construct exactly what they need. This also preserves your own context for coordination work.
 
-When you have multiple unrelated failures (different test files, different subsystems, different bugs), investigating them sequentially wastes time. Each investigation is independent and can happen in parallel.
+There are **two reasons** to run agents in parallel, and they are different:
 
-**Core principle:** Dispatch one agent per independent problem domain. Let them work concurrently.
+- **Mode A — partition by domain:** split *different* problems across agents (one per failing subsystem). Coverage through division.
+- **Mode B — diverse lenses on one target:** point *several* agents at the *same* artifact, each with a different review lens, then aggregate. Coverage through perspective.
+
+Most of this skill is Mode A. Mode B has its own section below — don't let the "must be independent" framing of Mode A talk you out of it.
+
+**Core principle (Mode A):** Dispatch one agent per independent problem domain. Let them work concurrently.
 
 ## When to Use
 
@@ -39,10 +44,12 @@ digraph when_to_use {
 - Each problem can be understood without context from others
 - No shared state between investigations
 
-**Don't use when:**
+**Don't use Mode A when:**
 - Failures are related (fix one might fix others)
 - Need to understand full system state
 - Agents would interfere with each other
+
+(Reviewing one related artifact from several angles is **Mode B**, below — not an exception to this list.)
 
 ## The Pattern
 
@@ -80,6 +87,25 @@ When agents return:
 - Verify fixes don't conflict
 - Run full test suite
 - Integrate all changes
+
+## Mode B: Diverse lenses on one target
+
+When the goal is to *judge or harden* one artifact (a design, a plan, a diff, an
+analytical conclusion) rather than fix several independent things, dispatch
+several agents at the **same** target, each with a **distinct review lens**.
+Redundant reviewers find the same obvious issues; differently-roled reviewers
+find what the others are blind to.
+
+Proven lens sets:
+- **Reviewing a plan or design:** architecture (module boundaries, coupling/cohesion) · pragmatist (can the team actually run it; over-engineering; effort realism) · risk (rollback, staged release, blast radius) · design/UX (hierarchy, over-decoration).
+- **Verifying an analytical claim:** the four attack angles — logical leap · data mismatch · excess degrees of freedom · measurement trap. This specific case has its own skill: **REQUIRED for conclusions before you present them — use `verify-conclusion`.**
+
+Aggregate, don't average:
+- Each agent is prompted to **refute by default** — find the problem, assume the artifact is flawed until it survives.
+- Keep only findings that survive (a finding several lenses independently raise is real; a lone weak objection is noise — majority filtering).
+- One agent per lens. Running the *same* generic "review this" prompt N times is not Mode B — identical prompts give correlated, redundant output. The lens difference is the whole point.
+
+Relates to: `requesting-code-review` (code-specific instance), `verify-conclusion` (claims), `receiving-code-review` (acting on what comes back).
 
 ## Agent Prompt Structure
 

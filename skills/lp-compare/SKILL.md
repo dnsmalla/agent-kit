@@ -24,6 +24,26 @@ python <skill-path>/scripts/lp_comparator.py /path/to/first.lp /path/to/second.l
 
 The script automatically uses each file's name as its label in the output table. No `--label1`/`--label2` flags needed unless the user explicitly asks for custom labels.
 
+## Large index-heavy models — use `--group-families`
+
+Pyomo / Gurobi LP files emit one constraint **per index** (`pump_v_qw_cal_hp(0_0)`, `(0_1)`, …). A plain name-by-name diff of two such models returns thousands of near-duplicate rows — unreadable. For these, add `--group-families`: it collapses the index part of each name into a **family** and compares **per-family counts** between the two files.
+
+```bash
+# Structural diff by constraint family (counts per file + status)
+python <skill-path>/scripts/lp_comparator.py simple.lp strict.lp \
+  --label1 simple --label2 strict --group-families
+
+# Restrict to a subset of families (case-insensitive regex on the family name)
+python <skill-path>/scripts/lp_comparator.py simple.lp strict.lp \
+  --group-families --filter 'pump|_hp'
+```
+
+Output is a table / CSV with columns `constraint_family, <file1> (file1), <file2> (file2), diff(file2-file1), status`, where **status** is one of `only_in_file1`, `only_in_file2`, `count_differs`, `same` (differences sorted first). CSV auto-saves next to file1 as `lp_family_comparison.csv` (or pass `--csv PATH`).
+
+What it collapses: parenthesised indices `(0_1)`, time indices `_t10_`, and underscore-delimited indices (`_16_`, trailing `_8`). What it **keeps** (so distinct constraint *types* stay distinct): numbers fused to a word — `bigm1` vs `bigm2`, `com1`/`com2`, `gen1`, `LEVEL4`.
+
+**Use the default (name-by-name) mode** when you need to see *content* differences (changed RHS/coefficients on shared constraints). **Use `--group-families`** when you need the structural "which constraint families were added/removed/changed in count" picture — the common case for comparing two formulations of the same model (e.g. a `simple` vs `strict` step).
+
 ## How it works
 
 The bundled script at `scripts/lp_comparator.py`:
@@ -47,13 +67,16 @@ python <skill-path>/scripts/lp_comparator.py file1.lp file2.lp --json
 
 # Custom CSV export path
 python <skill-path>/scripts/lp_comparator.py file1.lp file2.lp --csv /path/to/output.csv
+
+# Family-level comparison for large indexed models (see section above)
+python <skill-path>/scripts/lp_comparator.py file1.lp file2.lp --group-families [--filter 'pump|_hp']
 ```
 
 ## Presenting results
 
 - **Identical files**: report clearly in one line — no table needed.
 - **Differences found**: show the output table directly. The most critical findings are constraints present in only one file — call those out.
-- A CSV is auto-saved next to the first file as `lp_comparison_result.csv`.
+- In the default (name-by-name) mode an Excel file is auto-saved next to the first file as `lp_comparison_result.xlsx` (pass `--csv PATH` for CSV instead). In `--group-families` mode a CSV is auto-saved as `lp_family_comparison.csv`.
 
 ## Interpreting common patterns
 

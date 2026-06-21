@@ -1,0 +1,30 @@
+
+Gurobi 12.0.1 (mac64[arm], Python) logging started Thu Jun 18 14:08:00 2026
+
+Set parameter LogFile to value "/tmp/claude-502/mip.log"
+Restricted license - for non-production use only - expires 2026-11-23
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (mac64[arm] - Darwin 25.3.0 25D2128)
+
+CPU model: Apple M1
+Thread count: 8 physical cores, 8 logical processors, using up to 8 threads
+
+Optimize a model with 42 rows, 80 columns and 160 nonzeros
+Model fingerprint: 0x517c0440
+Variable types: 40 continuous, 40 integer (40 binary)
+Coefficient statistics:
+  Matrix range     [1e-02, 1e+04]
+  Objective range  [3e-01, 3e+00]
+  Bounds range     [1e+00, 1e+05]
+  RHS range        [5e+00, 5e+06]
+Found heuristic solution: objective 90120.000000
+Presolve removed 42 rows and 80 columns
+Presolve time: 0.00s
+Presolve: All rows and columns removed
+
+Explored 0 nodes (0 simplex iterations) in 0.00 seconds (0.00 work units)
+Thread count was 1 (of 8 available processors)
+
+Solution count 1: 90120 
+
+Optimal solution found (tolerance 1.00e-04)
+Best objective 9.012000000000e+04, best bound 9.012000000000e+04, gap 0.0000%

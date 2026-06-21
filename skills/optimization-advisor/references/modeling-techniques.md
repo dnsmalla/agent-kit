@@ -2,6 +2,8 @@
 
 "Writing strong formulations," "converting logic to MIP," "building PWL," "breaking symmetry," and other tactics in formulation.
 
+> For copy-ready `gurobipy` code — Big-M/indicator/SOS1, product linearization, soft constraints/slack, weights, and abs/max/min/if-then general constraints — see `gurobi-gurobipy-guide.md` §2, §3, §5, §6, §7.
+
 ## Table of Contents
 
 1. [Strong Formulation](#1-strong-formulation)
@@ -178,7 +180,7 @@ Without binaries, "only two adjacent non-zero" is enforced via branching. Beale-
 - **For convex minimization, use epigraph**, no binaries needed.
 - **For nonconvex, use Incremental or Logarithmic** as first choice. CC + SOS2 is also good but branching can be slow.
 - Gurobi 9+ `addGenConstrPWL` automatically selects appropriate formulation internally. More stable than writing by hand.
-- **Gurobi 13: function constraints deprecated**, use `addGenConstrNL` (nonlinear constraints).
+- **Gurobi 12 (Dec 2024)** introduced exact nonlinear constraints via `addGenConstrNL`, superseding the older piecewise-approximation function-constraint API. Confirm against your installed version's docs.
 
 ---
 

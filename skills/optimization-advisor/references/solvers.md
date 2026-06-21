@@ -49,7 +49,7 @@ Recommendations by problem type, licensing, Python APIs, strengths and weaknesse
 - Major version information:
   - Gurobi 9+: non-convex QP / spatial B&B with `NonConvex=2`
   - Gurobi 11+: significant speedup for convex QP/QCP
-  - Gurobi 13: function constraints deprecated → use `addGenConstrNL` (nonlinear)
+  - Gurobi 12 (Dec 2024): exact nonlinear constraints via `addGenConstrNL`, superseding the older piecewise-approximation function-constraint API (verify against installed-version docs)
 
 ### 2.2 IBM CPLEX
 - Long-standing, stable. docplex (Python) and `cplex` API.

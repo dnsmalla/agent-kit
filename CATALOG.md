@@ -2,7 +2,7 @@
 
 > Auto-generated from `registry.yaml` + each `SKILL.md` by `scripts/gen-catalog.sh`. Do not hand-edit.
 
-**60 skills.** `tools` = which consumers get it via `install.sh`; `[]` stacks = always eligible.
+**59 skills.** `tools` = which consumers get it via `install.sh`; `[]` stacks = always eligible.
 
 ## command
 
@@ -38,7 +38,6 @@
 | `grid-pptx` | — | all | - |
 | `gurobi-params` | claude, cursor, codex, agents, gemini | python | Use when configuring or tuning Gurobi solver parameters — TimeLimit, MIPGap, Threads, IIS computation — e.g. the solver is slow, hits its ti… |
 | `iis-summarization` | — | all | - |
-| `iis-summarization-score` | — | all | Diagnose an infeasible Gurobi `.lp` model and produce a plain-language report naming which constraints conflict and what input-data changes … |
 | `lp-compare` | — | all | - |
 | `math-olympiad` | — | all | - |
 | `optimization-advisor` | — | all | - |

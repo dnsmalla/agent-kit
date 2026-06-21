@@ -37,11 +37,11 @@ The master problem involves y only. From the dual of the subproblem (LP), add **
 - **Combinatorial Benders** (Codato-Fischetti 2006, *OR* 54(4):756-766): if subproblem is LP but feasibility is the only concern, use no-good cut.
 
 ### 1.4 Acceleration Techniques
-- **Pareto-optimal cuts** (Magnanti-Wong 1981)
-- **Multi-cut** (generate separate cuts from each scenario)
-- **In-out stabilization**
-- **Branch-and-Benders-Cut**: add Benders cuts at each B&B node (Bai-Rubin 2009).
-- **Benders+heuristic warm start**: since master is slow, maintain feasible solution via primal heuristic.
+- **Pareto-optimal (non-dominated) cuts**: Magnanti & Wong, "Accelerating Benders decomposition: Algorithmic enhancement and model selection criteria," *Operations Research* 29(3):464-484, 1981.
+- **Multi-cut** (generate separate cuts from each scenario): Birge & Louveaux, "A multicut algorithm for two-stage stochastic linear programs," *EJOR* 34(3):384-392, 1988.
+- **In-out / level stabilization** of the master to damp oscillation.
+- **Branch-and-Benders-cut (single search tree)**: instead of re-solving the master to optimality each round, add Benders cuts as lazy constraints inside one B&B tree. Modern, large-scale treatment: Fischetti, Ljubić, Sinnl, "Redesigning Benders decomposition for large-scale facility location," *Management Science* 63(7):2146-2162, 2017; cut-selection guidance in Fischetti, Salvagnin, Zanette, "A note on the selection of Benders' cuts," *Mathematical Programming* 124(1-2):175-182, 2010.
+- **Benders + heuristic warm start**: the master is the bottleneck — maintain an incumbent via a primal heuristic.
 
 ### 1.5 Textbooks and Surveys
 - A. M. Costa, "A survey on benders decomposition applied to fixed-charge network design problems," *Computers & OR* 32(6):1429-1450, 2005.

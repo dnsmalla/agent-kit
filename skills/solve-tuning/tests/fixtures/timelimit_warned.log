@@ -1,0 +1,51 @@
+
+Gurobi 12.0.1 (mac64[arm], Python) logging started Thu Jun 18 14:10:00 2026
+
+Set parameter LogFile to value "/tmp/run/timelimit.log"
+Set parameter TimeLimit to value 60
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (mac64[arm] - Darwin 25.3.0 25D2128)
+
+CPU model: Apple M1
+Thread count: 8 physical cores, 8 logical processors, using up to 8 threads
+
+Optimize a model with 5000 rows, 8000 columns and 240000 nonzeros
+Model fingerprint: 0xdeadbeef
+Variable types: 2000 continuous, 6000 integer (6000 binary)
+Coefficient statistics:
+  Matrix range     [1e-06, 8e+06]
+  Objective range  [1e+00, 1e+02]
+  Bounds range     [1e+00, 1e+05]
+  RHS range        [1e+00, 9e+06]
+Warning: Model contains large matrix coefficient range
+Warning: Model contains large rhs
+Consider reformulating model or setting NumericFocus parameter
+to avoid numerical issues.
+Presolve removed 800 rows and 1200 columns
+Presolve time: 1.20s
+Presolved: 4200 rows, 6800 columns, 210000 nonzeros
+Variable types: 1500 continuous, 5300 integer (5300 binary)
+
+Root relaxation: objective 1.250000e+05, 4200 iterations, 3.50 seconds (5.20 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 125000.000    0  240          - 125000.000      -     -    4s
+H    0     0                    98000.000000 125000.000  27.6%     -    6s
+H   50    40                    101500.00000 123400.000  21.6%   180   15s
+   500   320 118000.000   25  110 101500.000 121000.000  19.2%   210   35s
+  2000  1100 115000.000   40   85 101500.000 119500.000  17.7%   195   55s
+
+Cutting planes:
+  Gomory: 12
+  MIR: 45
+  Cover: 30
+  Clique: 8
+
+Explored 2350 nodes (520000 simplex iterations) in 60.00 seconds (95.40 work units)
+Thread count was 8 (of 8 available processors)
+
+Solution count 3: 101500 98000 ...
+
+Time limit reached
+Best objective 1.015000000000e+05, best bound 1.190000000000e+05, gap 17.2414%

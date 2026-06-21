@@ -14,7 +14,6 @@ alwaysApply: true
 | Task Type | Skill | Use When |
 |-----------|-------|----------|
 | **Structure / Setup** | `/structure-setup` | Scaffolding, config, folders, new platforms |
-| **Refactor** | `/refactor` | Improve code without changing behavior |
 | **Add Code** | `/add-code` | New features, pages, API endpoints |
 | **Mirror Web→Native** | `/mirror-web-to-native` | Port web feature to iOS/Android, **or audit Web vs iOS parity** |
 | **Documentation** | `/documentation` | README, docs, comments, docstrings |
@@ -26,7 +25,6 @@ alwaysApply: true
 | **mirror-web-to-native** | **`.cursor/skills/mirror-web-to-native/SKILL.md`** (same as **`.agents/skills/...`**) |
 | **structure-setup** | **`.agents/skills/structure-setup/SKILL.md`** |
 | **add-code** | **`.agents/skills/add-code/SKILL.md`** |
-| **refactor-safe** | **`.agents/skills/refactor-safe/SKILL.md`** |
 | **documentation** | **`.agents/skills/documentation/SKILL.md`** |
 
 ### Web vs iOS (or parity) — auto-system is here

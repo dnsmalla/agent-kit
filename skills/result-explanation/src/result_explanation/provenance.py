@@ -12,7 +12,7 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from openpyxl import load_workbook
+from .safe_io import open_workbook
 
 log = logging.getLogger(__name__)
 
@@ -30,8 +30,9 @@ def build_value_index(
     index: dict[float, list[dict]] = {}
     cells_seen = 0
     for path in excel_paths:
-        wb = load_workbook(path, read_only=True, data_only=True)
-        try:
+        with open_workbook(path) as wb:
+            if wb is None:
+                continue
             for ws in wb.worksheets:
                 headers: dict[int, str] = {}
                 first_row = True
@@ -49,7 +50,7 @@ def build_value_index(
                         (c for c in row if isinstance(c, str)), None
                     )
                     for i, c in enumerate(row):
-                        if not isinstance(c, (int, float)) or isinstance(c, bool):
+                        if not isinstance(c, int | float) or isinstance(c, bool):
                             continue
                         cells_seen += 1
                         if cells_seen > max_cells:
@@ -68,8 +69,6 @@ def build_value_index(
                                 "row_label": row_label,
                                 "col_header": headers.get(i),
                             })
-        finally:
-            wb.close()
     return index
 
 

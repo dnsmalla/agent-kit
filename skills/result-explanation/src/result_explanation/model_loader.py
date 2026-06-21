@@ -10,14 +10,29 @@ import gurobipy as gp
 log = logging.getLogger(__name__)
 
 
+_MODEL_SUFFIXES = {".lp", ".mps", ".rew", ".rlp", ".ilp", ".bz2", ".gz", ".zip"}
+
+
 def load_model(lp_path: str | Path) -> gp.Model:
     path = Path(lp_path)
     if not path.exists():
         raise FileNotFoundError(f"Model file not found: {path}")
+    if not path.is_file():
+        raise FileNotFoundError(f"Model path is not a file: {path}")
+    if path.suffix.lower() not in _MODEL_SUFFIXES:
+        log.warning(
+            "%s has an unexpected suffix for a Gurobi model (expected one of %s)",
+            path.name,
+            ", ".join(sorted(_MODEL_SUFFIXES)),
+        )
     env = gp.Env(empty=True)
     env.setParam("OutputFlag", 0)
     env.start()
-    model = gp.read(str(path), env=env)
+    try:
+        model = gp.read(str(path), env=env)
+    except gp.GurobiError:
+        env.dispose()
+        raise
     log.info(
         "Loaded %s: %d vars, %d linear constrs",
         path.name,

@@ -14,17 +14,40 @@ import gurobipy as gp
 
 log = logging.getLogger(__name__)
 
-REL_TOL = 1e-6
+# Two tolerances, deliberately different (Gurobi's FeasibilityTol is 1e-6 ABSOLUTE
+# on the constraint violation):
+#   BIND  — tight, for the binding/slack boundary (matches solver feasibility);
+#   VIOL  — loose & rounding-aware, so a value rounded to 2-4 decimals in an
+#           output Excel is NOT flagged as "violating" the exact model. Flagging
+#           a valid result as violated is the worst error this tool can make.
+_BIND_ABS, _BIND_REL = 1e-6, 1e-6
+_VIOL_ABS, _VIOL_REL = 1e-4, 1e-3
+# Gurobi range constraints add an auxiliary variable named "Rg<constr>".
+_RANGE_PREFIX = "Rg"
 
 
-def _tol(rhs: float) -> float:
-    return REL_TOL * max(1.0, abs(rhs))
+def _bind_tol(rhs: float) -> float:
+    return max(_BIND_ABS, _BIND_REL * abs(rhs))
+
+
+def _viol_tol(rhs: float) -> float:
+    return max(_VIOL_ABS, _VIOL_REL * abs(rhs))
+
+
+def _bound_tol(bound: float) -> float:
+    # Rounding-aware: absorbs 2-4 decimal rounding in reported values.
+    return max(_VIOL_ABS, 1e-4 * abs(bound))
 
 
 def analyze_constraints(
     model: gp.Model, values: dict[str, float]
 ) -> dict:
-    """Classify every evaluable constraint as binding / slack / violated."""
+    """Classify every evaluable constraint as binding / slack / violated.
+
+    Ranged constraints (lo <= expr <= hi) are evaluated against BOTH edges: the
+    solver stores them as ``expr + Rg = hi`` with the range variable Rg in
+    [0, hi-lo], so the real activity must lie in [lo, hi]. The Rg auxiliary
+    never has a reported value, so it is excluded from evaluability."""
     binding: list[dict] = []
     violated: list[dict] = []
     n_slack = 0
@@ -34,37 +57,67 @@ def analyze_constraints(
         activity = 0.0
         names: list[str] = []
         evaluable = True
+        range_ub: float | None = None
+        # A range constraint is stored as an EQUALITY with one auxiliary variable
+        # named EXACTLY "Rg<ConstrName>". Match that exact identity — never a bare
+        # "Rg" prefix, which would mis-classify a user variable like "Rgn".
+        aux_name = _RANGE_PREFIX + constr.ConstrName if constr.Sense == "=" else None
         for i in range(row.size()):
             var = row.getVar(i)
-            x = values.get(var.VarName)
+            name = var.VarName
+            if aux_name is not None and name == aux_name:
+                # Auxiliary range variable: records the band width, not a value.
+                range_ub = var.UB if var.UB < gp.GRB.INFINITY else None
+                continue
+            x = values.get(name)
             if x is None:
                 evaluable = False
                 break
             activity += row.getCoeff(i) * x
-            names.append(var.VarName)
+            names.append(name)
         if not evaluable:
             n_unknown += 1
             continue
         rhs = constr.RHS
         sense = constr.Sense
-        if sense == "<":
-            slack = rhs - activity
-        elif sense == ">":
-            slack = activity - rhs
-        else:  # '='
-            slack = -abs(activity - rhs)
+        n_real_vars = len(names)
+
+        if range_ub is not None:
+            # Ranged: hi = RHS, lo = hi - width. Slack = distance into the band;
+            # negative magnitude = how far outside [lo, hi].
+            hi = rhs
+            lo = rhs - range_ub
+            if activity > hi:
+                slack = hi - activity
+            elif activity < lo:
+                slack = activity - lo
+            else:
+                slack = min(hi - activity, activity - lo)
+            disp_sense, disp_rhs = "in[lo,hi]", hi
+            tol_ref = max(abs(hi), abs(lo))
+        else:
+            if sense == "<":
+                slack = rhs - activity
+            elif sense == ">":
+                slack = activity - rhs
+            else:  # '='
+                slack = -abs(activity - rhs)
+            disp_sense = {"<": "<=", ">": ">=", "=": "="}[sense]
+            disp_rhs = rhs
+            tol_ref = rhs
+
         entry = {
             "name": constr.ConstrName,
-            "sense": {"<": "<=", ">": ">=", "=": "="}[sense],
-            "rhs": rhs,
+            "sense": disp_sense,
+            "rhs": disp_rhs,
             "activity": activity,
             "slack": slack,
-            "n_vars": row.size(),
+            "n_vars": n_real_vars,
             "vars": names[:8],
         }
-        if slack < -_tol(rhs):
+        if slack < -_viol_tol(tol_ref):
             violated.append(entry)
-        elif slack <= _tol(rhs):
+        elif slack <= _bind_tol(tol_ref):
             binding.append(entry)
         else:
             n_slack += 1
@@ -83,14 +136,20 @@ def variable_status(model: gp.Model, values: dict[str, float]) -> dict[str, dict
         x = values.get(var.VarName)
         if x is None:
             continue
-        at_lb = var.LB > -gp.GRB.INFINITY and abs(x - var.LB) <= _tol(var.LB)
-        at_ub = var.UB < gp.GRB.INFINITY and abs(x - var.UB) <= _tol(var.UB)
+        # Rounding-aware "at bound": an Excel value of 499.97 against ub=500
+        # must still read as "at its upper bound" (a tight 1e-6 tol would not).
+        at_lb = var.LB > -gp.GRB.INFINITY and abs(x - var.LB) <= _bound_tol(var.LB)
+        at_ub = var.UB < gp.GRB.INFINITY and abs(x - var.UB) <= _bound_tol(var.UB)
         status[var.VarName] = {
             "value": x,
             "lb": None if var.LB <= -gp.GRB.INFINITY else var.LB,
             "ub": None if var.UB >= gp.GRB.INFINITY else var.UB,
             "at": "lower_bound" if at_lb else ("upper_bound" if at_ub else "interior"),
             "obj_coeff": var.Obj,
+            # 'C' continuous / 'B' binary / 'I' integer / 'S' semi-cont / 'N' semi-int.
+            # Reduced cost is only meaningful for continuous variables (Gurobi's
+            # own warning: RC of an integer/binary var in the fixed model is not).
+            "vtype": var.VType,
         }
     return status
 

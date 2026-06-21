@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from openpyxl import load_workbook
+from .safe_io import open_workbook
 
 MAX_HEADERS = 12
 MAX_SHEETS = 20
@@ -15,8 +15,9 @@ MAX_SHEETS = 20
 def workbook_overview(excel_paths: list[Path]) -> list[dict]:
     overview: list[dict] = []
     for path in excel_paths:
-        wb = load_workbook(path, read_only=True, data_only=True)
-        try:
+        with open_workbook(path) as wb:
+            if wb is None:
+                continue
             sheets = []
             for ws in wb.worksheets[:MAX_SHEETS]:
                 headers: list[str] = []
@@ -31,6 +32,4 @@ def workbook_overview(excel_paths: list[Path]) -> list[dict]:
             if len(wb.worksheets) > MAX_SHEETS:
                 sheets.append({"sheet": f"… {len(wb.worksheets) - MAX_SHEETS} more sheets"})
             overview.append({"file": path.name, "sheets": sheets})
-        finally:
-            wb.close()
     return overview

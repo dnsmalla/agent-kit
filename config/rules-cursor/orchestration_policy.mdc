@@ -96,13 +96,13 @@ Use this when the work is **system-level**: **System Controller**, **submodules*
 
 | Tier A anchor (from **agent-routing**) | Cursor: read / follow these skills (Tier B) | Claude Code / Codex: delegate (orchestrated) |
 | --------------------------------------- | --------------------------------------------- | --------------------------------------------- |
-| **structure-setup** | **`multi-agent-orchestration`**, **`environment-audit`** | **`manager_orchestrator`** → **`architect`** → **`implementer`** |
-| **add-code** | Submodule **`add-code` SKILL.md** + **`api-design-versioning`** / **`frontend-ux`** / **`db-migrations`** as needed | **`planner`** → **`architect`** → **`implementer`** → **`qa_tester`** |
-| **refactor** | Submodule **`refactor` SKILL.md** + **`refactor-safe`** | **`implementer`** + **`code_review`** |
-| **mirror-web-to-native** | **`.cursor/skills/mirror-web-to-native/SKILL.md`** + **`frontend-ux`** / **`api-design-versioning`** | **`architect`** → **`implementer`** → **`qa_tester`** |
-| **documentation** | Submodule **`documentation` SKILL.md** + **`docs-concise`** | **`docs_writer`** |
-| **Security / secrets / prod config** | **`security-review`** | **`security_analyst`** (and **`implementer`** for fixes) |
-| **CI / release / deploy scripts** | **`ci-cd-pipelines`**, **`devops-infra`** | **`planner`** → **`implementer`** |
+| **structure-setup** | **`multi-agent-orchestration`** | **`manager_orchestrator`** → **`architect`** → **`implementer`** |
+| **add-code** | Submodule **`add-code` SKILL.md** + **`model-api-contract`** / **`configure-database`** as needed | **`planner`** → **`architect`** → **`implementer`** → **`qa_tester`** |
+| **refactor** | Submodule **`refactor` SKILL.md** (preserve behavior + tests) | **`implementer`** + **`code_review`** |
+| **mirror-web-to-native** | **`.cursor/skills/mirror-web-to-native/SKILL.md`** + **`web-design`** | **`architect`** → **`implementer`** → **`qa_tester`** |
+| **documentation** | Submodule **`documentation` SKILL.md** | **`docs_writer`** |
+| **Security / secrets / prod config** | **`/security-review`** (built-in command) | **`security_analyst`** (and **`implementer`** for fixes) |
+| **CI / release / deploy scripts** | **`deploy-prod`** | **`planner`** → **`implementer`** |
 
 **Cursor note:** There are **no runtime subagents**—the right column is **roles you simulate** by **reading** the matching **`SKILL.md`** and applying it step by step. **Claude Code / Codex:** use **named subagents** for multi-step system work instead of one monolithic reply.
 
@@ -156,21 +156,20 @@ Use the minimum subset; orchestrated work uses the full sequence.
 | Intent | Emphasis |
 | ------ | -------- |
 | **Feature / bugfix** | Reproduce or specify → fix → test |
-| **UI / frontend / styling** | `web-design` / `frontend-ux` for craft decisions; `design-pass` to elevate a screen (plus the `frontend-design` plugin skill when available). HARD RULE: study the app's existing visual language first (good screens, theme schemes incl. dark mode) and **never ship unseen styles** — UI diffs require visual verification (browser/simulator or user screenshot) before deploy. |
-| **Review** | `code-review-pro` |
-| **Debug** | `debugging-triage` |
-| **Refactor** | `refactor-safe` |
-| **Performance** | `performance-opt` (measure first) |
-| **Security** | `security-review` |
-| **API / contracts** | `api-design-versioning` |
-| **DB / schema** | `db-migrations` |
-| **CI / release** | `ci-cd-pipelines` / `release-management` |
-| **Dependencies** | `dependency-upgrades` |
-| **Env / tooling** | `environment-audit` |
-| **System Controller / auto-system / sync / scaffold / compliance** | **`AGENT_GUIDE.md`** + **`agent-routing`** + relevant skill (`structure-setup`, `add-code`, `refactor`, `mirror-web-to-native`, `documentation`); then `environment-audit` if shell/path issues |
+| **UI / frontend / styling** | `web-design` for craft decisions; `design-pass` to elevate a screen; `color-selection` when the palette is the problem (plus the `frontend-design` plugin skill when available). HARD RULE: study the app's existing visual language first (good screens, theme schemes incl. dark mode) and **never ship unseen styles** — UI diffs require visual verification (browser/simulator or user screenshot) before deploy. |
+| **Review** | `code-review` / `reviewer` |
+| **Debug** | `systematic-debugging` (root cause before any fix) |
+| **Refactor** | Preserve behavior + tests |
+| **Performance** | `performance-budget` (measure first) |
+| **Security** | `/security-review` (built-in command); `security_analyst` for fixes |
+| **API / contracts** | `model-api-contract` |
+| **DB / schema** | `configure-database` |
+| **CI / release / deploy** | `deploy-prod` |
+| **Docs** | `documentation` |
+| **System Controller / auto-system / sync / scaffold / compliance** | **`AGENT_GUIDE.md`** + **`agent-routing`** + relevant skill (`structure-setup`, `add-code`, `mirror-web-to-native`, `documentation`) |
 | **Multi-phase pipeline** | `multi-agent-orchestration` (Cursor); **manager_orchestrator** + specialists (Claude Code / Codex) |
 
-If no skill fits, keep the same discipline: plan → minimal change → verify.
+If no skill fits (e.g. dependency bumps, env/tooling checks), keep the same discipline: plan → minimal change → verify.
 
 ## 4. Tool-specific execution
 

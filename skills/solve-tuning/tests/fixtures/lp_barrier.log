@@ -1,0 +1,21 @@
+
+Gurobi Optimizer version 12.0.1 build v12.0.1rc0 (mac64[arm] - Darwin 25.3.0)
+
+Non-default parameters:
+Method  2
+
+Optimize a model with 1 rows, 5 columns and 5 nonzeros
+Model fingerprint: 0xbd5d8073
+Coefficient statistics:
+  Matrix range     [1e+00, 1e+00]
+  Objective range  [1e+00, 1e+00]
+  Bounds range     [1e+01, 1e+01]
+  RHS range        [3e+00, 3e+00]
+Presolve removed 1 rows and 5 columns
+Presolve time: 0.00s
+Presolve: All rows and columns removed
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+       0    3.0000000e+00   0.000000e+00   0.000000e+00      0s
+
+Solved in 0 iterations and 0.02 seconds (0.01 work units)
+Optimal objective  3.000000000e+00

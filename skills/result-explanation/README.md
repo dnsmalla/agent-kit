@@ -36,7 +36,14 @@ Key ideas:
   the explanation can cite `input.xlsx › Capacity!B3`.
 - **`--resolve` upgrades the answer** with shadow prices, reduced costs, and
   an optimality gap for the reported solution (MIPs: duals via the fixed
-  model).
+  model). The duals come from Gurobi's optimum; when the reported solution is
+  *not* that optimum the facts flag it (`reported_is_optimal` /
+  `duals_describe_reported`) so the narrative does not over-claim. Each binding
+  constraint also carries a sign-correct `raising_rhs_improves_objective`.
+- **Robust & encoding-safe I/O.** All workbook/.sol reads go through
+  `safe_io`: a bad (corrupt / locked / non-XLSX) file is skipped with a
+  warning, CP932 / Shift-JIS `.sol` files are transcoded, and tokenization is
+  Unicode-aware so Japanese sheet/column names are not dropped.
 - **facts.json is capped** (top-k drivers, ≤5 binding constraints each, ≤15
   other binding constraints, ≤3 provenance cells per number) so the
   summarizer's input stays at a few KB regardless of model size.
