@@ -404,6 +404,8 @@ agentGlobals:
   - { id: ask-internal, path: agent-globals/ask-internal.md, kind: read }
   - { id: ask-subagent, path: agent-globals/ask-subagent.md, kind: read }
   - { id: update-file,  path: agent-globals/update-file.md,  kind: write }
+  - { id: web-search,   path: agent-globals/web-search.md,   kind: read }
+  - { id: fetch-url,    path: agent-globals/fetch-url.md,    kind: read }
 
 # Portable AI-tool CONFIG folded from environment-settings (Phase 1 of KIT_PLAN.md).
 # install.sh wires these per-tool (rules → <tool>/rules), filtered by tools + stacks,
