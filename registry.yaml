@@ -232,6 +232,12 @@ skills:
     tools: []
     stacks: []
     version: 1.0.0
+  - id: solve-tuning
+    family: domain
+    path: skills/solve-tuning
+    tools: []
+    stacks: []
+    version: 1.0.0
   - id: source-command-plan
     family: command
     path: skills/source-command-plan
@@ -343,6 +349,12 @@ skills:
   - id: verification-before-completion
     family: process
     path: skills/verification-before-completion
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
+  - id: token-efficient-workflow
+    family: process
+    path: skills/token-efficient-workflow
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
     version: 1.0.0

@@ -2,7 +2,7 @@
 
 > Auto-generated from `registry.yaml` + each `SKILL.md` by `scripts/gen-catalog.sh`. Do not hand-edit.
 
-**59 skills.** `tools` = which consumers get it via `install.sh`; `[]` stacks = always eligible.
+**61 skills.** `tools` = which consumers get it via `install.sh`; `[]` stacks = always eligible.
 
 ## command
 
@@ -43,6 +43,7 @@
 | `optimization-advisor` | — | all | - |
 | `python-standards` | claude, cursor, codex, agents, gemini | all | Apply GRID Python coding standards. Use when writing or reviewing Python code—type hints, Google-style docstrings, pathlib, logging, line le… |
 | `result-explanation` | — | all | - |
+| `solve-tuning` | — | all | - |
 | `type-hints` | claude, cursor, codex, agents, gemini | python | Use when adding type hints to Python function signatures or fixing mypy/type-check errors, per GRID standards |
 
 ## process
@@ -59,6 +60,7 @@
 | `subagent-driven-development` | claude, cursor, codex, agents, gemini | all | Use when executing implementation plans with independent tasks in the current session |
 | `systematic-debugging` | claude, cursor, codex, agents, gemini | all | Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes |
 | `test-driven-development` | claude, cursor, codex, agents, gemini | all | Use when implementing any feature or bugfix, before writing implementation code |
+| `token-efficient-workflow` | claude, cursor, codex, agents, gemini | all | Minimize token usage while maintaining quality when working on a large codebase. Use when making multi-file changes, investigating unfamilia… |
 | `using-git-worktrees` | claude, cursor, codex, agents, gemini | all | Use when starting feature work that needs isolation from current workspace or before executing implementation plans - ensures an isolated wo… |
 | `using-superpowers` | claude, cursor, codex, agents, gemini | all | Use when starting any conversation - establishes how to find and use skills, requiring Skill tool invocation before ANY response including c… |
 | `verification-before-completion` | claude, cursor, codex, agents, gemini | all | Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires running verification commands and … |
