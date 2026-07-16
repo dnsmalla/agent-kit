@@ -20,24 +20,27 @@ schema:
   assignee:
     type: string
     required: false
-    description: GitLab username, no leading @
+    description: GitLab username / GitHub login, no leading @
 ---
 
 # create-gitlab-issue
 
-Propose a new GitLab issue in the user's active project. The user
-reviews the title, description, labels, and assignee in an editable
-sheet before anything is filed.
+Propose a new issue in the user's active project. Works for both
+GitLab and GitHub — the Mac client files it against whichever provider
+the active project uses (see `Provider:` in the System context). The
+user reviews the title, description, labels, and assignee in an
+editable sheet before anything is filed.
 
 ## When to use
 
 The user explicitly asks for an issue / ticket / bug report. Use the
-active GitLab project from the System context block — do not ask the
-user which project.
+active project from the System context block — do not ask the user
+which project, and do not care whether it is GitLab or GitHub; this
+one tool covers both.
 
 If the System context says `Active project: (none configured)`,
 do not call this tool. Tell the user to add a project in Settings →
-GitLab.
+GitLab or GitHub.
 
 ## Call shape
 
