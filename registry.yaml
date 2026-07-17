@@ -1,511 +1,561 @@
-# Central skill manifest — the single backbone every consumer reads.
-#
-# `skills:`  SKILL.md-format skills consumed by Claude Code / Cursor / Codex / .agents.
-#            install.sh filters these by `tools` + the host's active `stacks`, then
-#            creates per-skill relative symlinks. (Claude Code may also consume the
-#            whole set via the plugin marketplace — see .claude-plugin/.)
-# `runtime:` / `agentTools:` / `agentGlobals:`  app-embedded families consumed by the
-#            sync-*.sh scripts (Swift / TS agent-loop apps). Listed here for one-place
-#            inventory + validation; install.sh does not symlink them.
-#
-# Adding a skill = one directory + one entry here. validate.sh enforces that this
-# file and the on-disk directories stay in lock-step.
-#
-# family: process | review | domain   (organisational only; does not affect discovery)
-# tools:  subset of [claude, cursor, codex, agents]
-# stacks: [] means stack-agnostic (always eligible); otherwise gated to those stacks.
-registryVersion: "3.0.0"
-
-
-
+registryVersion: 3.0.0
 skills:
-  # Byte-match curation: tools/stacks reproduce the System Controller host sets
-  # (catalogue 45 -> all tools; scaffold 15 -> .agents only; python_grid 5 -> python-gated;
-  #  GRID-only 9 -> marketplace-only, tools: []). See docs/CENTRALIZATION_PLAN.md.
-  - id: add-code
-    family: scaffold
-    path: skills/add-code
-    tools: [agents]
-    stacks: []
-    version: 1.0.0
-  - id: add-feature
-    family: scaffold
-    path: skills/add-feature
-    tools: [agents]
-    stacks: []
-    version: 1.0.0
-  - id: brainstorming
-    family: process
-    path: skills/brainstorming
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: code-review
-    family: review
-    path: skills/code-review
-    tools: []
-    stacks: []
-    version: 1.0.0
-  - id: color-selection
-    family: design
-    path: skills/color-selection
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: configure-app-settings
-    family: scaffold
-    path: skills/configure-app-settings
-    tools: [agents]
-    stacks: []
-    version: 1.0.0
-  - id: configure-auth
-    family: scaffold
-    path: skills/configure-auth
-    tools: [agents]
-    stacks: []
-    version: 1.0.0
-  - id: configure-backend
-    family: scaffold
-    path: skills/configure-backend
-    tools: [agents]
-    stacks: []
-    version: 1.0.0
-  - id: configure-database
-    family: scaffold
-    path: skills/configure-database
-    tools: [agents]
-    stacks: []
-    version: 1.0.0
-  - id: design-pass
-    family: design
-    path: skills/design-pass
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: deploy-prod
-    family: scaffold
-    path: skills/deploy-prod
-    tools: [agents]
-    stacks: []
-    version: 1.0.0
-  - id: dispatching-parallel-agents
-    family: process
-    path: skills/dispatching-parallel-agents
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: docstrings
-    family: domain
-    path: skills/docstrings
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: [python]
-    version: 1.0.0
-  - id: documentation
-    family: scaffold
-    path: skills/documentation
-    tools: [agents]
-    stacks: []
-    version: 1.0.0
-  - id: error-handling
-    family: domain
-    path: skills/error-handling
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: [python]
-    version: 1.0.0
-  - id: excel-diff-extractor
-    family: domain
-    path: skills/excel-diff-extractor
-    tools: []
-    stacks: []
-    version: 1.0.0
-  - id: excel-io
-    family: domain
-    path: skills/excel-io
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: [python]
-    version: 1.0.0
-  - id: executing-plans
-    family: process
-    path: skills/executing-plans
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: finishing-a-development-branch
-    family: process
-    path: skills/finishing-a-development-branch
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: grid-pptx
-    family: domain
-    path: skills/grid-pptx
-    tools: []
-    stacks: []
-    version: 1.0.0
-  - id: gurobi-params
-    family: domain
-    path: skills/gurobi-params
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: [python]
-    version: 1.0.0
-  - id: iis-summarization
-    family: domain
-    path: skills/iis-summarization
-    tools: []
-    stacks: []
-    version: 1.0.0
-  - id: lp-compare
-    family: domain
-    path: skills/lp-compare
-    tools: []
-    stacks: []
-    version: 1.0.0
-  - id: math-olympiad
-    family: domain
-    path: skills/math-olympiad
-    tools: []
-    stacks: []
-    version: 0.1.0
-  - id: mirror-web-to-native
-    family: scaffold
-    path: skills/mirror-web-to-native
-    tools: [agents]
-    stacks: []
-    version: 1.0.0
-  - id: model-api-contract
-    family: scaffold
-    path: skills/model-api-contract
-    tools: [agents]
-    stacks: []
-    version: 1.0.0
-  - id: multi-agent-orchestration
-    family: process
-    path: skills/multi-agent-orchestration
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: new-app-bootstrap
-    family: scaffold
-    path: skills/new-app-bootstrap
-    tools: [agents]
-    stacks: []
-    version: 1.0.0
-  - id: optimization-advisor
-    family: domain
-    path: skills/optimization-advisor
-    tools: []
-    stacks: []
-    version: 1.0.0
-  - id: performance-budget
-    family: scaffold
-    path: skills/performance-budget
-    tools: [agents]
-    stacks: []
-    version: 1.0.0
-  - id: python-standards
-    family: domain
-    path: skills/python-standards
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: receiving-code-review
-    family: process
-    path: skills/receiving-code-review
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: requesting-code-review
-    family: process
-    path: skills/requesting-code-review
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: result-explanation
-    family: domain
-    path: skills/result-explanation
-    tools: []
-    stacks: []
-    version: 1.0.0
-  - id: reviewer
-    family: review
-    path: skills/reviewer
-    tools: []
-    stacks: []
-    version: 1.0.0
-  - id: solve-tuning
-    family: domain
-    path: skills/solve-tuning
-    tools: []
-    stacks: []
-    version: 1.0.0
-  - id: source-command-plan
-    family: command
-    path: skills/source-command-plan
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: source-command-promote
-    family: command
-    path: skills/source-command-promote
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: source-command-review
-    family: command
-    path: skills/source-command-review
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: source-command-review-system
-    family: command
-    path: skills/source-command-review-system
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: source-command-tier-a
-    family: command
-    path: skills/source-command-tier-a
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: source-command-upgrade-system
-    family: command
-    path: skills/source-command-upgrade-system
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: structure-setup
-    family: scaffold
-    path: skills/structure-setup
-    tools: [agents]
-    stacks: []
-    version: 1.0.0
-  - id: subagent-driven-development
-    family: process
-    path: skills/subagent-driven-development
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: faults-review
-    family: command
-    path: skills/faults-review
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: system-review
-    family: command
-    path: skills/system-review
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: system-upgrade
-    family: command
-    path: skills/system-upgrade
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: systematic-debugging
-    family: process
-    path: skills/systematic-debugging
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: test-driven-development
-    family: process
-    path: skills/test-driven-development
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: type-hints
-    family: domain
-    path: skills/type-hints
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: [python]
-    version: 1.0.0
-  - id: upgrade-system
-    family: scaffold
-    path: skills/upgrade-system
-    tools: [agents]
-    stacks: []
-    version: 1.0.0
-  - id: use-memory
-    family: scaffold
-    path: skills/use-memory
-    tools: [agents]
-    stacks: []
-    version: 1.0.0
-  - id: using-git-worktrees
-    family: process
-    path: skills/using-git-worktrees
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: using-superpowers
-    family: process
-    path: skills/using-superpowers
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: verification-before-completion
-    family: process
-    path: skills/verification-before-completion
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: token-efficient-workflow
-    family: process
-    path: skills/token-efficient-workflow
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: verify-conclusion
-    family: review
-    path: skills/verify-conclusion
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: viz-artifact
-    family: design
-    path: skills/viz-artifact
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: web-design
-    family: design
-    path: skills/web-design
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: writing-plans
-    family: process
-    path: skills/writing-plans
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: writing-skills
-    family: process
-    path: skills/writing-skills
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-
+- id: add-code
+  family: scaffold
+  path: skills/add-code
+  tools:
+  - agents
+  stacks: []
+  version: 1.0.0
+- id: add-feature
+  family: scaffold
+  path: skills/add-feature
+  tools:
+  - agents
+  stacks: []
+  version: 1.0.0
+- id: brainstorming
+  family: process
+  path: skills/brainstorming
+  tools:
+  - claude
+  - cursor
+  - codex
+  - agents
+  - gemini
+  stacks: []
+  version: 1.0.0
+- id: code-review
+  family: review
+  path: skills/code-review
+  tools: []
+  stacks: []
+  version: 1.0.0
+- id: configure-app-settings
+  family: scaffold
+  path: skills/configure-app-settings
+  tools:
+  - agents
+  stacks: []
+  version: 1.0.0
+- id: configure-auth
+  family: scaffold
+  path: skills/configure-auth
+  tools:
+  - agents
+  stacks: []
+  version: 1.0.0
+- id: configure-backend
+  family: scaffold
+  path: skills/configure-backend
+  tools:
+  - agents
+  stacks: []
+  version: 1.0.0
+- id: configure-database
+  family: scaffold
+  path: skills/configure-database
+  tools:
+  - agents
+  stacks: []
+  version: 1.0.0
+- id: deploy-prod
+  family: scaffold
+  path: skills/deploy-prod
+  tools:
+  - agents
+  stacks: []
+  version: 1.0.0
+- id: dispatching-parallel-agents
+  family: process
+  path: skills/dispatching-parallel-agents
+  tools:
+  - claude
+  - cursor
+  - codex
+  - agents
+  - gemini
+  stacks: []
+  version: 1.0.0
+- id: docstrings
+  family: domain
+  path: skills/docstrings
+  tools:
+  - claude
+  - cursor
+  - codex
+  - agents
+  - gemini
+  stacks:
+  - python
+  version: 1.0.0
+- id: documentation
+  family: scaffold
+  path: skills/documentation
+  tools:
+  - agents
+  stacks: []
+  version: 1.0.0
+- id: error-handling
+  family: domain
+  path: skills/error-handling
+  tools:
+  - claude
+  - cursor
+  - codex
+  - agents
+  - gemini
+  stacks:
+  - python
+  version: 1.0.0
+- id: excel-diff-extractor
+  family: domain
+  path: skills/excel-diff-extractor
+  tools: []
+  stacks: []
+  version: 1.0.0
+- id: excel-io
+  family: domain
+  path: skills/excel-io
+  tools:
+  - claude
+  - cursor
+  - codex
+  - agents
+  - gemini
+  stacks:
+  - python
+  version: 1.0.0
+- id: executing-plans
+  family: process
+  path: skills/executing-plans
+  tools:
+  - claude
+  - cursor
+  - codex
+  - agents
+  - gemini
+  stacks: []
+  version: 1.0.0
+- id: finishing-a-development-branch
+  family: process
+  path: skills/finishing-a-development-branch
+  tools:
+  - claude
+  - cursor
+  - codex
+  - agents
+  - gemini
+  stacks: []
+  version: 1.0.0
+- id: grid-pptx
+  family: domain
+  path: skills/grid-pptx
+  tools: []
+  stacks: []
+  version: 1.0.0
+- id: gurobi-params
+  family: domain
+  path: skills/gurobi-params
+  tools:
+  - claude
+  - cursor
+  - codex
+  - agents
+  - gemini
+  stacks:
+  - python
+  version: 1.0.0
+- id: iis-summarization
+  family: domain
+  path: skills/iis-summarization
+  tools: []
+  stacks: []
+  version: 1.0.0
+- id: lp-compare
+  family: domain
+  path: skills/lp-compare
+  tools: []
+  stacks: []
+  version: 1.0.0
+- id: math-olympiad
+  family: domain
+  path: skills/math-olympiad
+  tools: []
+  stacks: []
+  version: 0.1.0
+- id: mirror-web-to-native
+  family: scaffold
+  path: skills/mirror-web-to-native
+  tools:
+  - agents
+  stacks: []
+  version: 1.0.0
+- id: model-api-contract
+  family: scaffold
+  path: skills/model-api-contract
+  tools:
+  - agents
+  stacks: []
+  version: 1.0.0
+- id: new-app-bootstrap
+  family: scaffold
+  path: skills/new-app-bootstrap
+  tools:
+  - agents
+  stacks: []
+  version: 1.0.0
+- id: optimization-advisor
+  family: domain
+  path: skills/optimization-advisor
+  tools: []
+  stacks: []
+  version: 1.0.0
+- id: performance-budget
+  family: scaffold
+  path: skills/performance-budget
+  tools:
+  - agents
+  stacks: []
+  version: 1.0.0
+- id: receiving-code-review
+  family: process
+  path: skills/receiving-code-review
+  tools:
+  - claude
+  - cursor
+  - codex
+  - agents
+  - gemini
+  stacks: []
+  version: 1.0.0
+- id: requesting-code-review
+  family: process
+  path: skills/requesting-code-review
+  tools:
+  - claude
+  - cursor
+  - codex
+  - agents
+  - gemini
+  stacks: []
+  version: 1.0.0
+- id: result-explanation
+  family: domain
+  path: skills/result-explanation
+  tools: []
+  stacks: []
+  version: 1.0.0
+- id: reviewer
+  family: review
+  path: skills/reviewer
+  tools: []
+  stacks: []
+  version: 1.0.0
+- id: solve-tuning
+  family: domain
+  path: skills/solve-tuning
+  tools: []
+  stacks: []
+  version: 1.0.0
+- id: structure-setup
+  family: scaffold
+  path: skills/structure-setup
+  tools:
+  - agents
+  stacks: []
+  version: 1.0.0
+- id: subagent-driven-development
+  family: process
+  path: skills/subagent-driven-development
+  tools:
+  - claude
+  - cursor
+  - codex
+  - agents
+  - gemini
+  stacks: []
+  version: 1.0.0
+- id: systematic-debugging
+  family: process
+  path: skills/systematic-debugging
+  tools:
+  - claude
+  - cursor
+  - codex
+  - agents
+  - gemini
+  stacks: []
+  version: 1.0.0
+- id: test-driven-development
+  family: process
+  path: skills/test-driven-development
+  tools:
+  - claude
+  - cursor
+  - codex
+  - agents
+  - gemini
+  stacks: []
+  version: 1.0.0
+- id: type-hints
+  family: domain
+  path: skills/type-hints
+  tools:
+  - claude
+  - cursor
+  - codex
+  - agents
+  - gemini
+  stacks:
+  - python
+  version: 1.0.0
+- id: upgrade-system
+  family: scaffold
+  path: skills/upgrade-system
+  tools:
+  - agents
+  stacks: []
+  version: 1.0.0
+- id: use-memory
+  family: scaffold
+  path: skills/use-memory
+  tools:
+  - agents
+  stacks: []
+  version: 1.0.0
+- id: using-git-worktrees
+  family: process
+  path: skills/using-git-worktrees
+  tools:
+  - claude
+  - cursor
+  - codex
+  - agents
+  - gemini
+  stacks: []
+  version: 1.0.0
+- id: using-superpowers
+  family: process
+  path: skills/using-superpowers
+  tools:
+  - claude
+  - cursor
+  - codex
+  - agents
+  - gemini
+  stacks: []
+  version: 1.0.0
+- id: verification-before-completion
+  family: process
+  path: skills/verification-before-completion
+  tools:
+  - claude
+  - cursor
+  - codex
+  - agents
+  - gemini
+  stacks: []
+  version: 1.0.0
+- id: writing-plans
+  family: process
+  path: skills/writing-plans
+  tools:
+  - claude
+  - cursor
+  - codex
+  - agents
+  - gemini
+  stacks: []
+  version: 1.0.0
+- id: writing-skills
+  family: process
+  path: skills/writing-skills
+  tools:
+  - claude
+  - cursor
+  - codex
+  - agents
+  - gemini
+  stacks: []
+  version: 1.0.0
 runtime:
-  - { id: answer-question,            path: runtime/answer-question }
-  - { id: atomize-text,               path: runtime/atomize-text }
-  - { id: classify-node,              path: runtime/classify-node }
-  - { id: draft-document,             path: runtime/draft-document }
-  - { id: draft-section,              path: runtime/draft-section }
-  - { id: identify-missing-context,   path: runtime/identify-missing-context }
-  - { id: improve-note,               path: runtime/improve-note }
-  - { id: infer-edges,                path: runtime/infer-edges }
-  - { id: plan-draft-outline,         path: runtime/plan-draft-outline }
-  - { id: process-unit,               path: runtime/process-unit }
-  - { id: reconcile-note,             path: runtime/reconcile-note }
-  - { id: select-notes-for-question,  path: runtime/select-notes-for-question }
-  - { id: summarize-note,             path: runtime/summarize-note }
-
-# Agent-loop domain tools for TS apps. Consumed via sync-agent-tools.sh.
+- id: answer-question
+  path: runtime/answer-question
+- id: atomize-text
+  path: runtime/atomize-text
+- id: classify-node
+  path: runtime/classify-node
+- id: draft-document
+  path: runtime/draft-document
+- id: draft-section
+  path: runtime/draft-section
+- id: identify-missing-context
+  path: runtime/identify-missing-context
+- id: improve-note
+  path: runtime/improve-note
+- id: infer-edges
+  path: runtime/infer-edges
+- id: plan-draft-outline
+  path: runtime/plan-draft-outline
+- id: process-unit
+  path: runtime/process-unit
+- id: reconcile-note
+  path: runtime/reconcile-note
+- id: select-notes-for-question
+  path: runtime/select-notes-for-question
+- id: summarize-note
+  path: runtime/summarize-note
 agentTools:
-  - { id: create-gitlab-issue,  path: agent-tools/create-gitlab-issue.md,  kind: write }
-  - { id: comment-gitlab-issue, path: agent-tools/comment-gitlab-issue.md, kind: write }
-  - { id: trigger-review-code,  path: agent-tools/trigger-review-code.md,  kind: write }
-  - { id: search-kb,            path: agent-tools/search-kb.md,            kind: read }
-
-# Always-on agent-loop primitives for TS apps. Consumed via sync-agent-globals.sh.
+- id: create-gitlab-issue
+  path: agent-tools/create-gitlab-issue.md
+  kind: write
+- id: comment-gitlab-issue
+  path: agent-tools/comment-gitlab-issue.md
+  kind: write
+- id: trigger-review-code
+  path: agent-tools/trigger-review-code.md
+  kind: write
+- id: search-kb
+  path: agent-tools/search-kb.md
+  kind: read
 agentGlobals:
-  - { id: ask-internal, path: agent-globals/ask-internal.md, kind: read }
-  - { id: ask-subagent, path: agent-globals/ask-subagent.md, kind: read }
-  - { id: update-file,  path: agent-globals/update-file.md,  kind: write }
-  - { id: web-search,   path: agent-globals/web-search.md,   kind: read }
-  - { id: fetch-url,    path: agent-globals/fetch-url.md,    kind: read }
-  - { id: git-op,       path: agent-globals/git-op.md,       kind: write }
-
-# Portable AI-tool CONFIG folded from environment-settings (Phase 1 of KIT_PLAN.md).
-# install.sh wires these per-tool (rules → <tool>/rules), filtered by tools + stacks,
-# exactly like skills. `rule` files with empty stacks install always; otherwise gated.
+- id: ask-internal
+  path: agent-globals/ask-internal.md
+  kind: read
+- id: ask-subagent
+  path: agent-globals/ask-subagent.md
+  kind: read
+- id: update-file
+  path: agent-globals/update-file.md
+  kind: write
+- id: web-search
+  path: agent-globals/web-search.md
+  kind: read
+- id: fetch-url
+  path: agent-globals/fetch-url.md
+  kind: read
+- id: git-op
+  path: agent-globals/git-op.md
+  kind: write
 config:
-  - id: rule-orchestration-policy
-    family: rule
-    path: config/rules/orchestration_policy.md
-    tools: [claude, codex, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: rule-response-optimization
-    family: rule
-    path: config/rules/response_optimization.md
-    tools: [claude, codex, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: rule-readme
-    family: rule
-    path: config/rules/README.md
-    tools: [claude, codex, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: rule-coding-all
-    family: rule
-    path: config/rules/coding_rule_all.md
-    tools: [claude, codex, gemini]
-    stacks: [python]
-    version: 1.0.0
-  - id: rule-module-design
-    family: rule
-    path: config/rules/guideline_jp_2_module-design.md
-    tools: [claude, codex, gemini]
-    stacks: [python]
-    version: 1.0.0
-  - id: rule-design-policy
-    family: rule
-    path: config/rules/new_design_policy.md
-    tools: [claude, codex, gemini]
-    stacks: [python]
-    version: 1.0.0
-  - id: rule-task
-    family: rule
-    path: config/rules/task_rule.md
-    tools: [claude, codex, gemini]
-    stacks: [python]
-    version: 1.0.0
-  # Cursor rules (.mdc format) — cursor only; .md set above serves claude/codex/gemini.
-  - id: crule-agent-routing
-    family: rule
-    path: config/rules-cursor/agent-routing.mdc
-    tools: [cursor]
-    stacks: []
-    version: 1.0.0
-  - id: crule-orchestration-policy
-    family: rule
-    path: config/rules-cursor/orchestration_policy.mdc
-    tools: [cursor]
-    stacks: []
-    version: 1.0.0
-  - id: crule-response-optimization
-    family: rule
-    path: config/rules-cursor/response_optimization.mdc
-    tools: [cursor]
-    stacks: []
-    version: 1.0.0
-  - id: crule-coding-all
-    family: rule
-    path: config/rules-cursor/coding_rule_all.mdc
-    tools: [cursor]
-    stacks: [python]
-    version: 1.0.0
-  - id: crule-module-design
-    family: rule
-    path: config/rules-cursor/guideline_jp_2_module-design.mdc
-    tools: [cursor]
-    stacks: [python]
-    version: 1.0.0
-  - id: crule-design-policy
-    family: rule
-    path: config/rules-cursor/new_design_policy.mdc
-    tools: [cursor]
-    stacks: [python]
-    version: 1.0.0
-  - id: crule-task
-    family: rule
-    path: config/rules-cursor/task_rule.mdc
-    tools: [cursor]
-    stacks: [python]
-    version: 1.0.0
+- id: rule-orchestration-policy
+  family: rule
+  path: config/rules/orchestration_policy.md
+  tools:
+  - claude
+  - codex
+  - gemini
+  stacks: []
+  version: 1.0.0
+- id: rule-response-optimization
+  family: rule
+  path: config/rules/response_optimization.md
+  tools:
+  - claude
+  - codex
+  - gemini
+  stacks: []
+  version: 1.0.0
+- id: rule-readme
+  family: rule
+  path: config/rules/README.md
+  tools:
+  - claude
+  - codex
+  - gemini
+  stacks: []
+  version: 1.0.0
+- id: rule-coding-all
+  family: rule
+  path: config/rules/coding_rule_all.md
+  tools:
+  - claude
+  - codex
+  - gemini
+  stacks:
+  - python
+  version: 1.0.0
+- id: rule-module-design
+  family: rule
+  path: config/rules/guideline_jp_2_module-design.md
+  tools:
+  - claude
+  - codex
+  - gemini
+  stacks:
+  - python
+  version: 1.0.0
+- id: rule-design-policy
+  family: rule
+  path: config/rules/new_design_policy.md
+  tools:
+  - claude
+  - codex
+  - gemini
+  stacks:
+  - python
+  version: 1.0.0
+- id: rule-task
+  family: rule
+  path: config/rules/task_rule.md
+  tools:
+  - claude
+  - codex
+  - gemini
+  stacks:
+  - python
+  version: 1.0.0
+- id: crule-agent-routing
+  family: rule
+  path: config/rules-cursor/agent-routing.mdc
+  tools:
+  - cursor
+  stacks: []
+  version: 1.0.0
+- id: crule-orchestration-policy
+  family: rule
+  path: config/rules-cursor/orchestration_policy.mdc
+  tools:
+  - cursor
+  stacks: []
+  version: 1.0.0
+- id: crule-response-optimization
+  family: rule
+  path: config/rules-cursor/response_optimization.mdc
+  tools:
+  - cursor
+  stacks: []
+  version: 1.0.0
+- id: crule-coding-all
+  family: rule
+  path: config/rules-cursor/coding_rule_all.mdc
+  tools:
+  - cursor
+  stacks:
+  - python
+  version: 1.0.0
+- id: crule-module-design
+  family: rule
+  path: config/rules-cursor/guideline_jp_2_module-design.mdc
+  tools:
+  - cursor
+  stacks:
+  - python
+  version: 1.0.0
+- id: crule-design-policy
+  family: rule
+  path: config/rules-cursor/new_design_policy.mdc
+  tools:
+  - cursor
+  stacks:
+  - python
+  version: 1.0.0
+- id: crule-task
+  family: rule
+  path: config/rules-cursor/task_rule.mdc
+  tools:
+  - cursor
+  stacks:
+  - python
+  version: 1.0.0
