@@ -2,30 +2,7 @@
 
 > Auto-generated from `registry.yaml` + each `SKILL.md` by `scripts/gen-catalog.sh`. Do not hand-edit.
 
-**61 skills.** `tools` = which consumers get it via `install.sh`; `[]` stacks = always eligible.
-
-## command
-
-| skill | tools | stacks | description |
-|---|---|---|---|
-| `faults-review` | claude, cursor, codex, agents, gemini | all | Turn the local fault knowledge base into auto-system/skill upgrades. Use periodically, or when the user says "learn from our bugs", "improve… |
-| `source-command-plan` | claude, cursor, codex, agents, gemini | all | Canonical plan pipeline — brainstorm → manager_orchestrator runs writing-plans with planner/architect specialists. /write-plan is its alias.… |
-| `source-command-promote` | claude, cursor, codex, agents, gemini | all | Harvest a project-local skill, agent, or slash command into the central .skills kit so other projects pull it in via submodule sync |
-| `source-command-review` | claude, cursor, codex, agents, gemini | all | Canonical review pipeline — project orchestration + vendored superpowers. No-arg = branch diff vs main; with PR# = GitHub PR mode. |
-| `source-command-review-system` | claude, cursor, codex, agents, gemini | all | Review the System Controller stack architecture for chain alignment, capability gaps, test coverage, and improvement opportunities — produce… |
-| `source-command-tier-a` | claude, cursor, codex, agents, gemini | all | Load auto-system Tier-A context (AGENT_GUIDE.md, blueprint, agent-routing rule) before scaffold/parity/multi-platform work |
-| `source-command-upgrade-system` | claude, cursor, codex, agents, gemini | all | Apply numbered limitations from a system-review systematically — plan, test, implement, verify, commit per limitation, then propagate the ch… |
-| `system-review` | claude, cursor, codex, agents, gemini | all | Review the System Controller stack (.skills kit + auto-system + system-controller) for architecture drift, capability gaps, test coverage, c… |
-| `system-upgrade` | claude, cursor, codex, agents, gemini | all | Apply numbered limitations from a system-review systematically — plan, write tests where applicable, implement, verify, commit, propagate th… |
-
-## design
-
-| skill | tools | stacks | description |
-|---|---|---|---|
-| `color-selection` | claude, cursor, codex, agents, gemini | all | Choose a professional, WCAG-accessible color palette and write it into system.yaml theme schemes, then safely regenerate cross-platform desi… |
-| `design-pass` | claude, cursor, codex, agents, gemini | all | Elevate a generated/structural screen to a distinctive, production-grade UI via the auto-system design-pass loop — brief, redesign with fron… |
-| `viz-artifact` | claude, cursor, codex, agents, gemini | all | Use when delivering an analysis result as a shareable visualization — "make a dashboard/report/map for the customer", "visualize this result… |
-| `web-design` | claude, cursor, codex, agents, gemini | all | Professional web design playbook — layout, spacing rhythm, type hierarchy, component and state patterns, responsive and accessible UI. Use w… |
+**45 skills.** `tools` = which consumers get it via `install.sh`; `[]` stacks = always eligible.
 
 ## domain
 
@@ -41,7 +18,6 @@
 | `lp-compare` | — | all | - |
 | `math-olympiad` | — | all | - |
 | `optimization-advisor` | — | all | - |
-| `python-standards` | claude, cursor, codex, agents, gemini | all | Apply GRID Python coding standards. Use when writing or reviewing Python code—type hints, Google-style docstrings, pathlib, logging, line le… |
 | `result-explanation` | — | all | - |
 | `solve-tuning` | — | all | - |
 | `type-hints` | claude, cursor, codex, agents, gemini | python | Use when adding type hints to Python function signatures or fixing mypy/type-check errors, per GRID standards |
@@ -50,17 +26,16 @@
 
 | skill | tools | stacks | description |
 |---|---|---|---|
+| `assist-plan` | claude, cursor, codex, agents, gemini | all | Use when the user wants to build a plan collaboratively over several turns — asking clarifying questions in rounds, checking in section by s… |
 | `brainstorming` | claude, cursor, codex, agents, gemini | all | You MUST use this before any creative work - creating features, building components, adding functionality, or modifying behavior. Explores u… |
 | `dispatching-parallel-agents` | claude, cursor, codex, agents, gemini | all | Use when facing 2+ independent tasks that can be worked on without shared state or sequential dependencies |
 | `executing-plans` | claude, cursor, codex, agents, gemini | all | Use when you have a written implementation plan to execute in a separate session with review checkpoints |
 | `finishing-a-development-branch` | claude, cursor, codex, agents, gemini | all | Use when implementation is complete, all tests pass, and you need to decide how to integrate the work - guides completion of development wor… |
-| `multi-agent-orchestration` | claude, cursor, codex, agents, gemini | all | Orchestrate tasks using a manager + specialist agents with a plan → design → implement → verify → document pipeline. |
 | `receiving-code-review` | claude, cursor, codex, agents, gemini | all | Use when receiving code review feedback, before implementing suggestions, especially if feedback seems unclear or technically questionable -… |
 | `requesting-code-review` | claude, cursor, codex, agents, gemini | all | Use when completing tasks, implementing major features, or before merging to verify work meets requirements |
 | `subagent-driven-development` | claude, cursor, codex, agents, gemini | all | Use when executing implementation plans with independent tasks in the current session |
 | `systematic-debugging` | claude, cursor, codex, agents, gemini | all | Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes |
 | `test-driven-development` | claude, cursor, codex, agents, gemini | all | Use when implementing any feature or bugfix, before writing implementation code |
-| `token-efficient-workflow` | claude, cursor, codex, agents, gemini | all | Minimize token usage while maintaining quality when working on a large codebase. Use when making multi-file changes, investigating unfamilia… |
 | `using-git-worktrees` | claude, cursor, codex, agents, gemini | all | Use when starting feature work that needs isolation from current workspace or before executing implementation plans - ensures an isolated wo… |
 | `using-superpowers` | claude, cursor, codex, agents, gemini | all | Use when starting any conversation - establishes how to find and use skills, requiring Skill tool invocation before ANY response including c… |
 | `verification-before-completion` | claude, cursor, codex, agents, gemini | all | Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires running verification commands and … |
@@ -73,7 +48,6 @@
 |---|---|---|---|
 | `code-review` | — | all | Token-efficient code review using memory-cached project context. Reviews current diff or a PR for bugs, security, and convention compliance. |
 | `reviewer` | — | all | Multi-agent PR code review. Launches 5 parallel agents to independently review changes for bugs, CLAUDE.md compliance, and historical contex… |
-| `verify-conclusion` | claude, cursor, codex, agents, gemini | all | Use when an analytical conclusion is about to be presented, visualized, or sent to a stakeholder — "the result shows X", "CO2/cost went up/d… |
 
 ## scaffold
 

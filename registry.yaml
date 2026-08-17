@@ -12,6 +12,12 @@ skills:
     tools: [agents]
     stacks: []
     version: 1.0.0
+  - id: assist-plan
+    family: process
+    path: skills/assist-plan
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
   - id: brainstorming
     family: process
     path: skills/brainstorming
