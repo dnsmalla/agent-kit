@@ -168,6 +168,18 @@ skills:
     tools: [agents]
     stacks: []
     version: 1.0.0
+  - id: plan-director
+    family: process
+    path: skills/plan-director
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
+  - id: plan-structure-index
+    family: process
+    path: skills/plan-structure-index
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
   - id: receiving-code-review
     family: process
     path: skills/receiving-code-review
