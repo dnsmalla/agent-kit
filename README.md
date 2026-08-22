@@ -135,6 +135,8 @@ Skills activate automatically when Claude detects a matching context. You can al
 | [brainstorming](./skills/brainstorming/) | Before building features | Explore intent, requirements, and design before implementation |
 | [writing-plans](./skills/writing-plans/) | Multi-step tasks | Design implementation plans with dependencies and checkpoints |
 | [executing-plans](./skills/executing-plans/) | After writing a plan | Follow a plan step-by-step with progress tracking |
+| [plan-structure-index](./skills/plan-structure-index/) | Plans/structure changed | Maintain the folder/file/function indexes + plan registry that ground planning |
+| [plan-director](./skills/plan-director/) | Plans piling up unlinked | Consolidate collected plans (or bootstrap from code) into one indexed master plan |
 | [subagent-driven-development](./skills/subagent-driven-development/) | Independent parallel tasks | Execute plan tasks using parallel subagents |
 | [dispatching-parallel-agents](./skills/dispatching-parallel-agents/) | Fan-out work | Patterns for distributing work across subagents |
 | [systematic-debugging](./skills/systematic-debugging/) | Bug investigation | Reproduce, hypothesize, test, fix — structured debugging |

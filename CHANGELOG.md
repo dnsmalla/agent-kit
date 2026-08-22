@@ -16,6 +16,11 @@ commit the updated lock. Check this file first for `BREAKING` entries.
 ## [Unreleased]
 
 ### Added
+- `plan-structure-index` and `plan-director` (process) — maintain a plan
+  structure index (folder/file/function indexes + plan registry) and
+  consolidate collected plans into one hierarchical, line-limited master
+  plan; both bootstrap from code when no plans exist yet. Built for
+  LLM-IDE's Plan default loop, usable standalone.
 - `verify-conclusion` (review) and `viz-artifact` (design) skills, absorbed
   from the visualization-system findings.
 
