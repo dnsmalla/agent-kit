@@ -18,6 +18,22 @@ The plans in `llm-doc/plans/` accumulate one at a time, each written for a speci
 - The structure index (`INDEX.md` beside the input plans; run the `plan-structure-index` skill first if it is missing or stale).
 - The code the plans reference — read the actual files/functions before planning their change.
 
+## Bootstrapping from code (no plans collected yet)
+
+An empty input directory is not a reason to stop — derive the first master plan from the code itself, using the structure index as the map:
+
+1. **Read the code-derived index**: the refactor candidates (files over 500 lines), the `proposed` rows in the Function Index, entry points, and the folder purposes.
+2. **Find the real signals** in the code: oversized files and functions, duplicated logic, `TODO`/`FIXME`/`HACK` markers, modules with no test coverage, layering violations (imports that cross documented module boundaries), dead code, and missing or stale docs.
+3. **Write the same PLAN.md structure** from those signals: one area per theme (e.g. "A1 Split oversized modules", "A2 Close the test gaps"), file plans for the concrete files, and function tasks with `Done when` checks — all with status `proposed` so a human can tell code-derived tasks from ones a person planned. Read every file before planning its change; a professional plan names real functions and real line-count/complexity evidence, never guesses.
+4. Update INDEX.md so every proposed task ID appears in its Function Index rows, same as in the normal flow.
+
+## Grounding future plans
+
+The generated INDEX.md and PLAN.md are the standing context for **every plan written later** — by a person, the chat's plan mode, or the `writing-plans` skill:
+
+- Start a new plan from the indexes: reuse their folder/file purposes and function IDs instead of re-deriving them, and check PLAN.md for an existing area that already covers (or conflicts with) the new work.
+- Save the new plan into the input directory; the next run of this skill consolidates it into the hierarchy, links it to its area, and updates the registry — that is how one-off plans stay connected instead of piling up unlinked.
+
 ## PLAN.md contract
 
 Frontmatter: `updated` (ISO date) and `commit` (short repo HEAD, if resolvable). Then:

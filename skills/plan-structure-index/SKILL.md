@@ -9,6 +9,8 @@ description: Refresh the plan structure index (llm-doc/plans/INDEX.md) — folde
 
 Maintain `llm-doc/plans/INDEX.md`: the single fast lookup that makes every plan navigable — which folders and files the plans touch, which functions each plan changes, and which plan files exist. Run it whenever the file or folder structure has changed since the index was last written, or when a new plan lands in `llm-doc/plans/`.
 
+**Zero plans is not a failure.** When the input directory is empty or missing, build the index from the code itself — the codebase is the source of truth, and the code-derived index is exactly what grounds the first plans (see the `plan-director` skill's bootstrap mode) and every plan written later.
+
 **Announce at start:** "I'm using the plan-structure-index skill to refresh the plan index."
 
 ## Locating the roots
@@ -40,7 +42,9 @@ A table of the files covered by active plans plus key entry points:
 | Path | Purpose | Lines | Plans |
 |---|---|---|---|
 
-`Lines` is the file's current line count; flag any file over 500 lines with `⚠ refactor candidate`. `Plans` lists the plan task IDs (from PLAN.md) that touch the file.
+`Lines` is the file's current line count; flag any file over 500 lines with `⚠ refactor candidate`. `Plans` lists the plan task IDs (from PLAN.md) that touch the file — `—` when none yet.
+
+**With no plans yet**, select the files from the code: every entry point, the key module of each area, every file over 500 lines, and the most-imported files — the professional map a planner needs to start from.
 
 ### 3. `## Function Index`
 The per-function tracking table:
@@ -48,7 +52,9 @@ The per-function tracking table:
 | ID | Function | File:Line | Plan task | Status |
 |---|---|---|---|---|
 
-IDs are `F1`, `F2`, … — **stable**: never renumber or reuse an ID. `Status` ∈ `planned / in-progress / done`.
+IDs are `F1`, `F2`, … — **stable**: never renumber or reuse an ID. `Status` ∈ `proposed / planned / in-progress / done`.
+
+**With no plans yet**, seed it from the code: the public functions of each key module and every function inside a refactor candidate (oversized file, duplicated logic, deep nesting), with `Plan task` `—` and status `proposed`. These rows are what the plan director turns into its first tasks.
 
 ### 4. `## Plan Registry`
 One row per file in `llm-doc/plans/` (excluding `INDEX.md`, `PLAN.md`, and `areas/`):
