@@ -13,8 +13,9 @@ Maintain `llm-doc/plans/INDEX.md`: the single fast lookup that makes every plan 
 
 ## Locating the roots
 
-- **Project root** = the directory containing `system/project.json`. That is the current repo root itself, or — in the clone-into-code layout — two levels up from the repo (`<project>/code/<repo>` → `<project>`).
-- **Output**: `<project root>/llm-doc/plans/INDEX.md`. Create `llm-doc/plans/` if missing.
+- **Honor supplied paths first.** The task message may carry `Input: <dir>` (the plans directory to read) and `Write output to: <file>` (the index file) — these come from the Loop stage's editable Input/Output fields and **override every default below**.
+- **Project root** = the directory containing `system/project.json`. That is the current repo root itself, or — in the clone-into-code layout — two levels up from the repo (`<project>/code/<repo>` → `<project>`). Relative Input/Output paths resolve against it.
+- **Defaults** (when no Input/Output is supplied): input `<project root>/llm-doc/plans/`, output `<project root>/llm-doc/plans/INDEX.md`. Create the directory if missing.
 - **Fallback** (no `system/project.json` anywhere above): use `docs/plans/INDEX.md` in the repo.
 
 ## INDEX.md contract

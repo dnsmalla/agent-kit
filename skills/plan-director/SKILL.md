@@ -13,8 +13,9 @@ The plans in `llm-doc/plans/` accumulate one at a time, each written for a speci
 
 ## Inputs
 
-- Every `*.md` in `llm-doc/plans/` except `PLAN.md`, `INDEX.md`, and `areas/` (the project root is the directory containing `system/project.json` — the repo root itself, or two levels up when the repo is checked out under `code/`; fall back to `docs/plans/` when no `llm-doc` exists).
-- `llm-doc/plans/INDEX.md` (run the `plan-structure-index` skill first if it is missing or stale).
+- **Honor supplied paths first.** The task message may carry `Input: <dir>` (the plans directory to read) and `Write output to: <file>` (the master plan file) — these come from the Loop stage's editable Input/Output fields and **override every default below**. Relative paths resolve against the project root.
+- Every `*.md` in the input directory — default `llm-doc/plans/` — except the master plan itself, `INDEX.md`, and `areas/` (the project root is the directory containing `system/project.json` — the repo root itself, or two levels up when the repo is checked out under `code/`; fall back to `docs/plans/` when no `llm-doc` exists).
+- The structure index (`INDEX.md` beside the input plans; run the `plan-structure-index` skill first if it is missing or stale).
 - The code the plans reference — read the actual files/functions before planning their change.
 
 ## PLAN.md contract
@@ -42,7 +43,7 @@ Source plans: [<file>](<file>), …
 
 - **Stable IDs, never renumbered.** `A<n>` areas, `A<n>.F<m>` file plans, `A<n>.F<m>.<k>` function tasks. New items append; a completed task keeps its `[x]` row. IDs are what the Function Index in INDEX.md tracks — breaking one breaks tracking.
 - **Function tasks are the unit.** Every task names a real function (or a new one to create), its file, the change, and a "done when" check an executor can verify. Vague tasks ("improve X") are not allowed — read the code and make them concrete.
-- **Line limits.** `PLAN.md` ≤ 250 lines. When an area's detail exceeds ~40 lines, move the file/function breakdown to `llm-doc/plans/areas/<area-id>-<slug>.md` (each ≤ 250 lines) and keep only the area heading, summary, status, and link in PLAN.md.
+- **Line limits.** The master plan ≤ 250 lines. When an area's detail exceeds ~40 lines, move the file/function breakdown to `areas/<area-id>-<slug>.md` beside the master plan (each ≤ 250 lines) and keep only the area heading, summary, status, and link in the master plan.
 - **Resolve overlaps.** When two plans touch the same file or function: consolidate into one task list, prefer the newer plan's intent, and mark the older plan `superseded` in INDEX.md's Plan Registry with a note of what replaced it. Genuine conflicts you cannot resolve get a `⚠ CONFLICT` line in the area for a human to decide.
 - **Idempotent and non-destructive.** Preserve existing IDs, statuses, ticks, and manual edits on re-runs; only add, update statuses, or restructure what actually changed. **Never delete or rewrite the source plan files** — they are the inputs, not the output.
 - **Close the loop with the index.** After writing PLAN.md, update INDEX.md's Plan Registry (`Consolidated into` column) and Function Index rows so every task ID appears in both, then verify both files are within their line limits.
