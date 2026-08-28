@@ -102,6 +102,12 @@ skills:
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
     version: 1.0.0
+  - id: feature-slices
+    family: scaffold
+    path: skills/feature-slices
+    tools: [agents]
+    stacks: []
+    version: 1.0.0
   - id: finishing-a-development-branch
     family: process
     path: skills/finishing-a-development-branch
