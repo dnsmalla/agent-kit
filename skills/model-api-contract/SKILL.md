@@ -1,6 +1,13 @@
 ---
 name: model-api-contract
-description: Maintain `services/core-api/docs/openapi.yaml` — the single HTTP contract read by the client, the compliance check, and (eventually) API-gateway tooling. Use when the user says "update API docs", "add a /v1/* endpoint to OpenAPI", "the openapi.yaml is failing compliance", "change request/response schema", or any time server routes change and the contract must follow. Keep contract-first: spec describes, code matches — not the other way around.
+description: >-
+  Maintain `services/core-api/docs/openapi.yaml` — the single HTTP contract
+  read by the client, the compliance check, and (eventually) API-gateway
+  tooling. Use when the user says "update API docs", "add a /v1/* endpoint
+  to OpenAPI", "the openapi.yaml is failing compliance", "change
+  request/response schema", or any time server routes change and the
+  contract must follow. Keep contract-first: spec describes, code matches —
+  not the other way around.
 ---
 
 # Model the API contract

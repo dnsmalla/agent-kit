@@ -1,6 +1,14 @@
 ---
 name: use-memory
-description: Read and write the agent memory store at `.auto_system/memory/` (flat markdown + a typed graph). Use at session start (ALWAYS read facts + skill-affinity), when answering "what depends on X / why did we pick Y / what connects to Z" (query the graph), and after meaningful events (record decisions, preferences, skill fires). Triggers: "what do we know about this project", "remember that …", "why did we pick X", "what depends on posts", "what skills apply here", "don't ask me again", start of any non-trivial task.
+description: >-
+  Read and write the agent memory store at `.auto_system/memory/` (flat
+  markdown + a typed graph). Use at session start (ALWAYS read facts +
+  skill-affinity), when answering "what depends on X / why did we pick Y /
+  what connects to Z" (query the graph), and after meaningful events (record
+  decisions, preferences, skill fires). Triggers: "what do we know about
+  this project", "remember that …", "why did we pick X", "what depends on
+  posts", "what skills apply here", "don't ask me again", start of any non-
+  trivial task.
 ---
 
 # Use the memory store
