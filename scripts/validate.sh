@@ -182,6 +182,70 @@ PY
   fi
 fi
 
+# --- frontmatter must parse as YAML, not merely look like it ---------------
+# The awk checks above are text matching: `description: contract-first: spec …`
+# satisfies them. Every CONSUMER (llm-ide's skill catalog, the agent loader)
+# parses the block with a real YAML parser, which rejects an unquoted plain
+# scalar containing ": " and falls back to an EMPTY description — the skill
+# then appears in catalogs with nothing describing it. Two skills shipped that
+# way before this check existed. python3, warning-only if absent, like the
+# registry check above.
+if command -v python3 >/dev/null 2>&1; then
+  fm_out=$(ROOT="$ROOT" python3 - <<'FMPY'
+import os, pathlib, re, sys
+try:
+    import yaml
+except ImportError:
+    print("SKIP"); sys.exit(0)
+
+root = pathlib.Path(os.environ["ROOT"])
+problems = []
+targets = []
+for fam in ("skills", "runtime"):
+    targets += sorted((root / fam).glob("*/SKILL.md"))
+for fam in ("agent-tools", "agent-globals"):
+    targets += sorted((root / fam).glob("*.md"))
+
+for f in targets:
+    if f.name == "_base.md":
+        continue
+    rel = f.relative_to(root)
+    m = re.search(r"^---\n([\s\S]*?)\n---\s*$", f.read_text(), re.M)
+    if not m:
+        continue
+    try:
+        fm = yaml.safe_load(m.group(1))
+    except yaml.YAMLError as e:
+        first = str(e).strip().splitlines()[0]
+        problems.append(str(rel) + ": frontmatter is not valid YAML (" + first
+                        + ") — wrap the value in a >- block scalar")
+        continue
+    if not isinstance(fm, dict):
+        problems.append(str(rel) + ": frontmatter did not parse to a mapping")
+        continue
+    for key in ("name", "description"):
+        if key in fm and not str(fm.get(key) or "").strip():
+            problems.append(str(rel) + ": '" + key + "' parses to an empty value")
+
+for p in problems:
+    print("  ✗ " + p)
+print(len(problems))
+FMPY
+)
+  fm_n="$(echo "$fm_out" | tail -1)"
+  if [ "$fm_n" = "SKIP" ]; then
+    echo "  ⚠ pyyaml not installed — skipped frontmatter YAML-parse check"
+  else
+    fm_msg="$(echo "$fm_out" | sed '$d')"
+    [ -n "$fm_msg" ] && echo "$fm_msg"
+    case "$fm_n" in (*[!0-9]*|"") fm_n=1;; esac
+    errors=$((errors + fm_n))
+    checked=$((checked + 1))
+  fi
+else
+  echo "  ⚠ python3 not found — skipped frontmatter YAML-parse check"
+fi
+
 echo
 if [ "$errors" -eq 0 ]; then
   echo "✓ all $checked skill definitions valid"
