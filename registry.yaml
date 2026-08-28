@@ -288,6 +288,33 @@ skills:
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
     version: 1.0.0
+runtime:
+  - { id: answer-question,           path: runtime/answer-question }
+  - { id: atomize-text,              path: runtime/atomize-text }
+  - { id: classify-node,             path: runtime/classify-node }
+  - { id: draft-document,            path: runtime/draft-document }
+  - { id: draft-section,             path: runtime/draft-section }
+  - { id: identify-missing-context,  path: runtime/identify-missing-context }
+  - { id: improve-note,              path: runtime/improve-note }
+  - { id: infer-edges,               path: runtime/infer-edges }
+  - { id: plan-draft-outline,        path: runtime/plan-draft-outline }
+  - { id: process-unit,              path: runtime/process-unit }
+  - { id: reconcile-note,            path: runtime/reconcile-note }
+  - { id: select-notes-for-question, path: runtime/select-notes-for-question }
+  - { id: summarize-note,            path: runtime/summarize-note }
+agentTools:
+  - { id: comment-gitlab-issue, path: agent-tools/comment-gitlab-issue.md, kind: write }
+  - { id: create-gitlab-issue,  path: agent-tools/create-gitlab-issue.md,  kind: write }
+  - { id: search-kb,            path: agent-tools/search-kb.md,            kind: read }
+  - { id: trigger-review-code,  path: agent-tools/trigger-review-code.md,  kind: write }
+agentGlobals:
+  - { id: ask-internal, path: agent-globals/ask-internal.md, kind: read }
+  - { id: ask-subagent, path: agent-globals/ask-subagent.md, kind: read }
+  - { id: fetch-url,    path: agent-globals/fetch-url.md,    kind: read }
+  - { id: git-op,       path: agent-globals/git-op.md,       kind: write }
+  - { id: update-file,  path: agent-globals/update-file.md,  kind: write }
+  - { id: web-search,   path: agent-globals/web-search.md,   kind: read }
+
 config:
   - id: rule-orchestration-policy
     path: config/rules/orchestration_policy.md
