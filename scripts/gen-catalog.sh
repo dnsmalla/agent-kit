@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 python3 - <<'PY' > CATALOG.md
-import os
+import os, re
 root = "."
 
 def parse_list(v):
@@ -41,12 +41,17 @@ def desc(path):
     for ln in lines[1:]:
         if ln.strip() == "---": break
         body.append(ln)
-    # crude: find description: value (inline or block scalar)
+    # find description: value (inline or block scalar)
+    # A block-scalar header is `|`/`>` plus optional chomping (-/+) and indent
+    # digit. lstrip("|>") alone left the `-` of `>-` behind, and "-" is truthy,
+    # so every folded description was read as the literal inline value "-" and
+    # its indented lines were never visited.
     out, grab = "", False
     for i, ln in enumerate(body):
         st = ln.strip()
         if st.startswith("description:"):
-            v = st.split(":", 1)[1].strip().lstrip("|>").strip().strip('"').strip("'")
+            raw = st.split(":", 1)[1].strip()
+            v = "" if re.fullmatch(r"[|>][-+]?\d*", raw) else raw.strip('"').strip("'")
             if v: out = v
             else:  # block scalar — take following indented lines
                 for nxt in body[i+1:]:
