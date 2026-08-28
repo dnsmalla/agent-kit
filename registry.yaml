@@ -1,17 +1,5 @@
 registryVersion: 3.0.0
 skills:
-  - id: add-code
-    family: scaffold
-    path: skills/add-code
-    tools: [agents]
-    stacks: []
-    version: 1.0.0
-  - id: add-feature
-    family: scaffold
-    path: skills/add-feature
-    tools: [agents]
-    stacks: []
-    version: 1.0.0
   - id: assist-plan
     family: process
     path: skills/assist-plan
@@ -30,36 +18,6 @@ skills:
     tools: []
     stacks: []
     version: 1.0.0
-  - id: configure-app-settings
-    family: scaffold
-    path: skills/configure-app-settings
-    tools: [agents]
-    stacks: []
-    version: 1.0.0
-  - id: configure-auth
-    family: scaffold
-    path: skills/configure-auth
-    tools: [agents]
-    stacks: []
-    version: 1.0.0
-  - id: configure-backend
-    family: scaffold
-    path: skills/configure-backend
-    tools: [agents]
-    stacks: []
-    version: 1.0.0
-  - id: configure-database
-    family: scaffold
-    path: skills/configure-database
-    tools: [agents]
-    stacks: []
-    version: 1.0.0
-  - id: deploy-prod
-    family: scaffold
-    path: skills/deploy-prod
-    tools: [agents]
-    stacks: []
-    version: 1.0.0
   - id: dispatching-parallel-agents
     family: process
     path: skills/dispatching-parallel-agents
@@ -71,12 +29,6 @@ skills:
     path: skills/docstrings
     tools: [claude, cursor, codex, agents, gemini]
     stacks: [python]
-    version: 1.0.0
-  - id: documentation
-    family: scaffold
-    path: skills/documentation
-    tools: [agents]
-    stacks: []
     version: 1.0.0
   - id: error-handling
     family: domain
@@ -100,12 +52,6 @@ skills:
     family: process
     path: skills/executing-plans
     tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: feature-slices
-    family: scaffold
-    path: skills/feature-slices
-    tools: [agents]
     stacks: []
     version: 1.0.0
   - id: finishing-a-development-branch
@@ -144,24 +90,6 @@ skills:
     tools: []
     stacks: []
     version: 0.1.0
-  - id: mirror-web-to-native
-    family: scaffold
-    path: skills/mirror-web-to-native
-    tools: [agents]
-    stacks: []
-    version: 1.0.0
-  - id: model-api-contract
-    family: scaffold
-    path: skills/model-api-contract
-    tools: [agents]
-    stacks: []
-    version: 1.0.0
-  - id: new-app-bootstrap
-    family: scaffold
-    path: skills/new-app-bootstrap
-    tools: [agents]
-    stacks: []
-    version: 1.0.0
   - id: optimization-advisor
     family: domain
     path: skills/optimization-advisor
@@ -216,12 +144,6 @@ skills:
     tools: []
     stacks: []
     version: 1.0.0
-  - id: structure-setup
-    family: scaffold
-    path: skills/structure-setup
-    tools: [agents]
-    stacks: []
-    version: 1.0.0
   - id: subagent-driven-development
     family: process
     path: skills/subagent-driven-development
@@ -245,18 +167,6 @@ skills:
     path: skills/type-hints
     tools: [claude, cursor, codex, agents, gemini]
     stacks: [python]
-    version: 1.0.0
-  - id: upgrade-system
-    family: scaffold
-    path: skills/upgrade-system
-    tools: [agents]
-    stacks: []
-    version: 1.0.0
-  - id: use-memory
-    family: scaffold
-    path: skills/use-memory
-    tools: [agents]
-    stacks: []
     version: 1.0.0
   - id: using-git-worktrees
     family: process
