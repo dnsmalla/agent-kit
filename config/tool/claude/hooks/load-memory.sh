@@ -18,7 +18,13 @@ set -u
 
 root="${CLAUDE_PROJECT_DIR:-$PWD}"
 mem="$root/.auto_system/memory"
-gk_cli="$root/.system-controller/submodules/.auto_system_engine/.graph-kit/typescript/dist/src/cli.js"
+gk_cli=""
+for _c in \
+  "$root/.auto_system_engine/.graph-kit/typescript/dist/src/cli.js" \
+  "$root/.system-controller/submodules/.auto_system_engine/.graph-kit/typescript/dist/src/cli.js" \
+  "$root/.auto_system/.graph-kit/typescript/dist/src/cli.js"; do
+  [ -f "$_c" ] && gk_cli="$_c" && break
+done
 
 [ -d "$mem" ] || exit 0
 
@@ -78,7 +84,10 @@ fi
 #     never build here — install/sync own the first build. ---
 if command -v node >/dev/null 2>&1 && [ -f "$gk_cli" ] && [ -d "$root/.graphkit" ]; then
     gk_args=("$root" --out "$root/.graphkit" --code "$root")
-    skills_dir="$root/.system-controller/submodules/.skills/skills"
+    skills_dir=""
+for _d in "$root/.skills/skills" "$root/.system-controller/submodules/.skills/skills"; do
+  [ -d "$_d" ] && skills_dir="$_d" && break
+done
     [ -d "$skills_dir" ] && gk_args+=(--skills "$skills_dir")
     node "$gk_cli" update "${gk_args[@]}" >/dev/null 2>&1 || true
 fi

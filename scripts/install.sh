@@ -211,8 +211,11 @@ for tool in tools:
             total_links += cn
 
 # --- per-tool config: whole-dir commands/agents + settings file -------------
-# config/tool/<tool>/{commands,agents} are linked as a single dir each (these are
-# not stack-filtered, matching env_setting); settings.json is a file link.
+# config/tool/<tool>/{commands,agents,prompts,hooks} are linked as a single dir
+# each (not stack-filtered, matching env_setting); settings.json is a file link.
+# settings.json hook commands reference the HOST tool dir (e.g.
+# ${CLAUDE_PROJECT_DIR}/.claude/hooks/...), so they resolve in any install
+# layout — root kit, system-controller bundle, or llm-ide project install.
 def _relink(src, link):
     rel = os.path.relpath(src, os.path.dirname(link))
     if os.path.lexists(link) and not os.path.islink(link) and not force:
@@ -236,7 +239,7 @@ for tool in tools:
     destbase = os.path.join(target, base)
     if not dry:
         os.makedirs(destbase, exist_ok=True)
-    for item in ("commands", "agents", "prompts"):  # whole-dir symlinks
+    for item in ("commands", "agents", "prompts", "hooks"):  # whole-dir symlinks
         src = os.path.join(tdir, item)
         if os.path.isdir(src) and _relink(src, os.path.join(destbase, item)):
             total_links += 1
