@@ -39,8 +39,17 @@ maintain its own skills — it pulls the family its runtime understands from thi
 | **Managed by the System Controller** (`auto_sys/*`, `.system-controller/`) | This repo, wired in as the `.skills` submodule + `install.sh` during setup. See [docs/CENTRALIZATION_PLAN.md](docs/CENTRALIZATION_PLAN.md) for the migration that makes `environment-settings`/`auto-system` consume from here instead of shipping their own copies. |
 
 This repo is the canonical home for **every** skill: GRID domain skills, the workflow skills
-tracking [obra/superpowers](https://github.com/obra/superpowers), the auto-system scaffold
-skills, and the design/process/command/review catalogues. `system-controller` already
+tracking [obra/superpowers](https://github.com/obra/superpowers), `grilling` from
+[mattpocock/skills](https://github.com/mattpocock/skills) (MIT), the auto-system scaffold
+skills, and the design/process/command/review catalogues.
+
+**Mirrored skills are verbatim copies.** `brainstorming`, `writing-plans`,
+`executing-plans`, `subagent-driven-development` and `grilling` are byte-for-byte
+copies of their upstreams so a refresh is a clean re-pull and any drift shows up as a
+diff. Adapt them at the consumer instead: LLM-IDE, for example, injects them into its
+planning modes with a bindings block that redirects file writes to its `save-plan`
+tool (see `extension/llm_agent/runtime/plan-pipeline.mjs` there). Do not edit these
+five in place. `system-controller` already
 consumes this repo as a pinned submodule; see the plan above for remaining consumers.
 
 ## Install in any project (the central way)
@@ -133,6 +142,8 @@ Skills activate automatically when Claude detects a matching context. You can al
 | Skill | Trigger | What It Does |
 |-------|---------|--------------|
 | [brainstorming](./skills/brainstorming/) | Before building features | Explore intent, requirements, and design before implementation |
+| [grilling](./skills/grilling/) | Stress-testing a stated plan | Interrogate a design tree in rounds until nothing is silently assumed |
+| [assist-plan](./skills/assist-plan/) | "Grill me", "plan this with me" | The grilling-first planning pipeline: grill → write plan → save → execute |
 | [writing-plans](./skills/writing-plans/) | Multi-step tasks | Design implementation plans with dependencies and checkpoints |
 | [executing-plans](./skills/executing-plans/) | After writing a plan | Follow a plan step-by-step with progress tracking |
 | [plan-structure-index](./skills/plan-structure-index/) | Plans/structure changed | Maintain the folder/file/function indexes + plan registry that ground planning |

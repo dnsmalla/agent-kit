@@ -66,6 +66,12 @@ skills:
     tools: []
     stacks: []
     version: 1.0.0
+  - id: grilling
+    family: process
+    path: skills/grilling
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
   - id: gurobi-params
     family: domain
     path: skills/gurobi-params
