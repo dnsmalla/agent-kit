@@ -1,0 +1,5 @@
+{
+  "event": "SessionStart",
+  "command": "echo 'session started'",
+  "description": "illustrative example of the new named hooks/<name>/hook.json convention"
+}

@@ -230,6 +230,12 @@ agentGlobals:
   - { id: git-op,       path: agent-globals/git-op.md,       kind: write }
   - { id: update-file,  path: agent-globals/update-file.md,  kind: write }
   - { id: web-search,   path: agent-globals/web-search.md,   kind: read }
+agents:
+  - { id: reviewer, path: agents/reviewer.md }
+commands:
+  - { id: ship-it, path: commands/ship-it.md }
+templates:
+  - { id: incident-report, path: templates/incident-report.md }
 
 config:
   - id: rule-orchestration-policy
