@@ -2,7 +2,7 @@
 
 > Auto-generated from `registry.yaml` + each `SKILL.md` by `scripts/gen-catalog.sh`. Do not hand-edit.
 
-**34 skills.** `tools` = which consumers get it via `install.sh`; `[]` stacks = always eligible.
+**35 skills.** `tools` = which consumers get it via `install.sh`; `[]` stacks = always eligible.
 
 ## domain
 
@@ -14,6 +14,7 @@
 | `excel-io` | claude, cursor, codex, agents, gemini | python | Use when reading or writing Excel files from Python (pandas + openpyxl), especially with Japanese text or encodings (UTF-8, CP932) or multi-… |
 | `grid-pptx` | — | all | Create GRID-branded PowerPoint presentations: (1) new decks from scratch, (2) converting existing .pptx to GRID format. Trigger on: user ask… |
 | `gurobi-params` | claude, cursor, codex, agents, gemini | python | Use when configuring or tuning Gurobi solver parameters — TimeLimit, MIPGap, Threads, IIS computation — e.g. the solver is slow, hits its ti… |
+| `html-slides` | claude, cursor, codex, agents, gemini | all | Use when asked to build, change, or extend a slide deck, presentation, talk, pitch, or design review as a web page — "make slides", "スライドを作っ… |
 | `iis-summarization` | — | all | Diagnose an infeasible Gurobi .lp / .mps / .ilp model and produce a plain-language report (English or Japanese) naming constraints that conf… |
 | `lp-compare` | — | all | Compare two LP (Linear Programming) files to find differences in objectives and constraints. Trigger on: "compare these LP files", "diff the… |
 | `math-olympiad` | — | all | Solve competition math problems (IMO, Putnam, USAMO, AIME) with adversarial verification. Activates when asked to 'solve this IMO problem', … |

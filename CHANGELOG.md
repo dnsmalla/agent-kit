@@ -16,6 +16,20 @@ commit the updated lock. Check this file first for `BREAKING` entries.
 ## [Unreleased]
 
 ### Added
+- `html-slides` (domain, v1.1.1) — build a presentation as one self-contained
+  HTML file from a frozen design system: a 1280×720 stage, designed light and
+  dark palettes, slide sorter, runtime language switching, a print path to PDF,
+  and `.pptx` conversion in both directions. Vendored from the upstream
+  html-slides 1.1.1 distribution (MIT); local deviations are listed in
+  `skills/html-slides/PROVENANCE.md`. All of them come from one cause: upstream
+  hardcoded `~/.claude/skills/html-slides`, which does not exist on a
+  marketplace-plugin install — this repo's primary route — so the skill folder
+  is now located by searching for its own template, newest match first (a plugin
+  cache keeps old versions side by side) and hard-failing when nothing matches.
+- `/slides` command (`commands/slides.md`, linked into
+  `config/tool/claude/commands/` so installer hosts get it too) — routes a
+  topic, a deck to edit, an image, or a `.pptx` to the `html-slides` skill and
+  requires a quoted `checkFit()` result before the deck is called done.
 - `plan-structure-index` and `plan-director` (process) — maintain a plan
   structure index (folder/file/function indexes + plan registry) and
   consolidate collected plans into one hierarchical, line-limited master

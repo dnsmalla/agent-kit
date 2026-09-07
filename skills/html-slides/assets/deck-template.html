@@ -1,0 +1,2675 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REPLACE — Deck Title</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Caveat:wght@500;700&family=Yomogi&display=swap">
+<style>
+/* ============================================================
+   LLM-IDE DECK — GLOBAL DESIGN SYSTEM
+   Every slide inherits from this. No per-slide styling.
+   ============================================================ */
+
+/* ---- LIGHT PALETTE (the base; every token declared here) ----
+   Dark is an override further down. Both are designed, not
+   inverted: the cyan/green/amber that read well on a dark ground
+   fall to ~1.7:1 on white, so light gets its own darker steps. */
+:root{
+  --page:       #eceef6;   /* area around the stage      */
+  --ink:        #ffffff;   /* stage ground               */
+  --surface-1:  #f6f7fb;   /* card                       */
+  --surface-2:  #eef1f8;   /* nested chip                */
+  --line:       #dfe4ef;   /* hairline                   */
+  --line-soft:  #ebeef5;
+
+  --fg:         #101828;   /* primary text               */
+  --fg-2:       #4a5568;   /* secondary text             */
+  --fg-3:       #737f94;   /* muted / captions           */
+
+  --accent:     #4f6bff;   /* solid fills — stays saturated */
+  --accent-2:   #0e7490;   /* text + SVG strokes (5.2:1 on ground) */
+  --ok:         #047857;
+  --warn:       #b45309;
+
+  --accent-wash: rgba(79,107,255,.09);
+  --accent-line: rgba(79,107,255,.30);
+  --ok-wash:     rgba(4,120,87,.10);
+  --ok-line:     rgba(4,120,87,.28);
+  --warn-wash:   rgba(180,83,9,.10);
+
+  --grad-a:      #4257e8;  /* filled accent card gradient */
+  --grad-b:      #5a3fd0;
+
+  /* Code stays a dark 'terminal island' in BOTH themes — a
+     deliberate single-look element, so these are never overridden. */
+  /* Brand furniture, from template.pptx slideMaster1 */
+  --brand-ink:    #1d2749;   /* theme tx2 — footer copyright   */
+  --brand-alert:  #c00000;   /* CONFIDENTIAL rule + label      */
+  --brand-accent: #e2622c;   /* the one word carried in the tagline */
+  --logo-filter:  none;      /* logo ships navy for light      */
+
+  --code-bg:   #0f1626;
+  --code-fg:   #7dd3fc;
+  --code-line: #223049;
+
+  --region-fill:  rgba(16,24,40,.02);
+  --glow:         rgba(79,107,255,.10);
+  --stage-shadow: 0 18px 50px -18px rgba(16,24,40,.20);
+
+  /* diagram strokes need more contrast than --line: a .d-box sits on the
+     .diagram card, one surface step away, so a hairline disappears */
+  --d-stroke:     #c3ccdd;
+
+  /* ---- Type scale (stage px — fixed, never fluid) ------ */
+  --fs-eyebrow: 13px;
+  --fs-display: 68px;   /* cover title      */
+  --fs-h1:      40px;   /* slide title      */
+  --fs-h2:      20px;   /* block heading    */
+  --fs-h3:      16px;   /* card title       */
+  --fs-lead:    19px;   /* slide subtitle   */
+  --fs-body:    15px;   /* body / bullets   */
+  --fs-small:   13.5px; /* card text        */
+  --fs-micro:   12px;   /* captions, table  */
+
+  --lh-tight:   1.15;
+  --lh-snug:    1.4;
+  --lh-body:    1.62;
+
+  /* ---- Spacing scale ---------------------------------- */
+  --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
+  --s5: 20px; --s6: 24px; --s7: 32px; --s8: 40px;
+
+  /* ---- Stage geometry (single source of truth) -------- */
+  --stage-w: 1280px;
+  --stage-h: 720px;
+  --pad-x:   56px;
+  --pad-t:   44px;
+  --pad-b:   40px;
+  --head-h:  124px;   /* fixed: guarantees identical body area */
+  --head-gap: 16px;   /* +6px of body height; two internals slides sat 4px over */
+
+  --radius:   12px;
+  --radius-sm: 9px;
+
+  --font: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+/* ---- DARK PALETTE ----
+   Declared twice on purpose. The media query covers the default
+   "system" state (no data-theme attribute is set); the attribute
+   rule lets the toggle win over the OS in either direction.
+   Only tokens are redefined — never component rules. */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --page:       #070b13;
+    --ink:        #0b1220;
+    --surface-1:  #131b2b;
+    --surface-2:  #1b2537;
+    --line:       #27334a;
+    --line-soft:  #1e293c;
+    --code-bg:    #060b16;   /* the island needs to stay darker than --ink */
+
+    --fg:         #eef3fa;
+    --fg-2:       #9fb0c6;
+    --fg-3:       #6b7c95;
+
+    --accent:     #4f6bff;
+    --accent-2:   #22d3ee;
+    --ok:         #34d399;
+    --warn:       #fbbf24;
+
+    --accent-wash: rgba(79,107,255,.12);
+    --accent-line: rgba(79,107,255,.38);
+    --ok-wash:     rgba(52,211,153,.10);
+    --ok-line:     rgba(52,211,153,.28);
+    --warn-wash:   rgba(251,191,36,.12);
+
+    --grad-a:      #3f56e0;
+    --grad-b:      #4f3fd0;
+
+    --brand-ink:    #7d8aa3;
+    --brand-alert:  #f87171;   /* #c00000 is only 2.6:1 on the dark ground */
+    --brand-accent: #f07a44;   /* lifted a step to hold up on the dark ground */
+    --logo-filter:  brightness(0) invert(1) opacity(.72);
+
+    --region-fill:  rgba(255,255,255,.018);
+    --glow:         rgba(79,107,255,.12);
+    --stage-shadow: 0 30px 80px -20px rgba(0,0,0,.7);
+    --d-stroke:     #46557a;
+  }
+}
+
+:root[data-theme="dark"]{
+  --page:       #070b13;
+  --ink:        #0b1220;
+  --surface-1:  #131b2b;
+  --surface-2:  #1b2537;
+  --line:       #27334a;
+  --line-soft:  #1e293c;
+  --code-bg:    #060b16;   /* the island needs to stay darker than --ink */
+
+  --fg:         #eef3fa;
+  --fg-2:       #9fb0c6;
+  --fg-3:       #6b7c95;
+
+  --accent:     #4f6bff;
+  --accent-2:   #22d3ee;
+  --ok:         #34d399;
+  --warn:       #fbbf24;
+
+  --accent-wash: rgba(79,107,255,.12);
+  --accent-line: rgba(79,107,255,.38);
+  --ok-wash:     rgba(52,211,153,.10);
+  --ok-line:     rgba(52,211,153,.28);
+  --warn-wash:   rgba(251,191,36,.12);
+
+  --grad-a:      #3f56e0;
+  --grad-b:      #4f3fd0;
+
+  --brand-ink:  #7d8aa3;
+  --brand-alert:  #f87171;   /* #c00000 is only 2.6:1 on the dark ground */
+  --brand-accent: #f07a44;   /* lifted a step to hold up on the dark ground */
+  --logo-filter:  brightness(0) invert(1) opacity(.72);
+
+  --region-fill:  rgba(255,255,255,.018);
+  --glow:         rgba(79,107,255,.12);
+  --stage-shadow: 0 30px 80px -20px rgba(0,0,0,.7);
+  --d-stroke:     #46557a;
+}
+
+*,*::before,*::after{ box-sizing:border-box; }
+
+html,body{
+  margin:0; height:100%;
+  background:var(--page);
+  color:var(--fg);
+  font-family:var(--font);
+  overflow:hidden;
+}
+
+/* ============================================================
+   CHROME — fixed bars outside the stage
+   ============================================================ */
+.chrome-top,.chrome-bottom{
+  position:fixed; left:0; right:0; z-index:50;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 var(--s6);
+  background:var(--page);
+  border-color:var(--line-soft);
+  border-style:solid; border-width:0;
+}
+.chrome-top{ top:0; height:44px; border-bottom-width:1px; }
+.chrome-bottom{ bottom:0; height:48px; border-top-width:1px; }
+
+.chrome-left{ display:flex; align-items:center; gap:14px; }
+.chrome-clock{
+  display:flex; align-items:center; gap:6px;
+  font-family:var(--mono); font-size:12px; font-weight:600;
+  color:var(--fg-2); font-variant-numeric:tabular-nums;
+  letter-spacing:.02em; user-select:none;
+}
+.chrome-clock svg{ width:13px; height:13px; color:var(--fg-3); }
+.lights{ display:flex; gap:7px; }
+.lights i{ width:11px; height:11px; border-radius:50%; display:block; }
+.lights i:nth-child(1){ background:#ff5f56; }
+.lights i:nth-child(2){ background:#ffbd2e; }
+.lights i:nth-child(3){ background:#27c93f; }
+
+.chrome-label{
+  font-family:var(--mono); font-size:var(--fs-micro);
+  color:var(--fg-3); letter-spacing:.04em;
+}
+.chrome-badge{
+  display:flex; align-items:center; gap:7px;
+  font-size:11px; font-weight:600; color:var(--ok);
+  background:var(--ok-wash);
+  border:1px solid var(--ok-line);
+  padding:4px 11px; border-radius:99px;
+}
+.chrome-badge b{ width:6px; height:6px; border-radius:50%; background:var(--ok); }
+
+.chrome-right{ display:flex; align-items:center; gap:var(--s3); }
+.theme-toggle{
+  display:grid; place-items:center;
+  width:30px; height:30px; padding:0;
+  background:transparent; border:1px solid var(--line);
+  border-radius:8px; color:var(--fg-2);
+  cursor:pointer; transition:.18s;
+}
+.theme-toggle svg{ width:15px; height:15px; }
+.lang-toggle{
+  height:30px; padding:0 10px;
+  background:transparent; border:1px solid var(--line);
+  border-radius:8px; color:var(--fg-2);
+  font-family:var(--font); font-size:11px; font-weight:700;
+  letter-spacing:.04em; cursor:pointer; transition:.18s;
+}
+.lang-toggle:hover{ color:var(--accent-2); border-color:var(--accent-line); }
+.lang-toggle:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.theme-toggle:hover{ color:var(--accent-2); border-color:var(--accent-line); }
+.theme-toggle:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+.counter{ font-family:var(--mono); font-size:var(--fs-micro); color:var(--fg-3); font-weight:600; }
+.counter b{ color:var(--fg); }
+
+.progress{
+  position:absolute; left:0; bottom:-1px; height:2px;
+  background:var(--accent); transition:width .35s ease;
+}
+
+.nav{ display:flex; gap:var(--s2); }
+.nav button{
+  font-family:var(--font); font-size:var(--fs-micro); font-weight:600;
+  color:var(--fg-2); background:var(--surface-1);
+  border:1px solid var(--line); border-radius:7px;
+  padding:7px 14px; cursor:pointer; transition:.18s;
+}
+.nav button:hover:not(:disabled){ color:var(--fg); border-color:var(--accent-line); background:var(--surface-2); }
+.nav button:disabled{ opacity:.35; cursor:not-allowed; }
+.nav button:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+/* ============================================================
+   STAGE — fixed 1280×720, scaled to fit. This is what makes
+   every font size and margin identical on every screen.
+   ============================================================ */
+.viewport{
+  position:fixed; inset:44px 0 48px 0;
+  overflow:hidden;
+}
+.stage{
+  position:relative;
+  width:var(--stage-w); height:var(--stage-h);
+  background:var(--ink);
+  border:1px solid var(--line-soft);
+  border-radius:14px;
+  overflow:hidden;
+  position:absolute; top:0; left:0;
+  transform-origin:top left;   /* centring is done by fit(), not by layout:
+     a grid item taller than its container does not centre predictably,
+     which pushed the stage under the bottom bar and hid ~46px of every slide */
+  box-shadow:var(--stage-shadow);
+}
+
+/* Ambient corner glow — the deck's one recurring motif */
+.stage::after{
+  content:''; position:absolute; top:-160px; right:-160px;
+  width:480px; height:480px; border-radius:50%;
+  background:radial-gradient(circle,var(--glow) 0%,transparent 68%);
+  pointer-events:none;
+}
+
+/* ============================================================
+   SLIDE FURNITURE — brand marks from template.pptx.
+   Rendered ONCE inside .stage, not per slide: every slide has
+   identical geometry, so one overlay serves all 21 and it never
+   animates with the slide transition. Coordinates are the
+   template's own, converted from EMU at 1280x720.
+   ============================================================ */
+.slides{ position:absolute; inset:0; }
+.furniture{ position:absolute; inset:0; pointer-events:none; z-index:5; }
+
+.furniture__confidential{
+  position:absolute;
+  left:1145.8px; top:17.8px; width:126.2px; height:27.3px;
+  display:grid; place-items:center;
+  border:1.33px solid var(--brand-alert);   /* 1pt */
+  border-radius:6px;
+  font-size:10pt; line-height:1;
+  letter-spacing:.06em;
+  color:var(--brand-alert);
+  /* template uses noFill */
+}
+
+.furniture__logo{
+  position:absolute;
+  left:16px; bottom:9px; width:181.4px; height:16.4px;
+}
+.furniture__logo img{
+  width:100%; height:100%; object-fit:contain;
+  display:block; filter:var(--logo-filter);
+}
+
+.furniture__copyright{
+  position:absolute;
+  left:589px; bottom:8px;
+  font-family:Arial, Helvetica, sans-serif;
+  font-size:10pt; font-weight:700; line-height:1;
+  color:var(--brand-ink);
+}
+
+/* ============================================================
+   SLIDE — identical geometry for all
+   ============================================================ */
+.slide{
+  position:absolute; inset:0;
+  padding:var(--pad-t) var(--pad-x) var(--pad-b);
+  display:flex; flex-direction:column;
+  opacity:0; visibility:hidden;
+  transform:translateX(18px);
+  transition:opacity .34s ease, transform .34s ease, visibility .34s;
+}
+.slide.is-active{ opacity:1; visibility:visible; transform:none; }
+.slide.is-past{ transform:translateX(-18px); }
+
+/* --- Header: FIXED height on every content slide --------- */
+.slide__head{
+  height:var(--head-h);
+  margin-bottom:var(--head-gap);
+  padding-right:96px;   /* reserve the CONFIDENTIAL corner */
+  display:flex; flex-direction:column; justify-content:flex-start;
+  flex:0 0 auto;
+}
+.eyebrow{
+  font-family:var(--mono);
+  font-size:var(--fs-eyebrow); font-weight:600;
+  text-transform:uppercase; letter-spacing:.16em;
+  color:var(--accent-2);
+  margin:0 0 var(--s3);
+}
+.slide__title{
+  font-size:var(--fs-h1); font-weight:800;
+  line-height:var(--lh-tight); letter-spacing:-.02em;
+  color:var(--fg); margin:0;
+  text-wrap:balance;
+}
+.slide__lead{
+  font-size:var(--fs-lead); line-height:var(--lh-snug);
+  color:var(--fg-2); margin:var(--s3) 0 0;
+  max-width:74ch;
+}
+
+/* --- Body: the SAME box on every slide ------------------- */
+.slide__body{
+  flex:1 1 auto; min-height:0;
+  display:flex; flex-direction:column; justify-content:center;
+}
+
+/* ============================================================
+   COVER / CLOSING slides
+   ============================================================ */
+.slide--cover{ justify-content:center; }
+.slide--cover .eyebrow{ margin-bottom:var(--s5); }
+.cover__title{
+  font-size:var(--fs-display); font-weight:800;
+  line-height:1.02; letter-spacing:-.035em;
+  margin:0; color:var(--fg);
+}
+.cover__lead{
+  font-size:22px; line-height:var(--lh-snug);
+  color:var(--fg-2); margin:var(--s5) 0 0; max-width:62ch;
+}
+.cover__meta{ display:flex; gap:var(--s3); margin-top:var(--s8); flex-wrap:wrap; }
+
+.pill{
+  display:inline-flex; align-items:center; gap:var(--s2);
+  font-size:var(--fs-small); font-weight:600; color:var(--fg);
+  background:var(--surface-1); border:1px solid var(--line);
+  padding:9px 15px; border-radius:99px;
+}
+.pill svg{ width:16px; height:16px; color:var(--accent-2); }
+.pill--accent{ background:var(--accent-wash); border-color:var(--accent-line); }
+.pill--accent svg{ color:var(--accent); }
+
+/* ============================================================
+   TAGLINE — the company phrase, title slide only.
+   Set in the deck's own type rather than pasted as an image: the
+   navy has to become a light grey on the dark ground, and a PNG
+   cannot. Wide tracking is the whole look, so the trailing letter
+   space is pulled back off the last glyph.
+   ============================================================ */
+.tagline{
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
+  gap:0 1.05em;
+  margin:0 0 var(--s7);
+  font-size:18px; font-weight:700; line-height:1.6;
+  letter-spacing:.34em; text-indent:.34em;
+  text-transform:uppercase; text-align:center;
+  color:var(--brand-ink);
+}
+.tagline span{ margin-right:-.34em; }        /* tracking adds a phantom trailing space */
+
+/* On a title or divider slide it is a masthead: pinned to the top of the
+   stage, so the centred title block below keeps its own optical centre
+   instead of being dragged down by it. 56px clears the CONFIDENTIAL mark. */
+.slide--cover .tagline,
+.slide--section .tagline{
+  position:absolute; left:var(--pad-x); right:var(--pad-x); top:56px;
+  margin:0;
+}
+.tagline .tagline__accent{ color:var(--brand-accent); }
+/* the separators are the same ink as the words in the brand lockup —
+   only their weight is dialled back */
+.tagline i{ font-style:normal; font-weight:400; color:inherit; opacity:.75; }
+html[data-cjk] .tagline{ letter-spacing:.22em; text-indent:.22em; }
+html[data-cjk] .tagline span{ margin-right:-.22em; }
+
+/* ============================================================
+   GRID — the only layout primitive
+   ============================================================ */
+.grid{ display:grid; gap:var(--s5); align-content:center; }
+.grid--2{ grid-template-columns:repeat(2,1fr); }
+.grid--3{ grid-template-columns:repeat(3,1fr); }
+.grid--4{ grid-template-columns:repeat(4,1fr); gap:var(--s4); }
+.grid--5{ grid-template-columns:repeat(5,1fr); gap:var(--s3); }
+.grid--tight{ gap:var(--s3); }
+
+/* Split: text one side, visual the other */
+.split{ display:grid; grid-template-columns:1fr 1fr; gap:var(--s7); align-items:center; }
+.split--wide-left{ grid-template-columns:1.15fr .85fr; }
+.split--wide-right{ grid-template-columns:.85fr 1.15fr; }
+
+/* ============================================================
+   CARD
+   ============================================================ */
+.card{
+  background:var(--surface-1);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:var(--s5);
+  display:flex; flex-direction:column; gap:var(--s3);
+  transition:border-color .2s, transform .2s;
+}
+.card:hover{ border-color:var(--accent-line); transform:translateY(-2px); }
+
+.card--accent{
+  background:linear-gradient(150deg,var(--grad-a) 0%,var(--grad-b) 100%);
+  border-color:transparent;
+}
+.card--accent .card__title,
+.card--accent .card__text,
+.card--accent .checks li{ color:#fff; }
+.card--accent .card__text,
+.card--accent .checks li{ color:rgba(255,255,255,.86); }
+.card--accent:hover{ border-color:transparent; }
+
+.card--plain{ background:transparent; border-color:transparent; padding:0; }
+.card--plain:hover{ transform:none; }
+
+/* Horizontal card — icon beside text. Used by dense grids so
+   three rows always fit the fixed body height. */
+.card--row{
+  flex-direction:row; align-items:flex-start;
+  gap:var(--s3); padding:var(--s4);
+}
+.card--row .card__icon{ width:34px; height:34px; }
+.card--row .card__icon svg{ width:17px; height:17px; }
+.card__body{ display:flex; flex-direction:column; gap:5px; min-width:0; }
+
+.card__icon{
+  width:40px; height:40px; flex:0 0 auto;
+  display:grid; place-items:center;
+  background:var(--accent-wash);
+  border:1px solid var(--accent-line);
+  border-radius:var(--radius-sm);
+  color:var(--accent-2);
+}
+.card__icon svg{ width:20px; height:20px; }
+.card--accent .card__icon{
+  background:rgba(255,255,255,.16); border-color:rgba(255,255,255,.24); color:#fff;
+}
+
+.card__title{
+  font-size:var(--fs-h3); font-weight:700;
+  line-height:var(--lh-snug); color:var(--fg); margin:0;
+}
+.card__kicker{
+  font-size:var(--fs-micro); font-weight:600;
+  text-transform:uppercase; letter-spacing:.1em;
+  color:var(--accent-2); margin:0;
+}
+.card__text{
+  font-size:var(--fs-small); line-height:var(--lh-body);
+  color:var(--fg-2); margin:0;
+}
+.card__head{ display:flex; align-items:center; gap:var(--s3); }
+.card__head .card__title{ margin:0; }
+
+/* ============================================================
+   LISTS
+   ============================================================ */
+.bullets{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--s4); }
+.bullets li{
+  position:relative; padding-left:26px;
+  font-size:var(--fs-body); line-height:var(--lh-body); color:var(--fg-2);
+}
+.bullets li::before{
+  content:''; position:absolute; left:6px; top:.62em;
+  width:6px; height:6px; border-radius:50%;
+  background:var(--accent-2);
+}
+.bullets strong{ color:var(--fg); font-weight:600; }
+.bullets--tight{ gap:10px; }
+
+.checks{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+.checks li{
+  position:relative; padding-left:26px;
+  font-size:var(--fs-small); line-height:var(--lh-body); color:var(--fg-2);
+}
+.checks li::before{
+  content:''; position:absolute; left:4px; top:.42em;
+  width:12px; height:7px;
+  border-left:2px solid currentColor; border-bottom:2px solid currentColor;
+  transform:rotate(-45deg); opacity:.9;
+}
+
+/* Compact stacked list used inside grouped columns */
+.stack{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--s2); }
+.stack li{
+  font-size:var(--fs-small); line-height:1.5; color:var(--fg-2);
+  padding:7px 11px;
+  background:var(--surface-1); border:1px solid var(--line-soft);
+  border-radius:7px;
+}
+.stack li.is-hi{ color:var(--fg); border-color:var(--accent-line); background:var(--accent-wash); font-weight:600; }
+
+.group__title{
+  font-size:var(--fs-h2); font-weight:700; color:var(--fg);
+  margin:0 0 var(--s3);
+}
+.group__title--ok{ color:var(--ok); }
+.group__title--warn{ color:var(--warn); }
+.group__title--accent{ color:var(--accent-2); }
+
+/* ============================================================
+   STATS
+   ============================================================ */
+.stat{
+  background:var(--surface-1); border:1px solid var(--line);
+  border-radius:var(--radius); padding:var(--s5) var(--s4);
+  display:flex; flex-direction:column; gap:var(--s1);
+  align-items:flex-start;
+}
+.stat__value{
+  font-size:34px; font-weight:800; line-height:1;
+  color:var(--accent-2); letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;
+}
+.stat__label{
+  font-size:var(--fs-micro); color:var(--fg-3);
+  text-transform:uppercase; letter-spacing:.08em; font-weight:600;
+}
+
+/* ============================================================
+   TABLE
+   ============================================================ */
+.table{ width:100%; border-collapse:collapse; }
+.table caption{ text-align:left; font-size:var(--fs-micro); color:var(--fg-3); padding-bottom:var(--s3); }
+.table th{
+  text-align:left; font-size:var(--fs-micro); font-weight:700;
+  text-transform:uppercase; letter-spacing:.1em; color:var(--accent-2);
+  padding:0 var(--s4) var(--s3); border-bottom:1px solid var(--line);
+}
+.table td{
+  font-size:var(--fs-small); line-height:1.5; color:var(--fg-2);
+  padding:var(--s4); border-bottom:1px solid var(--line-soft);
+  vertical-align:middle;
+}
+.table tbody tr:last-child td{ border-bottom:0; }
+.table td:first-child{ color:var(--fg); font-weight:600; }
+.table tbody tr:hover td{ background:var(--surface-1); }
+
+/* ============================================================
+   TIMELINE
+   ============================================================ */
+.timeline{ position:relative; padding-top:34px; }
+.timeline__rail{
+  position:absolute; top:14px; left:10%; right:10%;
+  height:2px; border-radius:2px;
+  background:linear-gradient(90deg,var(--accent-line),var(--line),var(--accent-line));
+}
+.timeline__row{ display:grid; grid-template-columns:repeat(5,1fr); gap:var(--s3); }
+.timeline__step{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:var(--s2); }
+.timeline__dot{
+  position:absolute; top:7px;
+  left:calc(var(--i) * 20% + 10% - 8px);
+  width:17px; height:17px; border-radius:50%;
+  background:var(--ink); border:3px solid var(--accent);
+}
+.timeline__num{
+  font-size:var(--fs-h3); font-weight:700; color:var(--accent-2); margin:0;
+}
+.timeline__text{ font-size:var(--fs-small); line-height:1.5; color:var(--fg-2); margin:0; }
+
+/* ============================================================
+   DIAGRAM — inline SVG holder
+   ============================================================ */
+.diagram{
+  background:var(--surface-1);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:var(--s5);
+  display:flex; align-items:center; justify-content:center;
+}
+.diagram--bare{ background:transparent; border:0; padding:0; }
+.diagram--fill{ align-items:stretch; width:100%; }
+.diagram svg{ width:100%; height:auto; display:block; }
+.diagram__caption{
+  font-size:var(--fs-micro); color:var(--fg-3);
+  text-align:center; margin:var(--s3) 0 0;
+}
+
+/* ============================================================
+   SHOT — a raster image on a slide.
+   The last resort, for the pictures no SVG can replace: a photo,
+   a real screenshot shown as evidence, a rendered output. The mat
+   and border matter: a light screenshot dropped straight onto the
+   dark ground has no edge and reads as a hole in the slide.
+   ============================================================ */
+.shot{ display:flex; flex-direction:column; min-width:0; min-height:0; }
+
+/* A full-width shot is the one block that can silently blow the 494px body:
+   its height comes from the image's aspect, not from the layout. Cap it to
+   the budget and let the frame shrink to the picture. */
+.slide__body > .shot{ align-items:center; }
+.slide__body > .shot .shot__frame{ max-width:100%; }
+.slide__body > .shot img{ width:auto; max-width:100%; max-height:454px; }
+.slide__body > .shot:has(.shot__caption) img{ max-height:424px; }
+.slide__body > .shot:has(.shot__bar) img{ max-height:420px; }
+.shot__frame{
+  background:var(--surface-1);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  overflow:hidden; min-height:0;
+  display:flex; flex-direction:column;
+}
+.shot img{ display:block; width:100%; height:auto; min-height:0; object-fit:contain; }
+.shot--bleed .shot__frame{ background:none; border:0; border-radius:0; }
+
+/* optional window chrome, so a bare screenshot reads as an application */
+.shot__bar{
+  display:flex; align-items:center; gap:7px;
+  padding:8px 11px; flex:0 0 auto;
+  background:var(--surface-2); border-bottom:1px solid var(--line);
+}
+.shot__bar i{ width:9px; height:9px; border-radius:50%; display:block; }
+.shot__bar i:nth-child(1){ background:#ff5f56; }
+.shot__bar i:nth-child(2){ background:#ffbd2e; }
+.shot__bar i:nth-child(3){ background:#27c93f; }
+.shot__title{
+  font-family:var(--mono); font-size:11px; color:var(--fg-3);
+  margin-left:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.shot__caption{
+  font-size:var(--fs-micro); color:var(--fg-3);
+  text-align:center; margin:var(--s3) 0 0; flex:0 0 auto;
+}
+
+/* SVG token classes so diagrams follow the palette */
+.d-box{ fill:var(--surface-2); stroke:var(--d-stroke); stroke-width:1.5; }
+.d-box-accent{ fill:var(--accent-wash); stroke:var(--accent-line); stroke-width:1.5; }
+.d-box-solid{ fill:var(--accent); stroke:none; }
+.d-label{ fill:var(--fg); font-family:var(--font); font-size:13px; font-weight:600; }
+.d-sub{ fill:var(--fg-2); font-family:var(--font); font-size:11px; }  /* improved contrast for light theme */
+.d-label-on{ fill:#fff; font-family:var(--font); font-size:13px; font-weight:600; }
+.d-sub-on{ fill:rgba(255,255,255,.8); font-family:var(--font); font-size:11px; }
+.d-flow{ stroke:var(--accent-2); stroke-width:1.75; fill:none; }
+.d-flow-soft{ stroke:var(--fg-2); stroke-opacity:.6; stroke-width:1.5; fill:none; stroke-dasharray:4 4; }  /* better visibility */
+.d-mark{ stroke:var(--fg-2); stroke-width:1.75; fill:none; }   /* a rule or marker, NOT a flow */
+
+/* Diagram axes and coordinates — strong contrast for both themes */
+.d-axis{ stroke:var(--fg-2); stroke-width:1.5; fill:none; }
+.d-axis-label{ fill:var(--fg); font-family:var(--font); font-size:11px; font-weight:600; }
+.d-axis-tick{ stroke:var(--fg-2); stroke-width:1; }
+
+/* Data table elements in diagrams — improved light theme visibility */
+.d-table-header{ fill:var(--accent-wash); stroke:var(--accent-line); stroke-width:1.5; }
+.d-table-row-alt{ fill:var(--surface-2); stroke:var(--line-soft); stroke-width:1; }
+.d-table-row-even{ fill:var(--surface-1); stroke:var(--line-soft); stroke-width:1; }
+.d-table-text{ fill:var(--fg); font-family:var(--font); font-size:11px; }
+
+/* the illegal / failing case in a diagram */
+.d-box-warn{ fill:var(--warn-wash); stroke:var(--warn); stroke-width:1.5; }
+.d-label-warn{ fill:var(--warn); font-family:var(--font); font-size:13px; font-weight:700; }
+.d-flow-warn{ stroke:var(--warn); stroke-width:1.75; fill:none; stroke-dasharray:5 4; }
+/* source text inside a diagram */
+.d-code{ fill:var(--fg); font-family:var(--mono); font-size:11.5px; }
+.d-code-dim{ fill:var(--fg-2); font-family:var(--mono); font-size:11px; }  /* improved contrast */
+
+/* System-map regions */
+.d-region{ fill:var(--region-fill); stroke:var(--line); stroke-width:1.25; stroke-dasharray:5 5; }
+.d-region-label{
+  fill:var(--accent-2); font-family:var(--font);
+  font-size:10.5px; font-weight:700; letter-spacing:.14em;
+}
+.d-chip{ fill:var(--surface-2); stroke:var(--d-stroke); stroke-width:1.25; }
+.d-chip-label{ fill:var(--fg); font-family:var(--font); font-size:11.5px; font-weight:500; }
+.d-label-lg{ fill:#fff; font-family:var(--font); font-size:16px; font-weight:700; letter-spacing:-.01em; }
+
+
+/* ============================================================
+   CHAPTER DIVIDER — opens each menu's run of slides
+   ============================================================ */
+.slide--section{ justify-content:center; }
+.slide--section .slide__head{ height:auto; padding-right:0; margin-bottom:var(--s6); }
+
+.chapter{ display:grid; grid-template-columns:auto 1fr; gap:var(--s7); align-items:center; }
+.chapter__num{
+  font-size:120px; font-weight:800; line-height:.85;
+  letter-spacing:-.05em;
+  color:var(--accent-wash);
+  -webkit-text-stroke:1.5px var(--accent-line);
+  font-variant-numeric:tabular-nums;
+}
+.chapter__body{ min-width:0; }
+.chapter__eyebrow{
+  font-family:var(--mono); font-size:var(--fs-eyebrow); font-weight:600;
+  text-transform:uppercase; letter-spacing:.16em; color:var(--accent-2);
+  margin:0 0 var(--s3);
+}
+.chapter__name{
+  font-size:52px; font-weight:800; line-height:1.05; letter-spacing:-.025em;
+  margin:0; color:var(--fg);
+}
+.chapter__purpose{
+  font-size:var(--fs-lead); line-height:var(--lh-snug);
+  color:var(--fg-2); margin:var(--s4) 0 0; max-width:66ch;
+}
+.chapter__toc{
+  display:flex; flex-wrap:wrap; gap:var(--s2);
+  margin-top:var(--s6); padding-top:var(--s5);
+  border-top:1px solid var(--line);
+}
+.chapter__toc span{
+  font-size:var(--fs-micro); color:var(--fg-3);
+  border:1px solid var(--line); border-radius:99px;
+  padding:5px 11px;
+}
+
+
+/* ============================================================
+   STORY CONTENTS — the agenda, grouped by narrative stage
+   ============================================================ */
+.story{ display:flex; flex-direction:column; gap:13px; }
+.story__stage{ display:grid; grid-template-columns:112px 1fr; gap:16px; align-items:center; }
+.story__label{
+  font-family:var(--mono); font-size:var(--fs-micro); font-weight:700;
+  text-transform:uppercase; letter-spacing:.14em;
+  color:var(--accent-2); margin:0; text-align:right;
+}
+.story__row{ display:flex; gap:10px; flex-wrap:wrap; }
+.story__row .tile{
+  flex:0 0 auto; min-width:186px;
+  flex-direction:row; align-items:center; gap:11px;
+  padding:11px 16px 11px 12px;
+}
+.story__row .tile__name{ font-size:14.5px; }
+.story__stage + .story__stage{ border-top:1px solid var(--line-soft); padding-top:13px; }
+
+/* ============================================================
+   SPEC LIST — label/value pairs for "under the hood" slides
+   ============================================================ */
+.spec{ display:grid; grid-template-columns:auto 1fr; gap:9px 18px; align-items:baseline; }
+.spec dt{
+  font-family:var(--mono); font-size:var(--fs-micro); font-weight:600;
+  color:var(--accent-2); text-transform:uppercase; letter-spacing:.08em;
+  white-space:nowrap;
+}
+.spec dd{ margin:0; font-size:var(--fs-small); line-height:1.5; color:var(--fg-2); }
+.spec dd code{ font-family:var(--mono); font-size:.92em; color:var(--fg); }
+
+/* ============================================================
+   WIREFRAME + FLOW SVG TOKENS
+   ============================================================ */
+.wire-chrome{ fill:var(--surface-2); stroke:var(--line); stroke-width:1.25; }
+.wire-pane{ fill:none; stroke:var(--line); stroke-width:1.25; stroke-dasharray:4 4; }
+.wire-fill{ fill:var(--surface-1); stroke:var(--line); stroke-width:1.25; }
+.wire-row{ fill:var(--surface-2); }
+.wire-tab{ fill:none; stroke:var(--line); stroke-width:1; }
+.wire-tab-on{ fill:var(--accent); stroke:none; }
+.wire-label{
+  fill:var(--accent-2); font-family:var(--mono); font-size:9.5px;
+  font-weight:700; letter-spacing:.12em;
+}
+.wire-text{ fill:var(--fg); font-family:var(--font); font-size:11px; font-weight:500; }
+.wire-muted{ fill:var(--fg-3); font-family:var(--font); font-size:10px; }
+.wire-tab-text{ fill:var(--fg-3); font-family:var(--font); font-size:9px; font-weight:600; }
+.wire-tab-text-on{ fill:#fff; font-family:var(--font); font-size:9px; font-weight:600; }
+
+.step-num{
+  fill:var(--accent); font-family:var(--font);
+  font-size:12px; font-weight:800;
+}
+.step-title{ fill:var(--fg); font-family:var(--font); font-size:12.5px; font-weight:600; }
+.step-desc{ fill:var(--fg-2); font-family:var(--font); font-size:11px; }
+.step-rail{ stroke:var(--line); stroke-width:1.5; fill:none; }
+.step-dot{ fill:var(--ink); stroke:var(--accent); stroke-width:2.5; }
+
+
+/* Compact numbered workflow — replaces the tall SVG rail when a slide
+   has to carry the layout diagram and the flow together. */
+.steps{ counter-reset:s; list-style:none; margin:0; padding:0;
+        display:flex; flex-direction:column; gap:7px; }
+.steps li{
+  counter-increment:s; position:relative; padding-left:30px;
+  font-size:var(--fs-small); line-height:1.5; color:var(--fg-2);
+}
+.steps li::before{
+  content:counter(s); position:absolute; left:0; top:1px;
+  width:20px; height:20px; border-radius:50%;
+  background:var(--accent-wash); border:1px solid var(--accent-line);
+  color:var(--accent-2); font-family:var(--mono);
+  font-size:10px; font-weight:700;
+  display:grid; place-items:center;
+}
+.steps li b{ color:var(--fg); font-weight:600; }
+
+.subhead{
+  font-family:var(--mono); font-size:var(--fs-micro); font-weight:700;
+  text-transform:uppercase; letter-spacing:.12em;
+  color:var(--accent-2); margin:0 0 8px;
+}
+.col{ display:flex; flex-direction:column; gap:14px; min-width:0; }
+.chapter-tag{ color:var(--fg-3); }
+
+
+/* ============================================================
+   INTERACTIVE TARGETS
+   Anything that jumps to another slide carries .is-link, so the
+   affordance is consistent and keyboard-reachable everywhere.
+   ============================================================ */
+.is-link{ cursor:pointer; transition:border-color .18s, transform .18s, background .18s; }
+.is-link:hover{ border-color:var(--accent) !important; transform:translateY(-2px); }
+.is-link:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+svg .is-link{ transition:opacity .18s; }
+svg .is-link:hover{ opacity:.72; transform:none; }
+
+/* agenda tiles */
+.agenda{ display:grid; grid-template-columns:repeat(5,1fr); gap:12px; align-content:center; }
+.tile{
+  background:var(--surface-1); border:1px solid var(--line);
+  border-radius:10px; padding:14px 14px 13px;
+  display:flex; flex-direction:column; gap:8px; min-width:0;
+}
+.tile__top{ display:flex; align-items:center; justify-content:space-between; }
+.tile__num{
+  font-family:var(--mono); font-size:10px; font-weight:700;
+  color:var(--accent-2); letter-spacing:.08em;
+}
+.tile__icon{ width:26px; height:26px; display:grid; place-items:center;
+  background:var(--accent-wash); border:1px solid var(--accent-line);
+  border-radius:7px; color:var(--accent-2); }
+.tile__icon svg{ width:14px; height:14px; }
+.tile__name{ font-size:13.5px; font-weight:600; color:var(--fg); margin:0; line-height:1.3; }
+.tile__tag{ font-size:11px; color:var(--fg-3); margin:0; }
+
+/* step flow — titles only, rendered as connected chips */
+.chipflow{ display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
+.chipflow__step{
+  display:inline-flex; align-items:center; gap:7px;
+  background:var(--surface-1); border:1px solid var(--line);
+  border-radius:99px; padding:6px 12px 6px 7px;
+  font-size:var(--fs-small); color:var(--fg);
+}
+.chipflow__n{
+  width:18px; height:18px; flex:0 0 auto; border-radius:50%;
+  background:var(--accent-wash); border:1px solid var(--accent-line);
+  color:var(--accent-2); font-family:var(--mono);
+  font-size:9.5px; font-weight:700; display:grid; place-items:center;
+}
+.chipflow__arrow{ color:var(--accent-2); font-size:13px; opacity:.7; }
+
+/* back button */
+.back-btn{ display:none; }
+.back-btn.is-on{ display:inline-flex; align-items:center; gap:6px; }
+
+
+/* ============================================================
+   REVEAL BLOCK
+   Replaces a wall of label+prose with a tile grid plus one fixed
+   detail strip. The strip has reserved height, so selecting a
+   tile never shifts the layout. Every detail is still on the
+   slide — it is just not all shouted at once.
+   ============================================================ */
+.reveal{ display:flex; flex-direction:column; gap:10px; min-height:0; }
+.reveal__grid{ display:grid; gap:8px; }
+.reveal__grid--3{ grid-template-columns:repeat(3,1fr); }
+.reveal__grid--4{ grid-template-columns:repeat(4,1fr); }
+.reveal__grid--5{ grid-template-columns:repeat(5,1fr); }
+
+.reveal__tile{
+  background:var(--surface-1); border:1px solid var(--line);
+  border-radius:9px; padding:10px 11px 9px;
+  display:flex; flex-direction:column; gap:7px;
+  cursor:pointer; min-width:0;
+  transition:border-color .18s, background .18s, transform .18s;
+}
+.reveal__tile:hover{ border-color:var(--accent-line); transform:translateY(-1px); }
+.reveal__tile:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.reveal__tile.is-on{ border-color:var(--accent); background:var(--accent-wash); }
+
+.reveal__ico{
+  width:26px; height:26px; flex:0 0 auto; display:grid; place-items:center;
+  background:var(--accent-wash); border:1px solid var(--accent-line);
+  border-radius:7px; color:var(--accent-2);
+}
+.reveal__ico svg{ width:14px; height:14px; }
+.reveal__tile.is-on .reveal__ico{ background:var(--accent); border-color:var(--accent); color:#fff; }
+
+.reveal__label{
+  font-size:13px; font-weight:600; color:var(--fg);
+  line-height:1.35; margin:0; overflow-wrap:anywhere;
+}
+.reveal__key{
+  font-family:var(--mono); font-size:10.5px; font-weight:700;
+  letter-spacing:.08em; color:var(--accent-2); margin:0;
+}
+
+.reveal__detail{
+  /* two lines of --fs-small plus padding measures 68px. Reserving one line
+     (56px) meant a two-line detail grew the strip and shunted the centred
+     body on every click; at 68 the common 1-and-2-line mix never moves. */
+  min-height:68px; display:flex; align-items:flex-start; gap:11px;
+  background:var(--surface-1); border:1px solid var(--line);
+  border-left:3px solid var(--accent);
+  border-radius:9px; padding:12px 14px;
+}
+.reveal__detail svg{ width:16px; height:16px; color:var(--accent-2); flex:0 0 auto; margin-top:2px; }
+.reveal__detail p{ margin:0; font-size:var(--fs-small); line-height:1.55; color:var(--fg-2); }
+.reveal__detail strong{ color:var(--fg); }
+.reveal__hint{ color:var(--fg-3) !important; }
+html[data-cjk] .reveal__detail p{ line-height:1.5; }
+
+
+/* ============================================================
+   SKETCH LAYER
+   Hand-drawn primer drawings. Strokes are generated with a
+   seeded jitter so they look drawn but never change between
+   renders. Lettering uses a handwriting face — Caveat for Latin,
+   Yomogi for Japanese, which the deck switches to automatically.
+   ============================================================ */
+.sk{ fill:none; stroke:var(--fg); stroke-width:2.1;
+     stroke-linecap:round; stroke-linejoin:round; opacity:.9; }
+.sk--faint{ opacity:.3; stroke-width:1.5; }
+.sk--accent{ stroke:var(--accent); }
+.sk--soft{ stroke:var(--fg-3); stroke-width:1.6; opacity:.6; }
+.sk-wash{ fill:var(--accent-wash); stroke:none; }
+
+.sk-label{
+  font-family:'Caveat','Yomogi',cursive; font-weight:700;
+  font-size:30px; fill:var(--fg); letter-spacing:.01em;
+}
+.sk-sub{
+  font-family:'Caveat','Yomogi',cursive; font-weight:500;
+  font-size:22px; fill:var(--fg-2);
+}
+.sk-tiny{
+  font-family:'Caveat','Yomogi',cursive; font-weight:500;
+  font-size:18px; fill:var(--fg-3);
+}
+/* lettering that belongs to an accent stroke — the one call-out on a sketch */
+.sk-label-accent{ fill:var(--accent-2); }
+.sk-sub-accent{ fill:var(--accent-2); }
+html[data-cjk] .sk-label{ font-size:25px; }
+html[data-cjk] .sk-sub{ font-size:18px; }
+html[data-cjk] .sk-tiny{ font-size:15px; }
+
+
+/* ============================================================
+   HERO — the opening slide
+   ============================================================ */
+.hero{ display:flex; flex-direction:column; gap:20px; }
+.hero__sig{ display:flex; flex-direction:column; align-items:flex-start; gap:2px; }
+.sig{
+  font-family:'Caveat','Yomogi',cursive; font-weight:700;
+  font-size:40px; line-height:1; color:var(--fg);
+}
+.sig-rule{ width:170px; height:14px; display:block; }
+.sig-role{
+  font-family:var(--mono); font-size:var(--fs-micro);
+  letter-spacing:.14em; text-transform:uppercase; color:var(--fg-3);
+  margin:6px 0 0;
+}
+
+
+/* ============================================================
+   SLIDE SORTER
+   A grid of every slide. Tiles are live clones of the rendered
+   slides scaled down, so a thumbnail can never drift from what
+   it represents — no separate preview to keep in sync.
+   ============================================================ */
+.ov{
+  position:fixed; inset:44px 0 48px 0; z-index:60;
+  background:var(--page); overflow-y:auto; overflow-x:hidden;
+  display:none; padding:18px 20px 26px;
+}
+.ov.is-open{ display:block; }
+.ov__bar{
+  display:flex; align-items:baseline; justify-content:space-between;
+  gap:16px; margin:0 0 16px;
+}
+.ov__title{ font-size:19px; font-weight:700; color:var(--fg); margin:0; }
+.ov__hint{ font-family:var(--mono); font-size:var(--fs-micro); color:var(--fg-3); margin:0; }
+
+.ov__grid{
+  display:grid; gap:14px;
+  grid-template-columns:repeat(auto-fill, minmax(228px, 1fr));
+}
+.ov-tile{
+  position:relative; padding:0; border:1px solid var(--line);
+  border-radius:9px; overflow:hidden; cursor:pointer;
+  background:var(--ink); aspect-ratio:16/9;
+  transition:border-color .16s, transform .16s;
+}
+.ov-tile:hover{ border-color:var(--accent); transform:translateY(-2px); }
+.ov-tile:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.ov-tile.is-current{ border-color:var(--accent); box-shadow:0 0 0 2px var(--accent-wash); }
+
+/* the clone keeps its authored 1280x720 box and is scaled to fit */
+.ov-tile .slide{
+  position:absolute; top:0; left:0;
+  width:1280px; height:720px;
+  transform-origin:top left;
+  opacity:1 !important; visibility:visible !important;
+  transition:none !important; pointer-events:none;
+}
+.ov-num{
+  position:absolute; right:6px; bottom:5px; z-index:2;
+  font-family:var(--mono); font-size:10px; font-weight:700;
+  color:var(--fg-2); background:var(--page);
+  border:1px solid var(--line); border-radius:5px; padding:1px 6px;
+}
+.ov-tile.is-current .ov-num{ color:#fff; background:var(--accent); border-color:var(--accent); }
+
+/* ============================================================
+   CALLOUT
+   ============================================================ */
+.callout{
+  display:flex; gap:var(--s4); align-items:flex-start;
+  background:var(--accent-wash);
+  border:1px solid var(--accent-line);
+  border-radius:var(--radius);
+  padding:var(--s4) var(--s5);
+  margin-top:var(--s5);
+}
+.callout svg{ width:19px; height:19px; color:var(--accent-2); flex:0 0 auto; margin-top:2px; }
+.callout p{ font-size:var(--fs-small); line-height:var(--lh-body); color:var(--fg-2); margin:0; }
+.callout strong{ color:var(--fg); }
+
+.code{
+  font-family:var(--mono); font-size:var(--fs-micro);
+  color:var(--code-fg); background:var(--code-bg);
+  border:1px solid var(--code-line); border-radius:8px;
+  padding:var(--s3) var(--s4); line-height:1.7;
+  white-space:pre; overflow-x:auto;
+}
+.code--inline{
+  display:inline; padding:2px 6px; white-space:normal;
+}
+
+/* Inline <code> is legal in any prose block — bullets, cards, table cells,
+   callouts, spec values. Without this it inherits the body size in a
+   different family and reads a size too large. */
+.slide code{
+  font-family:var(--mono); font-size:.9em;
+  color:var(--fg); background:var(--surface-2);
+  border:1px solid var(--line-soft); border-radius:5px;
+  padding:1px 5px; white-space:nowrap;
+}
+.card--accent code{ color:#fff; background:rgba(255,255,255,.16); border-color:rgba(255,255,255,.22); }
+.spec dd code{ background:none; border:0; padding:0; }
+pre.code code{ all:unset; }
+
+
+/* ============================================================
+   JAPANESE TYPOGRAPHY
+   Japanese needs a real font stack (system-ui alone is wrong on
+   Windows), sits comfortably at a tighter leading than Latin, and
+   wants proportional kana spacing. Wide tracking that suits Latin
+   small-caps looks broken on kana, so it is dialled back.
+   ============================================================ */
+html[data-cjk] body{ font-feature-settings:"palt" 1; }
+
+/* Each CJK language needs its own stack — system-ui alone picks the wrong
+   face on Windows, and a Japanese stack renders Korean and Chinese badly. */
+html[lang="ja"] body{
+  font-family:'Geist', system-ui, -apple-system,
+              'Hiragino Sans', 'Hiragino Kaku Gothic ProN',
+              'Yu Gothic', 'Noto Sans JP', 'Meiryo', sans-serif;
+}
+html[lang="ko"] body{
+  font-family:'Geist', system-ui, -apple-system,
+              'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+}
+html[lang="zh"] body, html[lang^="zh-"] body{
+  font-family:'Geist', system-ui, -apple-system,
+              'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+}
+html[data-cjk] .spec dd,
+html[data-cjk] .bullets li,
+html[data-cjk] .checks li,
+html[data-cjk] .card__text,
+html[data-cjk] .steps li{ line-height:1.45; }
+
+html[data-cjk] .slide__lead,
+html[data-cjk] .cover__lead{ line-height:1.5; }
+
+/* kana does not want Latin small-caps tracking */
+html[data-cjk] .eyebrow{ letter-spacing:.06em; }
+html[data-cjk] .subhead,
+html[data-cjk] .spec dt,
+html[data-cjk] .card__kicker{ letter-spacing:.03em; }
+html[data-cjk] .chapter__eyebrow{ letter-spacing:.06em; }
+
+/* no-break for the short label columns so they never wrap mid-word */
+html[data-cjk] .spec dt{ word-break:keep-all; }
+
+/* Japanese titles carry more weight per character; ease them down a touch */
+html[data-cjk] .slide__title{ letter-spacing:0; }
+html[data-cjk] .cover__title{ letter-spacing:-.01em; }
+
+@media (prefers-reduced-motion:reduce){
+  .slide,.card,.progress{ transition:none; }
+}
+
+/* ============================================================
+   UTILITY — hidden furniture, optional chrome
+   ============================================================ */
+[hidden]{ display:none !important; }
+
+/* ============================================================
+   PRINT / PDF EXPORT
+   The stage is transform-scaled on screen; for paged media the
+   transform is dropped and every slide becomes its own landscape
+   page at the authored 1280x720 box. Print with background
+   graphics ON, margins "None", scale "Default".
+   ============================================================ */
+@page{ size:1280px 720px; margin:0; }
+
+@media print{
+  html,body{ overflow:visible; height:auto; background:#fff; }
+  .chrome-top,.chrome-bottom,.ov{ display:none !important; }
+
+  .viewport{ position:static; inset:auto; overflow:visible; }
+  .stage{
+    position:static; transform:none !important;
+    width:1280px; height:auto;
+    border:0; border-radius:0; box-shadow:none;
+  }
+  .stage::after{ display:none; }
+
+  /* furniture is drawn once inside the stage on screen; in paged
+     media each page needs its own copy, so it is cloned per slide
+     by the print hook and the original overlay is dropped */
+  .furniture{ display:none; }
+  .slides{ position:static; }
+
+  .slide{
+    position:relative; inset:auto;
+    width:1280px; height:720px;
+    opacity:1 !important; visibility:visible !important;
+    transform:none !important; transition:none !important;
+    break-after:page; page-break-after:always;
+    background:var(--ink);
+    overflow:hidden;
+  }
+  .slide:last-child{ break-after:auto; page-break-after:auto; }
+  .card:hover,.is-link:hover{ transform:none; }
+}
+
+/* ============================================================
+   DECK SETUP WIZARD — optional configuration popup
+   ============================================================ */
+.setup-modal{
+  position:fixed; inset:0; z-index:10000;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(0,0,0,.5); backdrop-filter:blur(2px);
+  font-family:var(--font);
+}
+.setup-modal.hidden{ display:none !important; }
+.setup-form{
+  background:var(--ink); border-radius:var(--radius);
+  box-shadow:0 20px 60px rgba(0,0,0,.3);
+  padding:var(--s8); max-width:500px; width:90%;
+  max-height:90vh; overflow-y:auto;
+}
+.setup-form h2{
+  margin:0 0 var(--s6); font-size:24px; color:var(--fg);
+}
+.setup-form p{
+  margin:0 0 var(--s5); color:var(--fg-2); font-size:14px;
+}
+.setup-field{
+  margin-bottom:var(--s6);
+}
+.setup-field label{
+  display:block; font-size:13px; font-weight:600;
+  color:var(--accent-2); text-transform:uppercase;
+  letter-spacing:.08em; margin-bottom:var(--s2);
+}
+.setup-field input, .setup-field textarea{
+  width:100%; padding:var(--s3) var(--s4);
+  border:1px solid var(--line); border-radius:var(--radius-sm);
+  background:var(--surface-1); color:var(--fg);
+  font-family:var(--font); font-size:14px;
+  box-sizing:border-box;
+}
+.setup-field button{
+  padding:var(--s3) var(--s4);
+  background:var(--surface-2); border:1px solid var(--line);
+  border-radius:var(--radius-sm); color:var(--fg-2);
+  font-family:var(--font); font-size:13px; cursor:pointer;
+  transition:all 150ms;
+  white-space:nowrap;
+}
+.setup-field button:hover{
+  background:var(--line); color:var(--fg);
+}
+.setup-field input:focus, .setup-field textarea:focus{
+  outline:none; border-color:var(--accent-2); box-shadow:0 0 0 2px var(--accent-wash);
+}
+.setup-field textarea{ resize:vertical; min-height:60px; }
+.setup-checkbox{
+  display:flex; gap:var(--s3); align-items:center;
+}
+.setup-checkbox input[type="checkbox"]{
+  width:auto; margin:0; cursor:pointer;
+}
+.setup-buttons{
+  display:flex; gap:var(--s4); margin-top:var(--s7);
+}
+.setup-buttons button{
+  flex:1; padding:var(--s4) var(--s5);
+  border:none; border-radius:var(--radius-sm);
+  font-family:var(--font); font-size:14px; font-weight:600;
+  cursor:pointer; transition:all 200ms;
+}
+.setup-btn-start{
+  background:var(--accent); color:white;
+}
+.setup-btn-start:hover{ opacity:.9; transform:translateY(-1px); }
+.setup-btn-skip{
+  background:var(--surface-2); color:var(--fg);
+}
+.setup-btn-skip:hover{ background:var(--line); }
+</style>
+</head>
+<body>
+
+<!-- Deck Setup Wizard (optional configuration) -->
+<div class="setup-modal" id="setupModal">
+  <div class="setup-form">
+    <h2>📋 Deck Setup</h2>
+    <p style="margin-bottom:var(--s7);">Configure your presentation (paths required, branding optional)</p>
+
+    <!-- FILES SECTION -->
+    <div style="border-bottom:1px solid var(--line); padding-bottom:var(--s6); margin-bottom:var(--s6);">
+      <h3 style="margin:0 0 var(--s4); font-size:14px; color:var(--fg); text-transform:uppercase; letter-spacing:.08em;">📁 Files</h3>
+
+      <div class="setup-field">
+        <label>Source Data File</label>
+        <div style="display:flex; gap:var(--s2);">
+          <input type="text" id="setupDataPath" placeholder="/path/to/document.pdf" style="flex:1;">
+          <button onclick="selectDataFile()" style="padding:var(--s3) var(--s4); background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius-sm); color:var(--fg-2); cursor:pointer; white-space:nowrap;">Browse</button>
+        </div>
+        <div style="font-size:12px; color:var(--fg-3); margin-top:var(--s2);">Required: PDF, document, or image file to process</div>
+      </div>
+
+      <div class="setup-field">
+        <label>Output Path (defaults to data folder)</label>
+        <div style="display:flex; gap:var(--s2);">
+          <input type="text" id="setupOutputPath" placeholder="/path/to/output/deck.html" style="flex:1;">
+          <button onclick="selectOutputPath()" style="padding:var(--s3) var(--s4); background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius-sm); color:var(--fg-2); cursor:pointer; white-space:nowrap;">Browse</button>
+        </div>
+        <div style="font-size:12px; color:var(--fg-3); margin-top:var(--s2);" id="outputPathHint">Output will be generated in the same folder as source data if left blank</div>
+      </div>
+    </div>
+
+    <!-- BRANDING SECTION -->
+    <div style="border-bottom:1px solid var(--line); padding-bottom:var(--s6); margin-bottom:var(--s6);">
+      <h3 style="margin:0 0 var(--s4); font-size:14px; color:var(--fg); text-transform:uppercase; letter-spacing:.08em;">🎨 Branding</h3>
+
+      <div class="setup-field">
+        <label>Organization Name</label>
+        <input type="text" id="setupLabel" placeholder="e.g., GRID, Acme Corp">
+      </div>
+
+      <div class="setup-field">
+        <label>Badge Label</label>
+        <input type="text" id="setupBadge" placeholder="e.g., Execution Report, Draft, Approved">
+      </div>
+
+      <div class="setup-field">
+        <label>Company Tagline (separate with +)</label>
+        <input type="text" id="setupTagline" placeholder="e.g., Power + Efficiency + Optimization">
+      </div>
+
+      <div class="setup-field">
+        <label>Accent Word in Tagline</label>
+        <input type="text" id="setupTaglineAccent" placeholder="e.g., Efficiency">
+      </div>
+
+      <div class="setup-field">
+        <label>Copyright Notice</label>
+        <input type="text" id="setupCopyright" placeholder="e.g., © 2026 Your Company">
+      </div>
+
+      <div class="setup-field setup-checkbox">
+        <input type="checkbox" id="setupConfidential">
+        <label for="setupConfidential" style="margin:0;">Mark as CONFIDENTIAL (red corner badge)</label>
+      </div>
+    </div>
+
+    <div class="setup-buttons">
+      <button class="setup-btn-start" onclick="applySetup()">✓ Create Deck</button>
+      <button class="setup-btn-skip" onclick="skipSetup()">Skip Setup</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden file inputs for path selection -->
+<input type="file" id="dataFileInput" accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg" style="display:none;">
+<input type="file" id="outputFileInput" nwsaveas="deck.html" style="display:none;">
+
+<script>
+/* Setup wizard — applies user configuration to DECK object */
+
+function selectDataFile(){
+  const input = document.getElementById('dataFileInput');
+  input.click();
+  input.onchange = function(e){
+    if(e.target.files[0]){
+      const path = e.target.files[0].name;
+      document.getElementById('setupDataPath').value = path;
+      // Auto-populate output path if empty
+      if(!document.getElementById('setupOutputPath').value){
+        autoPopulateOutputPath(path);
+      }
+    }
+  };
+}
+
+function selectOutputPath(){
+  const input = document.getElementById('outputFileInput');
+  input.click();
+  input.onchange = function(e){
+    if(e.target.files[0]){
+      const path = e.target.files[0].name;
+      document.getElementById('setupOutputPath').value = path;
+    }
+  };
+}
+
+function autoPopulateOutputPath(dataPath){
+  // Extract directory from data path and suggest output filename
+  const parts = dataPath.split(/[\/\\]/);
+  const filename = parts[parts.length - 1];
+  const baseName = filename.replace(/\.[^/.]+$/, ''); // Remove extension
+  const outputSuggestion = parts.slice(0, -1).join('/') + '/' + baseName + '-deck.html';
+
+  document.getElementById('setupOutputPath').value = outputSuggestion;
+  document.getElementById('outputPathHint').textContent = 'Output path auto-populated from source folder';
+}
+
+function applySetup(){
+  const dataPath = document.getElementById('setupDataPath').value;
+
+  // Validate required field
+  if(!dataPath || dataPath.trim() === ''){
+    alert('⚠ Source data file path is required. Please select or enter a file path.');
+    return;
+  }
+
+  // Auto-populate output path if not specified
+  let outputPath = document.getElementById('setupOutputPath').value;
+  if(!outputPath || outputPath.trim() === ''){
+    autoPopulateOutputPath(dataPath);
+    outputPath = document.getElementById('setupOutputPath').value;
+  }
+
+  const values = {
+    label: document.getElementById('setupLabel').value || DECK.label,
+    badge: document.getElementById('setupBadge').value || DECK.badge,
+    tagline: document.getElementById('setupTagline').value || DECK.tagline,
+    taglineAccent: document.getElementById('setupTaglineAccent').value || DECK.taglineAccent,
+    copyright: document.getElementById('setupCopyright').value || DECK.copyright,
+    confidential: document.getElementById('setupConfidential').checked || DECK.confidential,
+  };
+
+  // Store paths in session storage for access by Claude Code
+  sessionStorage.setItem('setupDataPath', dataPath);
+  sessionStorage.setItem('setupOutputPath', outputPath);
+
+  // Update DECK object
+  Object.assign(DECK, values);
+
+  // Log configuration (visible in browser console)
+  console.log('✓ Deck configuration applied:', {
+    ...values,
+    dataPath,
+    outputPath,
+  });
+
+  // Hide modal and repaint
+  document.getElementById('setupModal').classList.add('hidden');
+  paintChrome();
+
+  // Store user preference to not show setup again this session
+  sessionStorage.setItem('setupDone', 'true');
+}
+
+function skipSetup(){
+  document.getElementById('setupModal').classList.add('hidden');
+  sessionStorage.setItem('setupDone', 'true');
+}
+
+// Hide setup on page load if already done this session
+document.addEventListener('DOMContentLoaded', function(){
+  if(sessionStorage.getItem('setupDone') === 'true'){
+    document.getElementById('setupModal').classList.add('hidden');
+  }
+});
+</script>
+
+<script>
+/* A SyntaxError in the slide data kills the whole script and leaves a blank
+   page. This runs first and puts the reason on screen. Backticks and ${ } in
+   a codeBlock() string are the usual cause. */
+addEventListener('error', function(e){
+  /* capture phase also catches resource load failures (an <img> or a font).
+     Those are not script errors and must not raise this screen. */
+  if(e.target && e.target !== window) return;
+  const box = document.createElement('pre');
+  box.style.cssText = 'position:fixed;inset:0;z-index:9999;margin:0;padding:40px;'
+    + 'background:#0f1626;color:#fca5a5;font:13px/1.7 ui-monospace,monospace;'
+    + 'white-space:pre-wrap;overflow:auto';
+  /* a parse failure often reaches the handler with no message at all —
+     say so rather than printing "undefined" */
+  const why = e.message || (e.error && e.error.message)
+            || 'The script did not parse. The browser console has the exact position.';
+  const syntax = /SyntaxError|did not parse/i.test(why);
+  box.textContent = 'This deck failed to run.\n\n' + why + '\n'
+    + (e.lineno ? '  line ' + e.lineno + (e.colno ? ', column ' + e.colno : '') + '\n' : '')
+    + (syntax
+        ? '\nA SyntaxError here is almost always an unescaped ` or ${ inside a\n'
+          + 'template literal in the SLIDES data — check any codeBlock() source.'
+        : '\nThe line above is the fault. Check the browser console for the stack.')
+    + '\n\nThis screen belongs to: ' + (document.title || '(untitled deck)')
+    + '\n' + location.pathname.split('/').pop();
+  document.body.appendChild(box);
+}, true);
+</script>
+
+<header class="chrome-top">
+  <div class="chrome-left">
+    <div class="lights"><i></i><i></i><i></i></div>
+    <div class="chrome-clock" id="clock"></div>
+  </div>
+  <div class="chrome-label" id="deckLabel"></div>
+  <div class="chrome-right">
+    <div class="chrome-badge" id="deckBadge"><b></b><span></span></div>
+    <button class="lang-toggle" id="lang" type="button" title="Language (L)"></button>
+    <button class="theme-toggle" id="theme" type="button" title="Switch theme (T)"></button>
+  </div>
+</header>
+
+<div class="ov" id="ov" aria-hidden="true">
+  <div class="ov__bar">
+    <p class="ov__title" id="ovTitle">All slides</p>
+    <p class="ov__hint" id="ovHint">click a slide to open it · G or Esc to close</p>
+  </div>
+  <div class="ov__grid" id="ovGrid"></div>
+</div>
+
+<div class="viewport">
+  <div class="stage" id="stage">
+    <div class="furniture" id="furniture" aria-hidden="true">
+      <span class="furniture__confidential" id="fConf">CONFIDENTIAL</span>
+      <span class="furniture__logo" id="fLogo" hidden><img alt=""></span>
+      <span class="furniture__copyright" id="fCopy"></span>
+    </div>
+  </div>
+</div>
+
+<footer class="chrome-bottom">
+  <div class="progress" id="progress"></div>
+  <div class="counter"><b id="cur">1</b> / <span id="tot">1</span></div>
+  <div class="nav">
+    <button class="back-btn" id="back" type="button" title="Back (Backspace)"></button>
+    <button id="grid" type="button" title="All slides (G)">All slides</button>
+    <button id="prev" type="button">← Prev</button>
+    <button id="next" type="button">Next →</button>
+  </div>
+</footer>
+
+<script>
+/* ════════════════════════════════════════════════════════════
+   ▓▓ AUTHOR ZONE 1 · DECK CONFIG
+   ════════════════════════════════════════════════════════════ */
+const DECK = {
+  label:     'Deck subtitle · shown in the title bar',
+  badge:     'Local-First',        // null hides the green chip
+  confidential: false,             // the red corner mark
+  copyright: '',                   // '© 2026 Your Co.' — '' hides it
+  logoSrc:   '',                   // 'data:image/png;base64,…' — '' hides it
+
+  /* The company phrase. Appears on the FIRST slide only, set in the deck's
+     own type so it follows the palette into dark mode. Separate the parts
+     with '+'; name the one word that carries the brand accent.
+         tagline: 'Infrastructure + Life + Innovation',
+         taglineAccent: 'Life',                                        */
+  tagline:       '',
+  taglineAccent: '',
+};
+
+/* Translations, keyed by the exact English string. English is always
+   the source and never appears here; an untranslated string falls back
+   to English instead of breaking. Add as many locales as you like —
+   the button cycles through them in this order, exactly the way the
+   theme button toggles. Leave it empty and the button disappears.
+       const I18N = { ja: { 'One idea per slide': '1スライド1論点' },
+                      ko: { 'One idea per slide': '슬라이드당 하나의 요점' } };
+   `missingStrings('ja')` in the console lists what that locale still needs. */
+let LANG = 'en';
+const I18N = {};
+
+/* What the button shows. A locale with no entry here falls back to its
+   code in capitals, so adding one is optional. */
+const LANG_NAMES = {
+  en:'EN', ja:'日本語', ko:'한국어', zh:'中文', 'zh-TW':'繁體', de:'Deutsch',
+  fr:'Français', es:'Español', pt:'Português', it:'Italiano', nl:'Nederlands',
+  hi:'हिन्दी', ne:'नेपाली', th:'ไทย', vi:'Tiếng Việt', id:'Indonesia',
+};
+
+function t(v){
+  if(LANG === 'en' || typeof v !== 'string' || !v) return v;
+  const d = I18N[LANG];
+  return (d && d[v]) || v;
+}
+/* pair helper for the [key, value] tables */
+const tp = ([k,v]) => [t(k), t(v)];
+
+/* ============================================================
+   ICONS — 24px stroke set, inherits currentColor
+   ============================================================ */
+const I = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const icon = {
+  monitor: I('<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>'),
+  globe:   I('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/>'),
+  phone:   I('<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>'),
+  server:  I('<rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/><path d="M7 6.5h.01M7 17.5h.01"/>'),
+  db:      I('<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.66 3.58 3 8 3s8-1.34 8-3v-13M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/>'),
+  search:  I('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/>'),
+  mail:    I('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2.5 6.5l9.5 7 9.5-7"/>'),
+  chat:    I('<path d="M21 12a8 8 0 0 1-8 8H7l-4 3v-6.5A8 8 0 0 1 11 4h2a8 8 0 0 1 8 8Z"/>'),
+  box:     I('<path d="M21 8.5V17a2 2 0 0 1-1.1 1.79l-7 3.5a2 2 0 0 1-1.8 0l-7-3.5A2 2 0 0 1 3 17V8.5"/><path d="M3.3 7.2l8-4a1.6 1.6 0 0 1 1.4 0l8 4-8.3 4.2a1 1 0 0 1-.8 0Z"/>'),
+  git:     I('<circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M6 7.5v9M8.5 18l7-4.6"/>'),
+  plug:    I('<path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0Z"/><path d="M12 17v5"/>'),
+  mic:     I('<rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>'),
+  doc:     I('<path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7Z"/><path d="M14 2v5h5M9 13h6M9 17h6"/>'),
+  chart:   I('<path d="M4 4v16h16"/><path d="M7.5 15l3.5-4 3 2.5 4.5-6"/>'),
+  shield:  I('<path d="M12 22s8-3.2 8-9.4V5.6L12 2.5 4 5.6v7c0 6.2 8 9.4 8 9.4Z"/><path d="M9 12l2 2 4-4"/>'),
+  lock:    I('<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>'),
+  bolt:    I('<path d="M13 2 4 14h6l-1 8 9-12h-6Z"/>'),
+  clock:   I('<circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3.2 2"/>'),
+  cycle:   I('<path d="M20 11a8 8 0 0 0-14.1-4.3M4 13a8 8 0 0 0 14.1 4.3"/><path d="M20 4.5V11h-6M4 19.5V13h6"/>'),
+  layers:  I('<path d="M12 2.5 3 7l9 4.5L21 7Z"/><path d="M3 12l9 4.5L21 12M3 17l9 4.5L21 17"/>'),
+  users:   I('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16.5 5.2a3.5 3.5 0 0 1 0 6.6M18 20a6.4 6.4 0 0 0-2-4.6"/>'),
+  building:I('<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2M10.5 21v-3h3v3"/>'),
+  puzzle:  I('<path d="M10 4.5a2 2 0 1 1 4 0V6h3a1 1 0 0 1 1 1v3h1.5a2 2 0 1 1 0 4H18v3a1 1 0 0 1-1 1h-3v1.5a2 2 0 1 1-4 0V18H7a1 1 0 0 1-1-1v-3H4.5a2 2 0 1 1 0-4H6V7a1 1 0 0 1 1-1h3Z"/>'),
+  info:    I('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6h.01"/>'),
+  check:   I('<path d="M20 6.5 9.5 17 4 11.6"/>'),
+  send:    I('<path d="M21 3 10.5 13.5M21 3l-6.8 18-3.7-7.5L3 10.1Z"/>'),
+  branch:  I('<path d="M4 4v10a4 4 0 0 0 4 4h8"/><path d="M13 15l3 3-3 3"/><path d="M4 4h6"/>'),
+};
+
+/* ============================================================
+   DIAGRAMS — inline SVG, palette-driven via .d-* classes
+   ============================================================ */
+const svgDefs = `<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M0 0 10 5 0 10z" fill="var(--accent-2)"/>
+  </marker>
+</defs>`;
+
+
+function skRand(seed){
+  let s = seed * 9301 + 49297;
+  return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+}
+/* bowed line: the midpoint drifts, which is what sells "hand-drawn" */
+function skLine(x1,y1,x2,y2,r,bow=5,cls='sk'){
+  const mx = (x1+x2)/2 + (r()-0.5)*bow*2;
+  const my = (y1+y2)/2 + (r()-0.5)*bow*2;
+  return `<path class="${cls}" d="M${x1.toFixed(1)} ${y1.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}"/>`;
+}
+/* two overlapping passes = the sketched double-stroke look */
+function skRect(x,y,w,h,seed,cls='sk'){
+  const r = skRand(seed);
+  const j = (m=3) => (r()-0.5)*m*2;
+  let out = '';
+  for(let pass=0; pass<2; pass++){
+    const c = pass ? cls+' sk--faint' : cls;
+    out += skLine(x+j(), y+j(), x+w+j(), y+j(), r, 4, c)
+         + skLine(x+w+j(), y+j(), x+w+j(), y+h+j(), r, 4, c)
+         + skLine(x+w+j(), y+h+j(), x+j(), y+h+j(), r, 4, c)
+         + skLine(x+j(), y+h+j(), x+j(), y+j(), r, 4, c);
+  }
+  return out;
+}
+function skCircle(cx,cy,rad,seed,cls='sk'){
+  const r = skRand(seed);
+  /* segments scale with the radius — a fixed count made a big circle a polygon */
+  const N = Math.max(16, Math.round(rad * 0.6));
+  let out = '';
+  for(let pass=0; pass<2; pass++){
+    const c = pass ? cls+' sk--faint' : cls;
+    const pt = i => {
+      const a = (i/N)*Math.PI*2, rr = rad + (r()-0.5)*4;
+      return [cx+Math.cos(a)*rr, cy+Math.sin(a)*rr];
+    };
+    const pts = []; for(let i=0;i<=N;i++) pts.push(pt(i));
+    /* midpoint-quadratic through the jittered points: curved, not faceted */
+    let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    for(let i=1;i<pts.length;i++){
+      const [px,py] = pts[i-1], [x,y] = pts[i];
+      d += ` Q${px.toFixed(1)} ${py.toFixed(1)} ${((px+x)/2).toFixed(1)} ${((py+y)/2).toFixed(1)}`;
+    }
+    out += `<path class="${c}" d="${d}"/>`;
+  }
+  return out;
+}
+/* arrow = one bowed shaft plus two short head strokes */
+function skArrow(x1,y1,x2,y2,seed,cls='sk sk--accent'){
+  const r = skRand(seed);
+  const ang = Math.atan2(y2-y1, x2-x1);
+  const hl = 13;
+  const h1 = [x2 - Math.cos(ang-0.42)*hl, y2 - Math.sin(ang-0.42)*hl];
+  const h2 = [x2 - Math.cos(ang+0.42)*hl, y2 - Math.sin(ang+0.42)*hl];
+  return skLine(x1,y1,x2,y2,r,7,cls)
+       + skLine(h1[0],h1[1],x2,y2,r,2,cls)
+       + skLine(h2[0],h2[1],x2,y2,r,2,cls);
+}
+
+
+/* ============================================================
+   BLOCK BUILDERS — every one emits classes the stylesheet
+   already owns. Never write a style attribute in slide data;
+   if a block does not exist here, it does not belong on a slide.
+   ============================================================ */
+
+/* --- containers ------------------------------------------- */
+const grid   = (cols, html, mod='') => `<div class="grid grid--${cols} ${mod}">${html}</div>`;
+const split  = (left, right, mod='') => `<div class="split ${mod}"><div class="col">${left}</div><div class="col">${right}</div></div>`;
+const col    = (...parts) => `<div class="col">${parts.join('')}</div>`;
+const group  = (title, html, tone='') =>
+  `<div class="card card--plain"><h3 class="group__title ${tone?'group__title--'+tone:''}">${t(title)}</h3>${html}</div>`;
+const subhead = (s) => `<p class="subhead">${t(s)}</p>`;
+
+/* --- cards ------------------------------------------------- */
+const card = (ic, title, text, mod='') =>
+  `<article class="card ${mod}">
+     ${ic ? `<div class="card__icon">${icon[ic] || icon.info}</div>` : ''}
+     <h3 class="card__title">${t(title)}</h3>
+     <p class="card__text">${t(text)}</p>
+   </article>`;
+
+/* icon beside text — use when a grid needs 3+ rows to fit */
+const cardRow = (ic, title, text, mod='') =>
+  `<article class="card card--row ${mod}">
+     <div class="card__icon">${icon[ic] || icon.info}</div>
+     <div class="card__body">
+       <h3 class="card__title">${t(title)}</h3>
+       <p class="card__text">${t(text)}</p>
+     </div>
+   </article>`;
+
+const stat = (value, label) =>
+  `<div class="stat"><span class="stat__value">${value}</span><span class="stat__label">${t(label)}</span></div>`;
+
+const pill = (ic, text, mod='', jump='') =>
+  `<span class="pill ${mod} ${jump?'is-link':''}" ${jump} ${jump?'role="link" tabindex="0"':''}>${ic?icon[ic]:''}${t(text)}</span>`;
+
+const meta = (...pills) => `<div class="cover__meta">${pills.join('')}</div>`;
+
+/* --- lists -------------------------------------------------- */
+const bullets = (items, tight=false) =>
+  `<ul class="bullets ${tight?'bullets--tight':''}">${items.map(i=>`<li>${t(i)}</li>`).join('')}</ul>`;
+const checks = (items) =>
+  `<ul class="checks">${items.map(i=>`<li>${t(i)}</li>`).join('')}</ul>`;
+/* items: 'text' or ['text', true] to highlight */
+const stack = (items) =>
+  `<ul class="stack">${items.map(i=>{
+      const [txt, hi] = Array.isArray(i) ? i : [i, false];
+      return `<li class="${hi?'is-hi':''}">${t(txt)}</li>`;
+   }).join('')}</ul>`;
+/* numbered workflow — compact, fits beside a diagram */
+const steps = (items) =>
+  `<ol class="steps">${items.map(i=>`<li>${t(i)}</li>`).join('')}</ol>`;
+/* label/value pairs — the "under the hood" list */
+const spec = (pairs) =>
+  `<dl class="spec">${pairs.map(([k,v])=>`<dt>${t(k)}</dt><dd>${t(v)}</dd>`).join('')}</dl>`;
+
+/* --- table (max 6 rows at --fs-small; more will overflow) ---- */
+const table = (head, rows, caption='') =>
+  `<table class="table">
+     ${caption?`<caption>${t(caption)}</caption>`:''}
+     <thead><tr>${head.map(h=>`<th>${t(h)}</th>`).join('')}</tr></thead>
+     <tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${t(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+   </table>`;
+
+/* --- timeline — EXACTLY 5 steps; the rail maths assumes it --- */
+const timeline = (items) =>
+  `<div class="timeline">
+     <div class="timeline__rail"></div>
+     ${items.map((_,i)=>`<span class="timeline__dot" style="--i:${i}"></span>`).join('')}
+     <div class="timeline__row">${items.map(([num,text])=>
+       `<div class="timeline__step"><p class="timeline__num">${t(num)}</p><p class="timeline__text">${t(text)}</p></div>`
+     ).join('')}</div>
+   </div>`;
+
+/* --- chip flow — a horizontal sequence, titles only ---------- */
+const chipflow = (labels) =>
+  `<div class="chipflow">${labels.map((l,i)=>
+     `${i?'<span class="chipflow__arrow">→</span>':''}<span class="chipflow__step"><span class="chipflow__n">${i+1}</span>${t(l)}</span>`
+   ).join('')}</div>`;
+
+/* --- callout / code ----------------------------------------- */
+const callout = (html) => `<div class="callout">${icon.info}<p>${t(html)}</p></div>`;
+const esc = (s) => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+/* the only builder that is NOT translated: identifiers stay English */
+const codeBlock = (src) => `<pre class="code">${esc(src)}</pre>`;
+
+/* --- raster image ------------------------------------------- */
+/* Only for what cannot be redrawn. src MUST be a data: URI — build one with
+   scripts/inline-image.py, never point at a path on your disk. Passing
+   windowTitle draws application chrome around it. */
+const shot = (src, alt, caption, windowTitle, mod) =>
+  `<figure class="shot ${mod || ''}">
+     <div class="shot__frame">
+       ${windowTitle ? `<div class="shot__bar"><i></i><i></i><i></i><span class="shot__title">${t(windowTitle)}</span></div>` : ''}
+       <img src="${src}" alt="${String(t(alt)||'').replace(/"/g,'&quot;')}">
+     </div>
+     ${caption ? `<figcaption class="shot__caption">${t(caption)}</figcaption>` : ''}
+   </figure>`;
+
+/* --- diagram wrapper ---------------------------------------- */
+const diagram = (svg, caption='', mod='') =>
+  `<div class="diagram ${mod}">${svg}</div>${caption?`<p class="diagram__caption">${t(caption)}</p>`:''}`;
+
+/* --- agenda tiles — clickable table of contents -------------- */
+/* rows: [[iconId, name, tag, jumpAttr], ...] */
+const agendaTiles = (rows, cols=5) =>
+  `<div class="agenda" style="grid-template-columns:repeat(${cols},1fr)">${rows.map(([ic,name,tag,jump],i)=>`
+     <div class="tile ${jump?'is-link':''}" ${jump||''} ${jump?'role="link" tabindex="0"':''}>
+       <div class="tile__top"><span class="tile__num">${String(i+1).padStart(2,'0')}</span>
+         <span class="tile__icon">${icon[ic]||icon.doc}</span></div>
+       <h3 class="tile__name">${t(name)}</h3>
+       ${tag?`<p class="tile__tag">${t(tag)}</p>`:''}
+     </div>`).join('')}</div>`;
+
+/* --- story agenda — tiles grouped by narrative stage --------- */
+/* stages: [[stageLabel, [[iconId, name, jumpAttr], ...]], ...] */
+const storyAgenda = (stages) =>
+  `<div class="story">${stages.map(([label, rows])=>`
+     <div class="story__stage">
+       <p class="story__label">${t(label)}</p>
+       <div class="story__row">${rows.map(([ic,name,jump])=>`
+         <div class="tile ${jump?'is-link':''}" ${jump||''} ${jump?'role="link" tabindex="0"':''}>
+           <span class="tile__icon">${icon[ic]||icon.doc}</span>
+           <h3 class="tile__name">${t(name)}</h3>
+         </div>`).join('')}</div>
+     </div>`).join('')}</div>`;
+
+/* ------------------------------------------------------------
+   revealBlock — a tile grid plus ONE fixed-height detail strip.
+   Use instead of a wall of label+prose: every detail is still on
+   the slide, just not shouted at once. The strip has reserved
+   height, so selecting a tile never shifts the layout.
+     items: [[iconId|null, label, detailHTML], ...]
+     cols:  3 | 4 | 5
+   ------------------------------------------------------------ */
+let REVEAL = {};
+let revealSeq = 0;
+
+function revealBlock(items, cols){
+  const gid = 'rv' + (++revealSeq);
+  REVEAL[gid] = items.map(i => t(i[2]));
+  const tiles = items.map(([ic, label], i) => `
+    <div class="reveal__tile${i===0?' is-on':''}" data-reveal-tile="${i}"
+         role="button" tabindex="0" aria-label="${String(t(label)).replace(/"/g,'&quot;')}">
+      ${ic ? `<span class="reveal__ico">${icon[ic] || icon.info}</span>`
+           : `<p class="reveal__key">${t(label)}</p>`}
+      ${ic ? `<p class="reveal__label">${t(label)}</p>` : ''}
+    </div>`).join('');
+
+  return `<div class="reveal" data-reveal="${gid}">
+    <div class="reveal__grid reveal__grid--${cols}">${tiles}</div>
+    <div class="reveal__detail">${icon.info}<p>${t(items[0][2])}</p></div>
+  </div>`;
+}
+
+/* ============================================================
+   SVG GENERATORS
+   ============================================================ */
+
+/* --- vertical numbered steps with a rail --------------------- */
+function flowSteps(items){
+  const W=560, ROW=Math.min(74, Math.floor(380/items.length)), H=items.length*ROW+24;
+  let out = `<path class="step-rail" d="M26 26 L26 ${18+(items.length-1)*ROW+8}"/>`;
+  items.forEach(([title,desc],i)=>{
+    const y = 26 + i*ROW;
+    out += `<circle class="step-dot" cx="26" cy="${y}" r="7"/>`
+         + `<text class="step-num" x="26" y="${y+4}" text-anchor="middle" style="font-size:9px">${i+1}</text>`
+         + `<text class="step-title" x="50" y="${y-1}">${t(title)}</text>`
+         + `<text class="step-desc"  x="50" y="${y+15}">${t(desc)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Workflow steps">${out}</svg>`;
+}
+
+/* ------------------------------------------------------------
+   wireframe — the app shell for a screen: a tab strip plus the
+   real pane layout. One generator, so every anatomy diagram in
+   the deck is consistent by construction.
+     tabs:   ['Library','Live', …]   the strip
+     active: which tab is lit
+     bar:    optional sub-toolbar caption
+     panes:  [{ w:<fraction of width>, label,
+                items?:[rows], kind?:'text'|'canvas'|'list', note? }]
+     links:  optional { 'Tab name': 'data-goto-id="x"' }
+   ------------------------------------------------------------ */
+function wireframe({ active, panes, tabs, bar, links }){
+  const W=700, H=420, PAD=10, CHROME=26, GAP=8;
+  const rawTabs = tabs || [];
+  let out = `<rect class="wire-chrome" x="${PAD}" y="${PAD}" width="${W-PAD*2}" height="${CHROME}" rx="5"/>`;
+  let tx = PAD+8;
+  rawTabs.forEach(raw=>{
+    const lbl = t(raw);
+    const tw = Math.max(34, lbl.length*5.2 + 12);
+    const on = raw === active;
+    const jump = links && links[raw] ? ` class="is-link" ${links[raw]} role="link" tabindex="0"` : '';
+    out += `<g${jump}>`
+         + `<rect class="${on?'wire-tab-on':'wire-tab'}" x="${tx}" y="${PAD+6}" width="${tw}" height="14" rx="7"/>`
+         + `<text class="${on?'wire-tab-text-on':'wire-tab-text'}" x="${tx+tw/2}" y="${PAD+16}" text-anchor="middle">${lbl}</text>`
+         + `</g>`;
+    tx += tw + 5;
+  });
+
+  let top = PAD + CHROME + GAP;
+  if(bar){
+    out += `<rect class="wire-fill" x="${PAD}" y="${top}" width="${W-PAD*2}" height="22" rx="5"/>`
+         + `<text class="wire-label" x="${PAD+11}" y="${top+15}">${t(bar).toUpperCase()}</text>`;
+    top += 22 + GAP;
+  }
+  const paneH = H - top - PAD;
+  const avail = (W - PAD*2) - GAP*(panes.length-1);
+  let px = PAD;
+
+  panes.forEach(pane=>{
+    const pw = avail * pane.w;
+    out += `<rect class="${pane.kind==='canvas'?'wire-fill':'wire-pane'}" x="${px}" y="${top}" width="${pw}" height="${paneH}" rx="6"/>`
+         + `<text class="wire-label" x="${px+11}" y="${top+18}">${t(pane.label).toUpperCase()}</text>`;
+
+    (pane.items || []).forEach((it,i)=>{
+      const ry = top + 30 + i*26;
+      if(ry + 20 > top + paneH - 6) return;
+      out += `<rect class="wire-row" x="${px+8}" y="${ry}" width="${pw-16}" height="20" rx="4"/>`
+           + `<text class="wire-text" x="${px+16}" y="${ry+14}">${t(it)}</text>`;
+    });
+    if(pane.kind === 'text'){
+      for(let i=0;i<9;i++){
+        const ry = top + 34 + i*20;
+        if(ry > top + paneH - 14) break;
+        const frac = [.92,.84,.96,.7,.88,.5,.9,.78,.62][i];
+        out += `<rect class="wire-row" x="${px+10}" y="${ry}" width="${(pw-24)*frac}" height="7" rx="3.5"/>`;
+      }
+    }
+    if(pane.kind === 'canvas' && pane.note){
+      out += `<text class="wire-muted" x="${px+pw/2}" y="${top+paneH/2}" text-anchor="middle">${t(pane.note)}</text>`;
+    }
+    px += pw + GAP;
+  });
+
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('Layout of')} ${t(active)}">${out}</svg>`;
+}
+
+/* handwritten underline for a signature block */
+const sigRule = () => `
+<svg class="sig-rule" viewBox="0 0 170 14" aria-hidden="true">
+  ${skLine(4,7,166,7,skRand(3),5,'sk sk--accent')}
+</svg>`;
+
+/* ════════════════════════════════════════════════════════════
+   ▓▓ AUTHOR ZONE 2 · SLIDES
+   A thunk, not an array: it is re-evaluated on every build, so a
+   language switch re-runs the builders instead of reusing baked
+   English. Replace everything inside.
+
+   Slide shapes
+     { cover:true, eyebrow, title, lead, body }   opener / closer
+     { section:true, num, eyebrow, title, lead, toc:[] }  chapter divider
+     { eyebrow, title, lead, body }               content slide
+     add `id:'anchor'` to make a slide a jump target
+   ════════════════════════════════════════════════════════════ */
+const SLIDES = () => [
+
+/* ── opener ──────────────────────────────────────────────────────────── */
+{ cover:true,
+  eyebrow:'Category · one line of positioning',
+  title:'The deck title',
+  lead:'One sentence that says what this is and why the room should care.',
+  body: meta(
+    pill('bolt','A concrete claim','pill--accent'),
+    pill('doc','A second claim','', 'data-goto-id="detail"'),
+  ) },
+
+/* ── contents ────────────────────────────────────────────────────────── */
+{ eyebrow:'Contents', title:'Three acts, one arc',
+  lead:'Every tile jumps to that chapter; Back returns here.',
+  body: storyAgenda([
+    ['Problem', [['search','What is broken','data-goto-id="detail"']]],
+    ['Approach',[['layers','How it works','data-goto-id="detail"'],
+                 ['shield','What it guarantees','']]],
+    ['Result',  [['chart','What changed','']]],
+  ]) },
+
+/* ── chapter divider ─────────────────────────────────────────────────── */
+{ section:true, num:'01', eyebrow:'Act one', title:'The problem',
+  lead:'One paragraph naming the thing everyone already feels.',
+  toc:['Symptom','Cost','Why it persists'] },
+
+/* ── content · cards ─────────────────────────────────────────────────── */
+{ id:'detail', eyebrow:'The problem', title:'Three symptoms of the same cause',
+  lead:'Each is a consequence, not a separate problem.',
+  body: grid(3,
+    card('clock','Slow',  'What it looks like day to day, in one or two sentences.') +
+    card('search','Lost', 'What it looks like day to day, in one or two sentences.') +
+    card('users','Unowned','What it looks like day to day, in one or two sentences.')
+  ) },
+
+/* ── content · split, visual beside text ─────────────────────────────── */
+{ eyebrow:'The approach', title:'What is actually on screen',
+  lead:'The layout is the argument: one tree, one detail column, nothing else.',
+  body: split(
+    diagram(wireframe({
+      tabs:['Library','Live','Search','Issues'], active:'Library',
+      bar:'Search…  ·  refresh',
+      panes:[
+        { w:.34, label:'Tree', items:['▾ Today','   Standup','▸ SOURCES','▸ CODE'] },
+        { w:.66, label:'Detail', kind:'text' },
+      ]}), '', 'diagram--bare'),
+    subhead('How it is used') + steps([
+      '<b>Open</b> — six loaders fire in parallel',
+      '<b>Expand</b> — collapse state survives relaunch',
+      '<b>Select</b> — the row drives the detail column',
+      '<b>Act</b> — ⌘R re-summarize · ⌘E export',
+    ]) + callout('<strong>Everything starts collapsed.</strong> The first paint costs nothing.'),
+    'split--wide-left') },
+
+/* ── content · reveal, dense detail ──────────────────────────────────── */
+{ eyebrow:'Under the hood', title:'Six moving parts',
+  lead:'Pick one. The strip below has reserved height, so nothing shifts.',
+  body: revealBlock([
+    ['db',     'Store',   '<strong>Scan-as-index.</strong> The disk scan is the index; SQLite only caches it.'],
+    ['search', 'Index',   '<strong>FTS5.</strong> Full-text over meetings, code and tickets in one table.'],
+    ['cycle',  'Watcher', '<strong>kqueue.</strong> Full rescans are serialised behind a lock.'],
+    ['shield', 'Gate',    '<strong>Consent, then enable.</strong> Two gates before anything is spawned.'],
+  ], 4) },
+
+/* ── content · numbers ───────────────────────────────────────────────── */
+{ eyebrow:'The result', title:'What changed',
+  lead:'Measured over one quarter on the same workload.',
+  body: grid(4,
+    stat('3 min','setup') + stat('42%','less rework') +
+    stat('1','database') + stat('0','cloud dependencies'),
+    'grid--tight') },
+
+/* ── closer ──────────────────────────────────────────────────────────── */
+{ cover:true, eyebrow:'Summary', title:'The one thing to remember',
+  lead:'Close on the single sentence you want repeated in the hallway afterwards.',
+  body: meta(pill('check','Next step','pill--accent')) },
+
+];
+
+/* ════════════════════════════════════════════════════════════
+   ▓▓ RUNTIME — do not edit below this line
+   ════════════════════════════════════════════════════════════ */
+let slides = [];
+let SLIDE_BY_ID = {};
+
+const stage  = document.getElementById('stage');
+const deckEl = document.createElement('div');
+deckEl.className = 'slides';
+stage.appendChild(deckEl);
+
+/* ---- deck furniture + chrome from DECK ---------------------- */
+(function paintChrome(){
+  document.getElementById('deckLabel').textContent = DECK.label || '';
+  const badge = document.getElementById('deckBadge');
+  if(DECK.badge) badge.querySelector('span').textContent = DECK.badge;
+  else badge.hidden = true;
+
+  document.getElementById('fConf').hidden = !DECK.confidential;
+  const copy = document.getElementById('fCopy');
+  if(DECK.copyright) copy.innerHTML = DECK.copyright; else copy.hidden = true;
+  const logo = document.getElementById('fLogo');
+  if(DECK.logoSrc){ logo.querySelector('img').src = DECK.logoSrc; logo.hidden = false; }
+})();
+
+/* ------------------------------------------------------------
+   Fallback translation pass over the rendered DOM. Most strings
+   go through t() at build time; anything authored as raw HTML is
+   caught here. Idempotent; CODE is skipped so identifiers stay
+   English.
+   ------------------------------------------------------------ */
+function translateDOM(root){
+  if(LANG === 'en') return;
+  const dict = I18N[LANG]; if(!dict) return;
+  const skip = new Set(['SCRIPT','STYLE','CODE']);
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode(n){
+      return (skip.has(n.parentNode.nodeName) || !n.nodeValue.trim())
+        ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  const nodes = []; let n;
+  while((n = walk.nextNode())) nodes.push(n);
+  nodes.forEach(node => {
+    const hit = dict[node.nodeValue.trim()];
+    if(hit) node.nodeValue = node.nodeValue.replace(node.nodeValue.trim(), hit);
+  });
+}
+
+/* Text still lacking a translation in `lang` — used to build the dictionary. */
+function missingStrings(lang){
+  const dict = I18N[lang || LANGS[1]] || {};
+  const skip = new Set(['SCRIPT','STYLE','CODE']);
+  const out = new Set();
+  document.querySelectorAll('.slide').forEach(sl => {
+    const w = document.createTreeWalker(sl, NodeFilter.SHOW_TEXT, {
+      acceptNode(n){
+        return (skip.has(n.parentNode.nodeName) || !n.nodeValue.trim())
+          ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    let n; while((n = w.nextNode())){
+      const k = n.nodeValue.trim();
+      if(k.length > 2 && !dict[k] && /[A-Za-z]{3}/.test(k)
+         && !/[぀-ヿ一-鿿]/.test(k)) out.add(k);
+    }
+  });
+  return [...out];
+}
+
+/* The company phrase, split on '+' so one part can carry the accent. */
+function taglineHTML(){
+  if(!DECK.tagline) return '';
+  const parts = String(DECK.tagline).split('+').map(w => w.trim()).filter(Boolean);
+  if(!parts.length) return '';
+  const acc = String(DECK.taglineAccent || '').trim().toLowerCase();
+  return `<p class="tagline">${parts.map((w,i) =>
+    (i ? '<i>+</i>' : '') +
+    `<span class="${w.toLowerCase() === acc ? 'tagline__accent' : ''}">${t(w)}</span>`
+  ).join('')}</p>`;
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function renderSlide(s, i, total){
+  const brand = i === 0 ? taglineHTML() : '';   /* title slide only */
+  if(s.section){
+    return `<section class="slide slide--section" role="group" aria-roledescription="slide"
+             aria-label="${i+1} / ${total}">
+      ${brand}
+      <div class="chapter">
+        <div class="chapter__num">${s.num || String(i+1).padStart(2,'0')}</div>
+        <div class="chapter__body">
+          ${s.eyebrow?`<p class="chapter__eyebrow">${t(s.eyebrow)}</p>`:''}
+          <h2 class="chapter__name">${t(s.title)}</h2>
+          ${s.lead?`<p class="chapter__purpose">${t(s.lead)}</p>`:''}
+          ${s.toc && s.toc.length
+            ? `<div class="chapter__toc">${s.toc.map(x=>`<span>${t(x)}</span>`).join('')}</div>`
+            : ''}
+        </div>
+      </div>
+    </section>`;
+  }
+
+  const head = s.cover
+    ? `${s.eyebrow?`<p class="eyebrow">${t(s.eyebrow)}</p>`:''}
+       <h1 class="cover__title">${t(s.title)}</h1>
+       ${s.lead?`<p class="cover__lead">${t(s.lead)}</p>`:''}`
+    : `<div class="slide__head">
+         ${s.eyebrow?`<p class="eyebrow">${t(s.eyebrow)}</p>`:''}
+         <h1 class="slide__title">${t(s.title)}</h1>
+         ${s.lead?`<p class="slide__lead">${t(s.lead)}</p>`:''}
+       </div>`;
+  const body    = s.body || '';
+  const content = s.cover ? body : `<div class="slide__body">${body}</div>`;
+
+  return `<section class="slide ${s.cover?'slide--cover':''}"
+                   role="group" aria-roledescription="slide"
+                   aria-label="${i+1} / ${total}">${brand}${head}${content}</section>`;
+}
+
+function buildDeck(){
+  REVEAL = {}; revealSeq = 0;
+  slides = SLIDES();
+
+  SLIDE_BY_ID = {};
+  slides.forEach((sl,i)=>{ if(sl.id) SLIDE_BY_ID[sl.id] = i; });
+
+  deckEl.innerHTML = slides.map((s,i)=>renderSlide(s,i,slides.length)).join('');
+  translateDOM(deckEl);
+  els = [...deckEl.querySelectorAll('.slide')];
+  if(elTot) elTot.textContent = slides.length;
+}
+
+/* ============================================================
+   checkFit() — the stage is a FIXED 1280x720 box, so the one way
+   a deck breaks is content that does not fit. Run this in the
+   console after every content edit; it reports the exact overflow
+   per slide instead of leaving you to spot a clipped last row.
+     body budget   494px   (720 - 44 - 40 - 124 head - 16 gap)
+     header budget 124px   (eyebrow + title + lead)
+   ============================================================ */
+/* Is the deck's own face actually in use? Compare a probe rendered in the deck
+   stack against the same string in a generic fallback; identical widths mean
+   the webfont has not taken effect yet. */
+function deckFontReady(){
+  const measure = family => {
+    const el = document.createElement('span');
+    el.textContent = 'ABCDEFGHIJKLM0123456789';
+    el.style.cssText = 'position:absolute;left:-9999px;top:0;font-size:48px;'
+                     + 'white-space:pre;font-family:' + family;
+    document.body.appendChild(el);
+    const w = el.getBoundingClientRect().width;
+    el.remove();
+    return w;
+  };
+  return Math.abs(measure("'Geist',monospace") - measure('monospace')) > 0.5;
+}
+
+function checkFit(){
+  /* Measuring before the webfont is APPLIED is worthless: fallback metrics are
+     narrower, everything "fits", and you get a false all-clear on exactly the
+     fresh load where people run this. document.fonts.status goes to "loaded"
+     before the face is in use, so measure a probe instead of trusting it. */
+  if(!deckFontReady()){
+    if(document.fonts) document.fonts.ready.then(()=>console.warn('checkFit: the deck font is in use now — re-run checkFit()'));
+    return fitReport(['the deck font was not applied yet, so text measured with fallback metrics — re-run checkFit()']);
+  }
+  /* Translations are the commonest way a deck that fit yesterday stops
+     fitting: German runs long, Japanese runs tall. Check every language the
+     deck ships, not just the one on screen. */
+  if(typeof MULTILINGUAL === 'undefined' || !MULTILINGUAL) return report(checkFitLang());
+  const start = LANG, all = [];
+  LANGS.forEach(l=>{
+    applyLang(l);
+    buildDeck();
+    checkFitLang().forEach(m => all.push(`[${l}] ${m}`));
+  });
+  applyLang(start);
+  buildDeck();
+  show(idx);
+  paintLang();
+  return report(all);
+}
+
+function report(bad){
+  if(bad.length) console.warn('checkFit:\n' + bad.join('\n'));
+  else console.log('checkFit: all ' + els.length + ' slides fit'
+    + (typeof LANGS !== 'undefined' && LANGS.length > 1 ? ' in ' + LANGS.join(', ') : '') + '.');
+  return bad;
+}
+
+function checkFitLang(){
+  /* A slide never scrolls and never clips: a flex column SQUASHES
+     oversized children instead, at every level of nesting, so nothing
+     measured in place reports the real appetite. Measure a clone off
+     stage where nothing constrains its height, at the authored width.
+       body   1168px wide (1280 - 2x56 padding), budget 494px
+       header 1168px wide (its own 96px right inset is in the clone), 124px */
+  const BODY_W = 1280 - 56*2, BODY_H = 494, HEAD_H = 124, HEAD_GAP = 16, STAGE_H = 720;
+
+  const natural = (el, width, extraCSS) => {
+    const w = width || BODY_W;
+    const holder = document.createElement('div');
+    holder.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;'
+                         + 'width:' + w + 'px;';
+    const clone = el.cloneNode(true);
+    clone.style.cssText = 'display:block;height:auto;min-height:0;width:' + w + 'px;'
+                        + (extraCSS || '');
+    holder.appendChild(clone);
+    document.body.appendChild(holder);          /* outside the scaled stage */
+    const h = clone.getBoundingClientRect().height;
+    holder.remove();
+    return Math.round(h);
+  };
+
+  const bad = [];
+  els.forEach((el,i)=>{
+    const name = `slide ${i+1} · "${String(slides[i].title || '').slice(0,44)}"`;
+
+    const body = el.querySelector('.slide__body');
+    if(body){
+      /* Only the FIRST reveal detail is ever in the DOM. Measure the deck
+         as the audience can actually reach it: tallest detail per block. */
+      const restore = [];
+      body.querySelectorAll('.reveal[data-reveal]').forEach(box=>{
+        const p = box.querySelector('.reveal__detail p');
+        const list = REVEAL[box.dataset.reveal] || [];
+        if(!p || list.length < 2) return;
+        restore.push([p, p.innerHTML]);
+        let best = p.innerHTML, bestH = -1;
+        list.forEach(html=>{
+          p.innerHTML = html;
+          const h = p.scrollHeight;
+          if(h > bestH){ bestH = h; best = html; }
+        });
+        p.innerHTML = best;
+      });
+
+      const over = natural(body) - BODY_H;
+      restore.forEach(([p,html]) => { p.innerHTML = html; });
+      if(over > 1) bad.push(`${name} — body needs ${over}px more than the ${BODY_H}px budget`);
+
+      /* A reveal strip reserves ONE line. Details of unequal height make the
+         centred body jump when the presenter clicks a tile — never an
+         overflow, so the height check above cannot see it. */
+      body.querySelectorAll('.reveal[data-reveal]').forEach(box=>{
+        const p = box.querySelector('.reveal__detail p');
+        const list = REVEAL[box.dataset.reveal] || [];
+        if(!p || list.length < 2) return;
+        const strip = box.querySelector('.reveal__detail');
+        const was = p.innerHTML;
+        /* measure the STRIP, not the paragraph: min-height:56px absorbs the
+           first line of difference entirely */
+        const hs = list.map(html => { p.innerHTML = html; return strip.getBoundingClientRect().height; });
+        p.innerHTML = was;
+        const scale = els[0].getBoundingClientRect().width / 1280 || 1;
+        const jump = Math.round((Math.max(...hs) - Math.min(...hs)) / scale);
+        if(jump > 2) bad.push(`${name} — reveal details differ by ${jump}px; the tiles will jump on click (even them up)`);
+      });
+
+      /* .code is white-space:pre with overflow-x:auto — a long line scrolls
+         out of sight rather than wrapping, and nothing else reports it. */
+      /* an <img> that never loaded has no intrinsic size, so the clone
+         measures it as nothing and the slide "fits" while showing a gap */
+      body.querySelectorAll('img').forEach(img=>{
+        const src = img.getAttribute('src') || '';
+        if(!src) bad.push(`${name} — an image has no src`);
+        else if(!/^data:/.test(src)) bad.push(`${name} — an image points at "${src.slice(0,40)}" instead of a data: URI; it will be broken for everyone else (see scripts/inline-image.py)`);
+        else if(img.complete && img.naturalWidth === 0) bad.push(`${name} — an image failed to decode; the data: URI is truncated or malformed`);
+        else if(!img.complete) bad.push(`${name} — an image had not finished loading, so its height was not measured; re-run checkFit()`);
+      });
+
+      body.querySelectorAll('pre.code').forEach(pre=>{
+        const cut = pre.scrollWidth - pre.clientWidth;
+        if(cut > 1) bad.push(`${name} — a code line runs ${cut}px past the block and is cut off`);
+      });
+    }
+
+    const head = el.querySelector('.slide__head');
+    if(head){
+      /* the fixed 124px head is followed by a 16px gap, and content spills
+         into that before it touches the body — so the real gate is 140 */
+      const over = natural(head) - (HEAD_H + HEAD_GAP);
+      if(over > 1) bad.push(`${name} — title/lead overrun the ${HEAD_H}px header and its ${HEAD_GAP}px gap by ${over}px`);
+    }
+
+    /* A cover or divider has no .slide__body — it centres in the whole stage,
+       so measure the slide itself. Its own padding rides along in the clone. */
+    if(!body){
+      const over = natural(el, 1280, 'position:static;inset:auto;opacity:1;visibility:visible;transform:none;') - STAGE_H;
+      if(over > 1) bad.push(`${name} — this ${slides[i].section ? 'divider' : 'cover'} needs ${over}px more than the ${STAGE_H}px stage`);
+    }
+  });
+
+  return bad;
+}
+/* ============================================================
+   listSlides() — "change slide 4" means the 4th RENDERED slide, which
+   is not necessarily the 4th entry you see while scrolling the source.
+   Run this first when editing a deck, and edit the entry it names.
+   ============================================================ */
+function listSlides(){
+  const rows = slides.map((s,i)=>({
+    n: i + 1,
+    kind: s.section ? 'divider' : s.cover ? 'cover' : 'content',
+    id: s.id || '',
+    title: String(s.title || '').replace(/<[^>]+>/g,'').trim().slice(0,58),
+  }));
+  if(console.table) console.table(rows);
+  return rows;
+}
+
+/* 1-based, to agree with listSlides() and with what the footer shows.
+   show() is the internal 0-based one — use this from the console. */
+function gotoSlide(n){ show(Number(n) - 1); return slides[idx] && slides[idx].title; }
+
+window.checkFit = checkFit;
+window.gotoSlide = gotoSlide;
+window.listSlides = listSlides;
+window.missingStrings = missingStrings;
+
+/* ============================================================
+   FIT — scale the fixed stage to whatever screen it lands on.
+   This is what keeps type sizes and margins identical.
+   ============================================================ */
+function fit(){
+  const vp = document.querySelector('.viewport').getBoundingClientRect();
+  const scale = Math.min(vp.width / 1280, vp.height / 720, 1.35);
+  const dx = Math.max(0, (vp.width  - 1280 * scale) / 2);
+  const dy = Math.max(0, (vp.height -  720 * scale) / 2);
+  stage.style.transform = `translate(${dx}px, ${dy}px) scale(${scale})`;
+}
+addEventListener('resize', fit);
+
+/* ============================================================
+   CLOCK — wall time in the title bar, for presenting
+   ============================================================ */
+const elClock = document.getElementById('clock');
+elClock.innerHTML = icon.clock + '<span id="clockText">--:--</span>';
+const elClockText = document.getElementById('clockText');
+function tickClock(){
+  const d = new Date();
+  elClockText.textContent =
+    String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+tickClock();
+setInterval(tickClock, 1000);   /* only the text node is rewritten */
+
+/* ============================================================
+   THEME — explicit light, explicit dark, or follow the OS
+   (no attribute set; handled by the media query).
+   ============================================================ */
+const rootEl   = document.documentElement;
+const btnTheme = document.getElementById('theme');
+const THEME_KEY = 'deck-theme';
+
+const glyphSun  = I('<circle cx="12" cy="12" r="4.2"/><path d="M12 2.2v2.4M12 19.4v2.4M2.2 12h2.4M19.4 12h2.4M5.1 5.1l1.7 1.7M17.2 17.2l1.7 1.7M18.9 5.1l-1.7 1.7M6.8 17.2l-1.7 1.7"/>');
+const glyphMoon = I('<path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1Z"/>');
+
+function activeTheme(){
+  const set = rootEl.getAttribute('data-theme');
+  if(set === 'dark' || set === 'light') return set;
+  return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+function paintToggle(){
+  const cur = activeTheme();
+  btnTheme.innerHTML = cur === 'dark' ? glyphSun : glyphMoon;
+  btnTheme.setAttribute('aria-label', cur === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+}
+function setTheme(th){
+  rootEl.setAttribute('data-theme', th);
+  try{ localStorage.setItem(THEME_KEY, th); }catch(e){ /* private mode */ }
+  paintToggle();
+}
+try{
+  const saved = localStorage.getItem(THEME_KEY);
+  if(saved === 'dark' || saved === 'light') rootEl.setAttribute('data-theme', saved);
+}catch(e){ /* storage blocked — OS default still applies */ }
+paintToggle();
+btnTheme.addEventListener('click', ()=> setTheme(activeTheme() === 'dark' ? 'light' : 'dark'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paintToggle);
+
+/* ============================================================
+   LANGUAGE — English source, Japanese lookup. Switching rebuilds
+   the deck in place and keeps you on the same slide. The button
+   is removed entirely when no dictionary was supplied.
+   ============================================================ */
+const btnLang  = document.getElementById('lang');
+const LANG_KEY = 'deck-lang';
+
+/* English first — it is the source — then every locale in I18N, in the order
+   they were authored. One locale gives a two-state toggle; five give a cycle. */
+const LANGS = ['en', ...Object.keys(I18N).filter(k => Object.keys(I18N[k] || {}).length)];
+const MULTILINGUAL = LANGS.length > 1;
+const langName = l => LANG_NAMES[l] || l.toUpperCase();
+const nextLang = () => LANGS[(LANGS.indexOf(LANG) + 1) % LANGS.length];
+
+function paintLang(){
+  btnGrid.textContent = t('All slides');
+  if(!MULTILINGUAL) return;
+  const nx = nextLang();
+  btnLang.textContent = langName(nx);          /* show what you would switch TO */
+  btnLang.setAttribute('aria-label', 'Switch to ' + langName(nx));
+  btnLang.title = LANGS.map(langName).join(' · ') + '  (L)';
+}
+/* stamp the document for a locale — no rebuild, no persistence, so the fit
+   checker can borrow it */
+function applyLang(l){
+  LANG = l;
+  const root = document.documentElement;
+  root.lang = l;
+  /* one marker for the shared CJK typography rules; the per-language font
+     stacks still key off lang itself */
+  if(/^(ja|ko|zh)/.test(l)) root.setAttribute('data-cjk','');
+  else root.removeAttribute('data-cjk');
+}
+
+function setLang(l){
+  if(!MULTILINGUAL || LANGS.indexOf(l) < 0) return;
+  applyLang(l);
+  try{ localStorage.setItem(LANG_KEY, l); }catch(e){}
+  if(ovOpen) closeOverview();
+  paintLang();
+  buildDeck();
+  show(idx);
+  paintBack();
+}
+if(MULTILINGUAL){
+  let start = 'en';
+  try{
+    const saved = localStorage.getItem(LANG_KEY);
+    if(LANGS.indexOf(saved) >= 0) start = saved;
+    else{
+      /* fall in with the browser: exact tag first, then the bare language */
+      const nav = (navigator.language || '').toLowerCase();
+      start = LANGS.find(l => l.toLowerCase() === nav)
+           || LANGS.find(l => nav.split('-')[0] === l.toLowerCase().split('-')[0])
+           || 'en';
+    }
+  }catch(e){}
+  applyLang(start);
+  btnLang.addEventListener('click', ()=> setLang(nextLang()));
+}else{
+  btnLang.hidden = true;
+}
+
+/* ============================================================
+   SLIDE SORTER — built on open, from live clones, so a thumbnail
+   can never drift from the slide it represents.
+   ============================================================ */
+const ovEl    = document.getElementById('ov');
+const ovGrid  = document.getElementById('ovGrid');
+const btnGrid = document.getElementById('grid');
+let ovOpen = false;
+
+function fitTiles(){
+  const first = ovGrid.querySelector('.ov-tile');
+  if(!first) return;
+  const w = first.getBoundingClientRect().width;
+  if(w < 1) return;                  /* not laid out yet — a later call will fit */
+  const scale = w / 1280;
+  ovGrid.querySelectorAll('.ov-tile > .slide').forEach(sl=>{ sl.style.transform = `scale(${scale})`; });
+}
+function buildTiles(){
+  const frag = document.createDocumentFragment();
+  els.forEach((el,i)=>{
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = 'ov-tile' + (i === idx ? ' is-current' : '');
+    tile.dataset.ovIndex = i;
+    tile.setAttribute('aria-label', `${t('slide')} ${i+1}`);
+    const clone = el.cloneNode(true);
+    clone.classList.remove('is-past');
+    clone.classList.add('is-active');
+    clone.removeAttribute('id');
+    tile.appendChild(clone);
+    const num = document.createElement('span');
+    num.className = 'ov-num';
+    num.textContent = i + 1;
+    tile.appendChild(num);
+    frag.appendChild(tile);
+  });
+  ovGrid.replaceChildren(frag);
+  fitTiles();
+}
+function openOverview(){
+  /* show the overlay BEFORE building: tiles are measured for their
+     scale, and a display:none grid measures zero */
+  ovOpen = true;
+  ovEl.classList.add('is-open');
+  ovEl.setAttribute('aria-hidden','false');
+  document.getElementById('ovTitle').textContent = t('All slides');
+  document.getElementById('ovHint').textContent  = t('click a slide to open it · G or Esc to close');
+  buildTiles();
+  requestAnimationFrame(fitTiles);   /* re-fit once layout has settled */
+  const cur = ovGrid.querySelector('.ov-tile.is-current');
+  if(cur) cur.scrollIntoView({ block:'center' });
+}
+function closeOverview(){
+  ovOpen = false;
+  ovEl.classList.remove('is-open');
+  ovEl.setAttribute('aria-hidden','true');
+  ovGrid.replaceChildren();      /* drop the clones; nothing lingers */
+}
+function toggleOverview(){ ovOpen ? closeOverview() : openOverview(); }
+
+ovGrid.addEventListener('click', e=>{
+  const tile = e.target.closest('.ov-tile');
+  if(!tile) return;
+  const target = Number(tile.dataset.ovIndex);
+  closeOverview();
+  jumpTo(target);              /* counts as a jump, so Back works */
+});
+btnGrid.addEventListener('click', toggleOverview);
+addEventListener('resize', ()=>{ if(ovOpen) fitTiles(); });
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+let els = [];
+const elCur = document.getElementById('cur');
+const elTot = document.getElementById('tot');
+const elBar = document.getElementById('progress');
+const bPrev = document.getElementById('prev');
+const bNext = document.getElementById('next');
+let idx = 0;
+
+function show(n){
+  idx = Math.max(0, Math.min(slides.length - 1, n));
+  els.forEach((el,i)=>{
+    el.classList.toggle('is-active', i === idx);
+    el.classList.toggle('is-past',   i <  idx);
+  });
+  elCur.textContent = idx + 1;
+  elBar.style.width = ((idx + 1) / slides.length * 100) + '%';
+  bPrev.disabled = idx === 0;
+  bNext.disabled = idx === slides.length - 1;
+}
+
+/* ------------------------------------------------------------
+   Jump-link history. Stepping with Prev/Next does NOT push — only
+   a deliberate jump does, so Back always means "return to where I
+   jumped from" rather than undoing one arrow press.
+   ------------------------------------------------------------ */
+const jumpStack = [];
+const bBack = document.getElementById('back');
+
+function paintBack(){
+  const on = jumpStack.length > 0;
+  bBack.classList.toggle('is-on', on);
+  if(on){
+    const to = jumpStack[jumpStack.length-1] + 1;
+    bBack.textContent = `${t('Back')} · ${to}`;
+    bBack.setAttribute('aria-label', `${t('Back')} — ${t('slide')} ${to}`);
+  }
+}
+function jumpTo(target){
+  if(target == null || target === idx) return;
+  jumpStack.push(idx);
+  show(target);
+  paintBack();
+}
+function goBack(){
+  if(!jumpStack.length) return;
+  show(jumpStack.pop());
+  paintBack();
+}
+bBack.addEventListener('click', goBack);
+
+/* reveal-tile selection — swaps the detail strip, no re-render */
+function selectReveal(tile){
+  const box = tile.closest('[data-reveal]');
+  if(!box) return;
+  const txt = (REVEAL[box.dataset.reveal] || [])[Number(tile.dataset.revealTile)];
+  if(txt == null) return;
+  box.querySelectorAll('.reveal__tile').forEach(x => x.classList.remove('is-on'));
+  tile.classList.add('is-on');
+  const p = box.querySelector('.reveal__detail p');
+  if(p) p.innerHTML = txt;
+}
+
+/* one delegated handler for every jump target in the deck */
+function resolveTarget(el){
+  const byId = el.closest('[data-goto-id]');
+  if(byId) return SLIDE_BY_ID[byId.dataset.gotoId];
+  const byIdx = el.closest('[data-goto]');
+  if(byIdx) return Number(byIdx.dataset.goto);
+  return null;
+}
+deckEl.addEventListener('click', e=>{
+  const tile = e.target.closest('[data-reveal-tile]');
+  if(tile){ selectReveal(tile); return; }
+  const target = resolveTarget(e.target);
+  if(target != null) jumpTo(target);
+});
+deckEl.addEventListener('keydown', e=>{
+  if(e.key !== 'Enter' && e.key !== ' ') return;
+  const tile = e.target.closest('[data-reveal-tile]');
+  if(tile){ e.preventDefault(); selectReveal(tile); return; }
+  const target = resolveTarget(e.target);
+  if(target != null){ e.preventDefault(); jumpTo(target); }
+});
+
+bPrev.addEventListener('click', ()=>show(idx-1));
+bNext.addEventListener('click', ()=>show(idx+1));
+
+addEventListener('keydown', e=>{
+  if(e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' '){ e.preventDefault(); show(idx+1); }
+  if(e.key === 'ArrowLeft'  || e.key === 'PageUp'){ e.preventDefault(); show(idx-1); }
+  if(e.key === 'Home'){ show(0); }
+  if(e.key === 'End'){ show(slides.length-1); }
+  if(e.key === 't' || e.key === 'T'){ setTheme(activeTheme() === 'dark' ? 'light' : 'dark'); }
+  if(e.key === 'l' || e.key === 'L'){ setLang(nextLang()); }
+  if(e.key === 'Escape'){ e.preventDefault(); ovOpen ? closeOverview() : goBack(); return; }
+  if(e.key === 'Backspace'){ e.preventDefault(); goBack(); }
+  if(e.key === 'g' || e.key === 'G'){ e.preventDefault(); toggleOverview(); }
+});
+
+/* ============================================================
+   PRINT — the furniture overlay is drawn once inside the stage
+   for screen; paged media needs a copy on every page.
+   ============================================================ */
+const furnitureEl = document.getElementById('furniture');
+addEventListener('beforeprint', ()=>{
+  if(!DECK.confidential && !DECK.copyright && !DECK.logoSrc) return;
+  els.forEach(el=>{
+    if(el.querySelector('.furniture--print')) return;
+    const c = furnitureEl.cloneNode(true);
+    c.removeAttribute('id');
+    c.className = 'furniture furniture--print';
+    c.style.display = 'block';
+    el.appendChild(c);
+  });
+});
+addEventListener('afterprint', ()=>{
+  deckEl.querySelectorAll('.furniture--print').forEach(n=>n.remove());
+});
+
+window.LANGS = LANGS;   /* declared in the LANGUAGE section, above */
+
+paintLang();
+buildDeck();
+show(0);
+fit();
+</script>
+</body>
+</html>

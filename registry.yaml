@@ -78,6 +78,12 @@ skills:
     tools: [claude, cursor, codex, agents, gemini]
     stacks: [python]
     version: 1.0.0
+  - id: html-slides
+    family: domain
+    path: skills/html-slides
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.1.1
   - id: iis-summarization
     family: domain
     path: skills/iis-summarization
@@ -234,6 +240,7 @@ agents:
   - { id: reviewer, path: agents/reviewer.md }
 commands:
   - { id: ship-it, path: commands/ship-it.md }
+  - { id: slides,  path: commands/slides.md }
 templates:
   - { id: incident-report, path: templates/incident-report.md }
 

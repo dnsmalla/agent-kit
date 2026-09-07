@@ -53,4 +53,12 @@ need `kind: read|write` + a `schema:` (see existing files); `runtime/` uses the 
   tweaks belong in a declared override layer (see how `sync-agent-globals.sh` preserves
   app-local `prompt.md`), not an edit of a managed file. Consumer CI (`skills-drift`) fails on drift.
 - **One canonical skill per concept;** aliases are thin pointers, not copies.
+- **A command lives once, in `commands/`.** The plugin marketplace serves that dir
+  directly; installer hosts get it through a *relative symlink* under
+  `config/tool/claude/commands/` (see `slides.md`), because `install.sh` links that
+  whole directory into a host's `.claude/commands`. Link it, never copy it — a second
+  copy is a second thing to forget. Windows checkouts without symlink support are the
+  one known limitation.
+- **Vendored upstream skills carry a `PROVENANCE.md`** naming the upstream, version,
+  license and every local deviation (see `skills/html-slides/`).
 - CI (`.github/workflows/validate.yml`) runs `validate.sh` + `test-install.sh` on every push/PR.

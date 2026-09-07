@@ -49,8 +49,13 @@ copies of their upstreams so a refresh is a clean re-pull and any drift shows up
 diff. Adapt them at the consumer instead: LLM-IDE, for example, injects them into its
 planning modes with a bindings block that redirects file writes to its `save-plan`
 tool (see `extension/llm_agent/runtime/plan-pipeline.mjs` there). Do not edit these
-five in place. `system-controller` already
-consumes this repo as a pinned submodule; see the plan above for remaining consumers.
+five in place. `system-controller` already consumes this repo as a pinned submodule;
+see the plan above for remaining consumers.
+
+**`html-slides` is vendored too, but not verbatim** — an install-route difference
+forces a few edits. Keep them to that minimum and record each one in
+[`skills/html-slides/PROVENANCE.md`](skills/html-slides/PROVENANCE.md) as well as the
+changelog, so the next re-vendor knows exactly what to re-apply.
 
 ## Install in any project (the central way)
 
