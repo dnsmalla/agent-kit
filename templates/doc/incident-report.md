@@ -35,6 +35,3 @@ _What fixed it._
 
 - [ ] Action item 1
 - [ ] Action item 2
-
-Part of the `templates/` family (see `registry.yaml`). Consuming apps seed these
-into a project; LLM-IDE surfaces them in its Doc Gen menu.
