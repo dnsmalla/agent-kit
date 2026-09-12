@@ -4,9 +4,30 @@ One file per template. A template supplies document **structure** (`##`
 sections); a command (see `../commands/`) supplies **instructions**. A
 consuming app can use either alone, or both together.
 
+## Layout
+
+Templates are split by the **surface** they belong to — which generation menu
+an app lists them under:
+
+```
+templates/
+├── doc/   ← Document generation — sources are meetings, notes, files
+└── vis/   ← Visual generation — sources are images and screenshots
+```
+
+The folder IS the surface. There is no `surface:` frontmatter field any more:
+a file's folder decides its menu, so the two can never disagree. Move a file
+between `doc/` and `vis/` to move it between menus.
+
+Pick by what the **sources** are, not by what the output looks like: a
+template that reads a screenshot goes in `vis/` even though it produces prose.
+
+A loose `.md` left directly in `templates/` still reads as `doc/`, so an older
+kit or a third-party source that never adopted the split keeps working.
+
 ## Adding one
 
-Create `templates/<id>.md`:
+Create `templates/<doc|vis>/<id>.md`:
 
 ```markdown
 ---
@@ -14,7 +35,6 @@ name: image-analysis
 description: >
   Structure for reading an image: what it shows, what is worth noting, and
   what it leaves open.
-surface: visual
 ---
 
 # Image Analysis
@@ -24,25 +44,8 @@ surface: visual
 ## Details Worth Noting
 ```
 
-Then add it to `registry.yaml`'s `templates:` list. That is the whole job —
-no change is needed in any consuming app.
-
-## `surface`
-
-Which menu the template belongs to in an app that has more than one
-generation surface. Omit it for document generation, which is the default and
-what every template written before this field existed is.
-
-| value | meaning |
-|---|---|
-| *(omitted)* / `doc` | Document generation — sources are meetings, notes, files |
-| `visual` | Visual generation — sources are images and screenshots |
-
-Pick by what the **sources** are, not by what the output looks like: a
-template that reads a screenshot is `visual` even though it produces prose.
-
-An unrecognised value is treated as `doc` rather than hiding the template from
-every menu — a typo should not lose the file.
+Then add it to `registry.yaml`'s `templates:` list with its full path. That is
+the whole job — no change is needed in any consuming app.
 
 ## Sections
 

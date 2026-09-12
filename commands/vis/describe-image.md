@@ -2,7 +2,6 @@
 name: describe-image
 description: >
   Describe what an image shows, concretely and in reading order.
-surface: visual
 ---
 
 # Describe Image

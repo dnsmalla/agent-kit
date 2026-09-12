@@ -2,7 +2,6 @@
 name: extract-text
 description: >
   Transcribe every piece of text visible in an image.
-surface: visual
 ---
 
 # Extract Text

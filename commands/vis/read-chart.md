@@ -2,7 +2,6 @@
 name: read-chart
 description: >
   Read a chart or diagram and report what its data says.
-surface: visual
 ---
 
 # Read Chart

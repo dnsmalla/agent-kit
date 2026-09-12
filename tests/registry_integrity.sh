@@ -53,7 +53,38 @@ for f in skills/*/SKILL.md; do
     [ "$norm_fm" = "$norm_dir" ] || err "frontmatter name '$fm_name' != dir '$dir_name' ($f)"
 done
 
-# 5. Tool-config sanity: claude settings.json parses as JSON.
+# 5. Generation families (templates/, commands/) live under a surface folder.
+#    The FOLDER is the surface — a file loose at the family root reads as
+#    `doc` by back-compat, and a file under an unknown folder would silently
+#    land in the wrong menu, so require doc/ or vis/ for anything in the kit.
+for fam in templates commands; do
+    [ -d "$fam" ] || continue
+    for f in "$fam"/*.md; do
+        [ -e "$f" ] || continue
+        [ "$(basename "$f")" = "README.md" ] \
+            || err "$fam entry is not under a surface folder (move to $fam/doc/ or $fam/vis/): $f"
+    done
+    for d in "$fam"/*/; do
+        d="${d%/}"; base="$(basename "$d")"
+        case "$base" in
+            doc|vis) ;;
+            *) err "unknown surface folder (expected doc/ or vis/): $d" ;;
+        esac
+    done
+done
+
+# 6. Every generation entry is registered, and every registered path exists.
+gen_registered="$(grep -oE 'path:\s+(templates|commands)/[^ ,}]+' registry.yaml | awk '{print $2}' | sort -u)"
+while IFS= read -r p; do
+    [ -n "$p" ] || continue
+    [ -f "$p" ] || err "registry path missing on disk: $p"
+done <<< "$gen_registered"
+for f in templates/*/*.md commands/*/*.md; do
+    [ -e "$f" ] || continue
+    printf '%s\n' "$gen_registered" | grep -qx "$f" || err "generation entry not in registry.yaml: $f"
+done
+
+# 7. Tool-config sanity: claude settings.json parses as JSON.
 python3 -c "import json,sys; json.load(open('config/tool/claude/settings.json'))" 2>/dev/null \
     || err "config/tool/claude/settings.json is not valid JSON"
 

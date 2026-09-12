@@ -241,24 +241,24 @@ agents:
 # Doc Gen / Visual commands. `surface` in a file's frontmatter picks the menu
 # it appears in inside a consuming app (omitted = doc); see commands/README.md.
 commands:
-  - { id: ship-it,        path: commands/ship-it.md }
-  - { id: slides,         path: commands/slides.md }
-  - { id: summarize,      path: commands/summarize.md }
-  - { id: explain-code,   path: commands/explain-code.md }
-  - { id: release-notes,  path: commands/release-notes.md }
-  - { id: describe-image, path: commands/describe-image.md, surface: visual }
-  - { id: extract-text,   path: commands/extract-text.md,   surface: visual }
-  - { id: read-chart,     path: commands/read-chart.md,     surface: visual }
+  - { id: ship-it,        path: commands/doc/ship-it.md }
+  - { id: slides,         path: commands/doc/slides.md }
+  - { id: summarize,      path: commands/doc/summarize.md }
+  - { id: explain-code,   path: commands/doc/explain-code.md }
+  - { id: release-notes,  path: commands/doc/release-notes.md }
+  - { id: describe-image, path: commands/vis/describe-image.md }
+  - { id: extract-text,   path: commands/vis/extract-text.md }
+  - { id: read-chart,     path: commands/vis/read-chart.md }
 templates:
-  - { id: incident-report,    path: templates/incident-report.md }
-  - { id: meeting-summary,    path: templates/meeting-summary.md }
-  - { id: sprint-review,      path: templates/sprint-review.md }
-  - { id: decision-log,       path: templates/decision-log.md }
-  - { id: status-update,      path: templates/status-update.md }
-  - { id: action-plan,        path: templates/action-plan.md }
-  - { id: image-analysis,     path: templates/image-analysis.md,    surface: visual }
-  - { id: screenshot-review,  path: templates/screenshot-review.md, surface: visual }
-  - { id: design-feedback,    path: templates/design-feedback.md,   surface: visual }
+  - { id: incident-report,    path: templates/doc/incident-report.md }
+  - { id: meeting-summary,    path: templates/doc/meeting-summary.md }
+  - { id: sprint-review,      path: templates/doc/sprint-review.md }
+  - { id: decision-log,       path: templates/doc/decision-log.md }
+  - { id: status-update,      path: templates/doc/status-update.md }
+  - { id: action-plan,        path: templates/doc/action-plan.md }
+  - { id: image-analysis,     path: templates/vis/image-analysis.md }
+  - { id: screenshot-review,  path: templates/vis/screenshot-review.md }
+  - { id: design-feedback,    path: templates/vis/design-feedback.md }
 
 config:
   - id: rule-orchestration-policy
