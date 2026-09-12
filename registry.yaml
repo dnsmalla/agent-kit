@@ -238,11 +238,27 @@ agentGlobals:
   - { id: web-search,   path: agent-globals/web-search.md,   kind: read }
 agents:
   - { id: reviewer, path: agents/reviewer.md }
+# Doc Gen / Visual commands. `surface` in a file's frontmatter picks the menu
+# it appears in inside a consuming app (omitted = doc); see commands/README.md.
 commands:
-  - { id: ship-it, path: commands/ship-it.md }
-  - { id: slides,  path: commands/slides.md }
+  - { id: ship-it,        path: commands/ship-it.md }
+  - { id: slides,         path: commands/slides.md }
+  - { id: summarize,      path: commands/summarize.md }
+  - { id: explain-code,   path: commands/explain-code.md }
+  - { id: release-notes,  path: commands/release-notes.md }
+  - { id: describe-image, path: commands/describe-image.md, surface: visual }
+  - { id: extract-text,   path: commands/extract-text.md,   surface: visual }
+  - { id: read-chart,     path: commands/read-chart.md,     surface: visual }
 templates:
-  - { id: incident-report, path: templates/incident-report.md }
+  - { id: incident-report,    path: templates/incident-report.md }
+  - { id: meeting-summary,    path: templates/meeting-summary.md }
+  - { id: sprint-review,      path: templates/sprint-review.md }
+  - { id: decision-log,       path: templates/decision-log.md }
+  - { id: status-update,      path: templates/status-update.md }
+  - { id: action-plan,        path: templates/action-plan.md }
+  - { id: image-analysis,     path: templates/image-analysis.md,    surface: visual }
+  - { id: screenshot-review,  path: templates/screenshot-review.md, surface: visual }
+  - { id: design-feedback,    path: templates/design-feedback.md,   surface: visual }
 
 config:
   - id: rule-orchestration-policy

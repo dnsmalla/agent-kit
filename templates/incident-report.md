@@ -1,8 +1,7 @@
 ---
 name: incident-report
 description: >
-  Illustrative example of the new templates/*.md convention. A fill-in-the-blanks
-  incident report structure for post-incident writeups.
+  A fill-in-the-blanks incident report structure for post-incident writeups.
 ---
 
 # Incident Report
@@ -37,5 +36,5 @@ _What fixed it._
 - [ ] Action item 1
 - [ ] Action item 2
 
-This file is a pattern demonstration for the `templates/` family (see
-`registry.yaml`'s `templates:` section); it is not wired into any runtime yet.
+Part of the `templates/` family (see `registry.yaml`). Consuming apps seed these
+into a project; LLM-IDE surfaces them in its Doc Gen menu.

@@ -1,8 +1,7 @@
 ---
 name: ship-it
 description: >
-  Illustrative example of the new commands/*.md convention. A release
-  checklist prompt template that walks through pre-ship verification steps.
+  A release checklist prompt that walks through pre-ship verification steps.
 ---
 
 # ship-it
@@ -16,5 +15,5 @@ Run this checklist before shipping a change:
 4. **Changelog/docs** — update if user-facing behavior changed.
 5. **Commit** — one logical change per commit, clear message.
 
-This file is a pattern demonstration for the `commands/` family (see
-`registry.yaml`'s `commands:` section); it is not wired into any runtime yet.
+Part of the `commands/` family (see `registry.yaml`). Consuming apps seed these
+into a project; LLM-IDE surfaces them in its Doc Gen menu.
