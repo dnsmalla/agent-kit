@@ -238,11 +238,12 @@ agentGlobals:
   - { id: web-search,   path: agent-globals/web-search.md,   kind: read }
 agents:
   - { id: reviewer, path: agents/reviewer.md }
-# Doc Gen / Visual commands. `surface` in a file's frontmatter picks the menu
-# it appears in inside a consuming app (omitted = doc); see commands/README.md.
+# Commands. The FOLDER picks where an entry goes — `doc/` and `vis/` are the
+# two generation menus a consuming app lists, `cli/` is a slash command for an
+# agent CLI and appears in no menu at all; see commands/README.md.
 commands:
   - { id: ship-it,        path: commands/doc/ship-it.md }
-  - { id: slides,         path: commands/doc/slides.md }
+  - { id: slides,         path: commands/cli/slides.md }
   - { id: summarize,      path: commands/doc/summarize.md }
   - { id: explain-code,   path: commands/doc/explain-code.md }
   - { id: release-notes,  path: commands/doc/release-notes.md }

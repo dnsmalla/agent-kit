@@ -57,21 +57,39 @@ done
 #    The FOLDER is the surface — a file loose at the family root reads as
 #    `doc` by back-compat, and a file under an unknown folder would silently
 #    land in the wrong menu, so require doc/ or vis/ for anything in the kit.
+#    commands/ also allows cli/, which is NOT a surface: a slash command for an
+#    agent CLI, deliberately invisible to a consuming app's generation menus.
 for fam in templates commands; do
     [ -d "$fam" ] || continue
+    case "$fam" in
+        commands) hint="$fam/doc/, $fam/vis/ or $fam/cli/" ;;
+        *)        hint="$fam/doc/ or $fam/vis/" ;;
+    esac
     for f in "$fam"/*.md; do
         [ -e "$f" ] || continue
         [ "$(basename "$f")" = "README.md" ] \
-            || err "$fam entry is not under a surface folder (move to $fam/doc/ or $fam/vis/): $f"
+            || err "$fam entry is not under a surface folder (move to $hint): $f"
     done
     for d in "$fam"/*/; do
         d="${d%/}"; base="$(basename "$d")"
         case "$base" in
             doc|vis) ;;
-            *) err "unknown surface folder (expected doc/ or vis/): $d" ;;
+            cli) [ "$fam" = commands ] || err "cli/ is a commands-only folder: $d" ;;
+            *) err "unknown surface folder (expected $hint): $d" ;;
         esac
     done
 done
+
+# 5b. Every symlink under config/ resolves. A command lives once in
+#    commands/ and reaches installer hosts through a relative symlink, so a
+#    file MOVED inside commands/ leaves a dangling link behind — silently, and
+#    only for hosts installed through install.sh (the marketplace serves the
+#    real directory and stays fine). That is exactly how the doc/vis split
+#    broke /slides.
+while IFS= read -r link; do
+    [ -n "$link" ] || continue
+    [ -e "$link" ] || err "dangling symlink: $link -> $(readlink "$link")"
+done <<< "$(find config -type l 2>/dev/null)"
 
 # 6. Every generation entry is registered, and every registered path exists.
 gen_registered="$(grep -oE 'path:\s+(templates|commands)/[^ ,}]+' registry.yaml | awk '{print $2}' | sort -u)"

@@ -1,1 +1,1 @@
-../../../../commands/slides.md
+../../../../commands/cli/slides.md

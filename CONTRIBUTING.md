@@ -58,7 +58,11 @@ need `kind: read|write` + a `schema:` (see existing files); `runtime/` uses the 
   `config/tool/claude/commands/` (see `slides.md`), because `install.sh` links that
   whole directory into a host's `.claude/commands`. Link it, never copy it — a second
   copy is a second thing to forget. Windows checkouts without symlink support are the
-  one known limitation.
+  one known limitation. **Moving a command inside `commands/` means re-pointing that
+  symlink** — `registry_integrity.sh` fails on a dangling one.
+- **A slash command goes in `commands/cli/`, not `doc/` or `vis/`.** Those two are
+  generation menus in a consuming app, which hand a body to a model as a fixed
+  instruction: no skill invocation, no `$ARGUMENTS`. See `commands/README.md`.
 - **Vendored upstream skills carry a `PROVENANCE.md`** naming the upstream, version,
   license and every local deviation (see `skills/html-slides/`).
 - CI (`.github/workflows/validate.yml`) runs `validate.sh` + `test-install.sh` on every push/PR.
