@@ -62,7 +62,14 @@ need `kind: read|write` + a `schema:` (see existing files); `runtime/` uses the 
   symlink** — `registry_integrity.sh` fails on a dangling one.
 - **A slash command goes in `commands/cli/`, not `doc/` or `vis/`.** Those two are
   generation menus in a consuming app, which hand a body to a model as a fixed
-  instruction: no skill invocation, no `$ARGUMENTS`. See `commands/README.md`.
-- **Vendored upstream skills carry a `PROVENANCE.md`** naming the upstream, version,
-  license and every local deviation (see `skills/html-slides/`).
+  instruction: no skill invocation, no `$ARGUMENTS`. See `commands/README.md`
+  (example: `html-slides.md`).
+- **A freshly vendored upstream skill carries a `PROVENANCE.md`** naming the
+  upstream, version, license and every local deviation, so the next re-vendor
+  knows exactly what to re-apply. Once local changes outgrow "a few edits from
+  one cause" — the skill has genuinely diverged, not just been patched for an
+  install-route quirk — retire `PROVENANCE.md` rather than let it drift out of
+  sync with reality: say so in the changelog entry and let the skill's own
+  `SKILL.md` be the record from then on (see `skills/html-slides/`'s changelog
+  history for the retirement rationale).
 - CI (`.github/workflows/validate.yml`) runs `validate.sh` + `test-install.sh` on every push/PR.

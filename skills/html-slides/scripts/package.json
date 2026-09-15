@@ -5,6 +5,6 @@
   "description": "Headless fit-check harness for html-slides decks (check-fit.js)",
   "license": "MIT",
   "dependencies": {
-    "puppeteer": "^24.43.1"
+    "puppeteer": "^25.11.0"
   }
 }
