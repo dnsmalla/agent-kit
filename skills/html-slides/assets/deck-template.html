@@ -703,23 +703,12 @@ html[data-cjk] .tagline span{ margin-right:-.22em; }
 .d-box-accent{ fill:var(--accent-wash); stroke:var(--accent-line); stroke-width:1.5; }
 .d-box-solid{ fill:var(--accent); stroke:none; }
 .d-label{ fill:var(--fg); font-family:var(--font); font-size:13px; font-weight:600; }
-.d-sub{ fill:var(--fg-2); font-family:var(--font); font-size:11px; }  /* improved contrast for light theme */
+.d-sub{ fill:var(--fg-3); font-family:var(--font); font-size:11px; }
 .d-label-on{ fill:#fff; font-family:var(--font); font-size:13px; font-weight:600; }
 .d-sub-on{ fill:rgba(255,255,255,.8); font-family:var(--font); font-size:11px; }
 .d-flow{ stroke:var(--accent-2); stroke-width:1.75; fill:none; }
-.d-flow-soft{ stroke:var(--fg-2); stroke-opacity:.6; stroke-width:1.5; fill:none; stroke-dasharray:4 4; }  /* better visibility */
+.d-flow-soft{ stroke:var(--fg-3); stroke-opacity:.5; stroke-width:1.5; fill:none; stroke-dasharray:4 4; }
 .d-mark{ stroke:var(--fg-2); stroke-width:1.75; fill:none; }   /* a rule or marker, NOT a flow */
-
-/* Diagram axes and coordinates — strong contrast for both themes */
-.d-axis{ stroke:var(--fg-2); stroke-width:1.5; fill:none; }
-.d-axis-label{ fill:var(--fg); font-family:var(--font); font-size:11px; font-weight:600; }
-.d-axis-tick{ stroke:var(--fg-2); stroke-width:1; }
-
-/* Data table elements in diagrams — improved light theme visibility */
-.d-table-header{ fill:var(--accent-wash); stroke:var(--accent-line); stroke-width:1.5; }
-.d-table-row-alt{ fill:var(--surface-2); stroke:var(--line-soft); stroke-width:1; }
-.d-table-row-even{ fill:var(--surface-1); stroke:var(--line-soft); stroke-width:1; }
-.d-table-text{ fill:var(--fg); font-family:var(--font); font-size:11px; }
 
 /* the illegal / failing case in a diagram */
 .d-box-warn{ fill:var(--warn-wash); stroke:var(--warn); stroke-width:1.5; }
@@ -727,7 +716,7 @@ html[data-cjk] .tagline span{ margin-right:-.22em; }
 .d-flow-warn{ stroke:var(--warn); stroke-width:1.75; fill:none; stroke-dasharray:5 4; }
 /* source text inside a diagram */
 .d-code{ fill:var(--fg); font-family:var(--mono); font-size:11.5px; }
-.d-code-dim{ fill:var(--fg-2); font-family:var(--mono); font-size:11px; }  /* improved contrast */
+.d-code-dim{ fill:var(--fg-3); font-family:var(--mono); font-size:11px; }
 
 /* System-map regions */
 .d-region{ fill:var(--region-fill); stroke:var(--line); stroke-width:1.25; stroke-dasharray:5 5; }
@@ -1209,260 +1198,9 @@ html[data-cjk] .cover__title{ letter-spacing:-.01em; }
   .slide:last-child{ break-after:auto; page-break-after:auto; }
   .card:hover,.is-link:hover{ transform:none; }
 }
-
-/* ============================================================
-   DECK SETUP WIZARD — optional configuration popup
-   ============================================================ */
-.setup-modal{
-  position:fixed; inset:0; z-index:10000;
-  display:flex; align-items:center; justify-content:center;
-  background:rgba(0,0,0,.5); backdrop-filter:blur(2px);
-  font-family:var(--font);
-}
-.setup-modal.hidden{ display:none !important; }
-.setup-form{
-  background:var(--ink); border-radius:var(--radius);
-  box-shadow:0 20px 60px rgba(0,0,0,.3);
-  padding:var(--s8); max-width:500px; width:90%;
-  max-height:90vh; overflow-y:auto;
-}
-.setup-form h2{
-  margin:0 0 var(--s6); font-size:24px; color:var(--fg);
-}
-.setup-form p{
-  margin:0 0 var(--s5); color:var(--fg-2); font-size:14px;
-}
-.setup-field{
-  margin-bottom:var(--s6);
-}
-.setup-field label{
-  display:block; font-size:13px; font-weight:600;
-  color:var(--accent-2); text-transform:uppercase;
-  letter-spacing:.08em; margin-bottom:var(--s2);
-}
-.setup-field input, .setup-field textarea{
-  width:100%; padding:var(--s3) var(--s4);
-  border:1px solid var(--line); border-radius:var(--radius-sm);
-  background:var(--surface-1); color:var(--fg);
-  font-family:var(--font); font-size:14px;
-  box-sizing:border-box;
-}
-.setup-field button{
-  padding:var(--s3) var(--s4);
-  background:var(--surface-2); border:1px solid var(--line);
-  border-radius:var(--radius-sm); color:var(--fg-2);
-  font-family:var(--font); font-size:13px; cursor:pointer;
-  transition:all 150ms;
-  white-space:nowrap;
-}
-.setup-field button:hover{
-  background:var(--line); color:var(--fg);
-}
-.setup-field input:focus, .setup-field textarea:focus{
-  outline:none; border-color:var(--accent-2); box-shadow:0 0 0 2px var(--accent-wash);
-}
-.setup-field textarea{ resize:vertical; min-height:60px; }
-.setup-checkbox{
-  display:flex; gap:var(--s3); align-items:center;
-}
-.setup-checkbox input[type="checkbox"]{
-  width:auto; margin:0; cursor:pointer;
-}
-.setup-buttons{
-  display:flex; gap:var(--s4); margin-top:var(--s7);
-}
-.setup-buttons button{
-  flex:1; padding:var(--s4) var(--s5);
-  border:none; border-radius:var(--radius-sm);
-  font-family:var(--font); font-size:14px; font-weight:600;
-  cursor:pointer; transition:all 200ms;
-}
-.setup-btn-start{
-  background:var(--accent); color:white;
-}
-.setup-btn-start:hover{ opacity:.9; transform:translateY(-1px); }
-.setup-btn-skip{
-  background:var(--surface-2); color:var(--fg);
-}
-.setup-btn-skip:hover{ background:var(--line); }
 </style>
 </head>
 <body>
-
-<!-- Deck Setup Wizard (optional configuration) -->
-<div class="setup-modal" id="setupModal">
-  <div class="setup-form">
-    <h2>📋 Deck Setup</h2>
-    <p style="margin-bottom:var(--s7);">Configure your presentation (paths required, branding optional)</p>
-
-    <!-- FILES SECTION -->
-    <div style="border-bottom:1px solid var(--line); padding-bottom:var(--s6); margin-bottom:var(--s6);">
-      <h3 style="margin:0 0 var(--s4); font-size:14px; color:var(--fg); text-transform:uppercase; letter-spacing:.08em;">📁 Files</h3>
-
-      <div class="setup-field">
-        <label>Source Data File</label>
-        <div style="display:flex; gap:var(--s2);">
-          <input type="text" id="setupDataPath" placeholder="/path/to/document.pdf" style="flex:1;">
-          <button onclick="selectDataFile()" style="padding:var(--s3) var(--s4); background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius-sm); color:var(--fg-2); cursor:pointer; white-space:nowrap;">Browse</button>
-        </div>
-        <div style="font-size:12px; color:var(--fg-3); margin-top:var(--s2);">Required: PDF, document, or image file to process</div>
-      </div>
-
-      <div class="setup-field">
-        <label>Output Path (defaults to data folder)</label>
-        <div style="display:flex; gap:var(--s2);">
-          <input type="text" id="setupOutputPath" placeholder="/path/to/output/deck.html" style="flex:1;">
-          <button onclick="selectOutputPath()" style="padding:var(--s3) var(--s4); background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius-sm); color:var(--fg-2); cursor:pointer; white-space:nowrap;">Browse</button>
-        </div>
-        <div style="font-size:12px; color:var(--fg-3); margin-top:var(--s2);" id="outputPathHint">Output will be generated in the same folder as source data if left blank</div>
-      </div>
-    </div>
-
-    <!-- BRANDING SECTION -->
-    <div style="border-bottom:1px solid var(--line); padding-bottom:var(--s6); margin-bottom:var(--s6);">
-      <h3 style="margin:0 0 var(--s4); font-size:14px; color:var(--fg); text-transform:uppercase; letter-spacing:.08em;">🎨 Branding</h3>
-
-      <div class="setup-field">
-        <label>Organization Name</label>
-        <input type="text" id="setupLabel" placeholder="e.g., GRID, Acme Corp">
-      </div>
-
-      <div class="setup-field">
-        <label>Badge Label</label>
-        <input type="text" id="setupBadge" placeholder="e.g., Execution Report, Draft, Approved">
-      </div>
-
-      <div class="setup-field">
-        <label>Company Tagline (separate with +)</label>
-        <input type="text" id="setupTagline" placeholder="e.g., Power + Efficiency + Optimization">
-      </div>
-
-      <div class="setup-field">
-        <label>Accent Word in Tagline</label>
-        <input type="text" id="setupTaglineAccent" placeholder="e.g., Efficiency">
-      </div>
-
-      <div class="setup-field">
-        <label>Copyright Notice</label>
-        <input type="text" id="setupCopyright" placeholder="e.g., © 2026 Your Company">
-      </div>
-
-      <div class="setup-field setup-checkbox">
-        <input type="checkbox" id="setupConfidential">
-        <label for="setupConfidential" style="margin:0;">Mark as CONFIDENTIAL (red corner badge)</label>
-      </div>
-    </div>
-
-    <div class="setup-buttons">
-      <button class="setup-btn-start" onclick="applySetup()">✓ Create Deck</button>
-      <button class="setup-btn-skip" onclick="skipSetup()">Skip Setup</button>
-    </div>
-  </div>
-</div>
-
-<!-- Hidden file inputs for path selection -->
-<input type="file" id="dataFileInput" accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg" style="display:none;">
-<input type="file" id="outputFileInput" nwsaveas="deck.html" style="display:none;">
-
-<script>
-/* Setup wizard — applies user configuration to DECK object */
-
-function selectDataFile(){
-  const input = document.getElementById('dataFileInput');
-  input.click();
-  input.onchange = function(e){
-    if(e.target.files[0]){
-      const path = e.target.files[0].name;
-      document.getElementById('setupDataPath').value = path;
-      // Auto-populate output path if empty
-      if(!document.getElementById('setupOutputPath').value){
-        autoPopulateOutputPath(path);
-      }
-    }
-  };
-}
-
-function selectOutputPath(){
-  const input = document.getElementById('outputFileInput');
-  input.click();
-  input.onchange = function(e){
-    if(e.target.files[0]){
-      const path = e.target.files[0].name;
-      document.getElementById('setupOutputPath').value = path;
-    }
-  };
-}
-
-function autoPopulateOutputPath(dataPath){
-  // Extract directory from data path and suggest output filename
-  const parts = dataPath.split(/[\/\\]/);
-  const filename = parts[parts.length - 1];
-  const baseName = filename.replace(/\.[^/.]+$/, ''); // Remove extension
-  const outputSuggestion = parts.slice(0, -1).join('/') + '/' + baseName + '-deck.html';
-
-  document.getElementById('setupOutputPath').value = outputSuggestion;
-  document.getElementById('outputPathHint').textContent = 'Output path auto-populated from source folder';
-}
-
-function applySetup(){
-  const dataPath = document.getElementById('setupDataPath').value;
-
-  // Validate required field
-  if(!dataPath || dataPath.trim() === ''){
-    alert('⚠ Source data file path is required. Please select or enter a file path.');
-    return;
-  }
-
-  // Auto-populate output path if not specified
-  let outputPath = document.getElementById('setupOutputPath').value;
-  if(!outputPath || outputPath.trim() === ''){
-    autoPopulateOutputPath(dataPath);
-    outputPath = document.getElementById('setupOutputPath').value;
-  }
-
-  const values = {
-    label: document.getElementById('setupLabel').value || DECK.label,
-    badge: document.getElementById('setupBadge').value || DECK.badge,
-    tagline: document.getElementById('setupTagline').value || DECK.tagline,
-    taglineAccent: document.getElementById('setupTaglineAccent').value || DECK.taglineAccent,
-    copyright: document.getElementById('setupCopyright').value || DECK.copyright,
-    confidential: document.getElementById('setupConfidential').checked || DECK.confidential,
-  };
-
-  // Store paths in session storage for access by Claude Code
-  sessionStorage.setItem('setupDataPath', dataPath);
-  sessionStorage.setItem('setupOutputPath', outputPath);
-
-  // Update DECK object
-  Object.assign(DECK, values);
-
-  // Log configuration (visible in browser console)
-  console.log('✓ Deck configuration applied:', {
-    ...values,
-    dataPath,
-    outputPath,
-  });
-
-  // Hide modal and repaint
-  document.getElementById('setupModal').classList.add('hidden');
-  paintChrome();
-
-  // Store user preference to not show setup again this session
-  sessionStorage.setItem('setupDone', 'true');
-}
-
-function skipSetup(){
-  document.getElementById('setupModal').classList.add('hidden');
-  sessionStorage.setItem('setupDone', 'true');
-}
-
-// Hide setup on page load if already done this session
-document.addEventListener('DOMContentLoaded', function(){
-  if(sessionStorage.getItem('setupDone') === 'true'){
-    document.getElementById('setupModal').classList.add('hidden');
-  }
-});
-</script>
 
 <script>
 /* A SyntaxError in the slide data kills the whole script and leaves a blank

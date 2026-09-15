@@ -1,0 +1,10 @@
+{
+  "name": "html-slides-check-fit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Headless fit-check harness for html-slides decks (check-fit.js)",
+  "license": "MIT",
+  "dependencies": {
+    "puppeteer": "^24.43.1"
+  }
+}

@@ -52,16 +52,16 @@ tool (see `extension/llm_agent/runtime/plan-pipeline.mjs` there). Do not edit th
 five in place. `system-controller` already consumes this repo as a pinned submodule;
 see the plan above for remaining consumers.
 
-**`html-slides` is vendored too, but not verbatim** — an install-route difference
-forces a few edits. Keep them to that minimum and record each one in
-[`skills/html-slides/PROVENANCE.md`](skills/html-slides/PROVENANCE.md) as well as the
-changelog, so the next re-vendor knows exactly what to re-apply.
+**`html-slides` started as a vendored skill**, but has since diverged enough
+(setup-form rework, headless verification harness) that a byte-for-byte
+vendor record no longer describes it — `skills/html-slides/SKILL.md` is now
+the source of truth, with changes recorded in the changelog.
 
 ## Install in any project (the central way)
 
 ```text
 # 1. Add the marketplace (once per machine)
-/plugin marketplace add dnsmalla/skills
+/plugin marketplace add dnsmalla/agent-kit
 
 # 2. Install the plugin
 /plugin install skills@dnsmalla-skills

@@ -162,7 +162,10 @@ first draft in this template. Both need one `--setup`. See
   agree with `listSlides()` and the footer. (`show(n)` is the internal 0-based
   one — do not use it from the console.)
 - `missingStrings('ja')` → strings that locale has no entry for. With no
-  argument it uses the first non-English locale.
+  argument it uses the first non-English locale. It walks **rendered text
+  nodes**, so a string containing `<strong>` or `<b>` is reported as several
+  fragments even when its single dictionary key is present and working —
+  verify by switching language, not by adding keys for the fragments.
 - `LANGS` → the locales this deck ships, English first.
 
 ## Images

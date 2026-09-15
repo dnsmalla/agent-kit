@@ -22,7 +22,7 @@ The folder IS the surface — there is no `surface:` frontmatter field. See
 family root still reads as `doc/`.
 
 `cli/` holds the other kind of command this family carries: a slash command
-an agent CLI runs (`/slides`), which can invoke a skill, take `$ARGUMENTS`,
+an agent CLI runs (`/html-slides`), which can invoke a skill, take `$ARGUMENTS`,
 and declare `argument-hint`. A generation menu has none of those — it hands
 the body to a model as a fixed instruction — so a CLI command listed there
 offers the user something it cannot do. A consuming app reads `doc/` and

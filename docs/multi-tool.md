@@ -8,7 +8,7 @@ depends on the tool.
 Nothing is copied into the project. Add once, install, done:
 
 ```text
-/plugin marketplace add dnsmalla/skills
+/plugin marketplace add dnsmalla/agent-kit
 /plugin install skills@dnsmalla-skills
 ```
 

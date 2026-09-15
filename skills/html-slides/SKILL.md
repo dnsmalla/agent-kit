@@ -27,38 +27,89 @@ each designed rather than inverted, one type scale, one spacing scale. It is
   scales. `shot()` exists for the images that genuinely cannot be redrawn — a
   photo, a screenshot shown as evidence, a rendered artefact.
 
-## Setup Wizard — Interactive Configuration
+## Step 0 — get the brief
 
-When you open a deck in the browser, a configuration popup appears automatically. No code editing required.
+If the request already names a subject and an output path, skip this. Otherwise
+open the setup form, which is the only surface with a blank text box:
 
-### File Paths (Required)
-- **Source Data File** — The PDF, document, or image file you're creating slides from
-  - Click **Browse** to select the file, or paste the full path
-  - Required field — setup cannot proceed without it
-- **Output Path** — Where the generated deck will be saved
-  - Auto-populated from source folder if left blank (e.g., `/Documents/report/deck.html`)
-  - Click **Browse** to choose a different location, or customize the path
+```bash
+# Bash tool: pass timeout 660000. The default is 120000 ms and would kill the
+# form at two minutes, while the user is still typing.
+TEMPLATE=$(find ~/.claude/skills ~/.claude/plugins ~/.cursor/skills \
+  ~/.codex/skills ~/.agents/skills ~/.gemini/skills \
+  ./.claude ./.cursor ./.codex ./.agents ./.gemini -follow \
+  -path '*/html-slides/assets/deck-template.html' -print0 2>/dev/null \
+  | xargs -0r ls -t 2>/dev/null | head -1)
+[ -f "$TEMPLATE" ] || { echo "html-slides is not installed"; exit 1; }
+SKILL=$(dirname "$(dirname "$TEMPLATE")")
+python3 "$SKILL/scripts/setup-wizard.py" --out "$TMPDIR/deck-config.json" --timeout 600
+```
 
-### Branding (Optional)
-- **Organization Name** — Shown in title bar (e.g., "GRID", "Acme Corp")
-- **Badge Label** — Green chip in top-left (e.g., "Execution Report", "Draft")
-- **Company Tagline** — Displays on title slide, separate parts with `+` (e.g., "Power + Efficiency + Optimization")
-- **Accent Word** — Which word in the tagline carries the brand color
-- **Copyright Notice** — Footer text (e.g., "© 2026 Your Company")
-- **Confidential Flag** — Red corner badge if checked
+**Two things break this if you skip them**, and both have happened:
 
-### Workflow
-1. **Open deck** in browser → Setup wizard appears
-2. **Select data file** using Browse or paste path
-3. **Output path auto-fills** from data folder (or customize)
-4. **Add branding** (optional — skip if you prefer defaults)
-5. **Click "Create Deck"** → Configuration applied immediately
+1. **`timeout: 660000` on the Bash call.** The tool's 120 s default kills the
+   form while the user is filling it in, and it looks like they cancelled.
+2. **Exit `5` on the first run is expected**, not a failure — the sandbox
+   refuses the local port. Run the *identical* command again with the Bash
+   tool's **`dangerouslyDisableSandbox: true`**. Say one line first so the
+   approval prompt makes sense.
 
-Configuration is stored in session storage and remembered for your browser session. Reload the page to edit settings again. To permanently change settings, edit the `DECK` object in author zone 1 of the HTML file.
+**Judge the run by its exit code, never by stderr chatter.** A line beginning
+`file-picker` is about the Browse dialog *inside* the form — the user opened it
+and closed it again — and says nothing about the form, which is still open. Only
+`FORM CANCELLED` means the user cancelled. Reading a dismissed file picker as a
+cancelled form, and asking for the brief in chat on a run whose JSON was
+complete, has already happened.
+
+| Exit | Do |
+|---|---|
+| `0` | read the JSON at `--out` and build |
+| `2` | cancelled — ask **one short line**, never a numbered list of questions |
+| `3` | timed out — **reopen the form once**; do not move the questions into chat |
+| `5` | expected first result — retry with `dangerouslyDisableSandbox: true` |
+| other | fall back to one `AskUserQuestion` — see `reference/setup-form.md` |
+
+Falling back to a numbered list in chat is the failure this whole step exists to
+prevent. `reference/setup-form.md` has the JSON keys and the fallback table.
+
+### The answers go into `DECK` — every one of them
+
+The JSON is not just the brief. Copy each key onto its `DECK` field in author
+zone 1; skipping this is why decks have shipped with no confidential mark and
+no logo:
+
+| JSON key | `DECK` field | Note |
+|---|---|---|
+| `confidential` | `confidential` | `true` shows the red corner mark |
+| `logoSrc` | `logoSrc` | already a `data:` URI — paste it verbatim |
+| `copyright` | `copyright` | `''` hides it |
+| `org` | `label` | the title-bar text |
+| `badge` | `badge` | `null` hides the chip |
+| `tagline` | `tagline` | title slide only |
+| `taglineAccent` | `taglineAccent` | the one accented word |
+
+**The form ships two defaults on**: the confidential mark is checked, and the
+footer logo is `assets/grid-logo.png` — the GRID wordmark, navy, which the
+template's `--logo-filter` inverts for the dark theme. Both are the user's to
+turn off in the form; do not re-add them if they cleared them.
+
+`logoSrc` is absent when the user cleared the logo field — leave `logoSrc: ''`
+then, and never point it at a file path: `<img src="./logo.png">` breaks the
+moment the deck is emailed.
+
+> **Step 0 hands you a brief and nothing else. No file exists yet.**
+> Resolving `$TEMPLATE` here is *not* step 1 — the form creates no deck. Go to
+> step 1 below and copy the template. A `source` PDF is read with PyMuPDF; see
+> *Reading the source*.
 
 ## Building a new deck
 
 1. **Copy the template** to the output path. Never author a deck from scratch.
+   **This step is mandatory even when Step 0 already resolved `$SKILL`** — that
+   only found the folder; the deck still has to be copied. If you are about to
+   type `<!doctype html>`, a `<style>` block, or a `<div class="slide">`, stop:
+   you have skipped this step and the result will have none of the stage,
+   theme, sorter, language switch or `checkFit()` that make this a deck.
    It is `assets/deck-template.html` inside this skill's own folder. That folder
    moves with the install route — a plugin install puts it under
    `~/.claude/plugins/`, a personal install under `~/.claude/skills/`, a project
@@ -71,40 +122,81 @@ Configuration is stored in session storage and remembered for your browser sessi
                    ./.claude ./.cursor ./.codex ./.agents ./.gemini -follow \
                    -path '*/html-slides/assets/deck-template.html' \
                    -print0 2>/dev/null | xargs -0r ls -t 2>/dev/null | head -1)
-   [ "${TEMPLATE##*/}" = deck-template.html ] && [ -f "$TEMPLATE" ] ||
-     { echo "html-slides is not installed"; exit 1; }
+   [ -f "$TEMPLATE" ] || { echo "html-slides is not installed"; exit 1; }
    SKILL=$(dirname "$(dirname "$TEMPLATE")")   # scripts/ below and in reference/
    cp "$TEMPLATE" <output>.html
    ```
    `ls -t` picks the **newest** match on purpose: a plugin cache keeps every
    version it has ever fetched side by side, and an older `deck-template.html`
    paired with this version's `reference/blocks.md` fails in ways nothing
-   reports. The `-r` and the name check are both load-bearing: GNU `xargs` runs
-   `ls` even on empty input, so a miss otherwise lists the *current directory*
-   and the newest unrelated file there gets copied as the template — a
-   non-empty `$TEMPLATE` that is a real file, which an existence test alone
-   would wave through. Never skip the guard: authoring a deck by hand because
-   the copy failed is the one thing this skill forbids.
+   reports. `-r` and `[ -f ]` are both load-bearing: GNU `xargs` runs `ls` even
+   on empty input, so without them a miss lists the *current directory* and the
+   newest unrelated file there is copied as the template. Never skip the
+   guard — authoring a deck by hand because the copy failed is the one thing
+   this skill forbids.
 2. **Set `<title>` and `DECK`** (author zone 1) — title-bar label, badge,
    confidential mark, copyright, logo, company tagline. Empty string hides a
    piece of furniture.
-   
-   **Company Tagline** (appears on title slide only):
-   ```js
-   tagline:       'Power + Efficiency + Optimization',  // separate parts with ' + '
-   taglineAccent: 'Efficiency',                          // which word carries brand color
-   ```
-   The tagline is typeset (not pasted) and uses CSS variables (`--brand-ink` and `--brand-accent`) so it automatically switches color in dark/light themes.
 3. **Write `SLIDES`** (author zone 2), composing only from the builders in
    `reference/blocks.md`. Read that file before writing the first slide.
-4. **Configure deck branding (optional).** When you first open the deck in a browser,
-   a setup wizard appears. Fill in your organization name, badge, tagline, and copyright — or skip to use defaults. The configuration is applied immediately and remembered for your session.
-5. **Open it in a browser and run `checkFit()` in the console.** It must return
+4. **Confirm the deck is what you were asked for** before measuring anything:
+
+   ```bash
+   D=<output>.html
+   grep -c 'AUTHOR ZONE' "$D"                          # 2 — came from the template
+   grep -n "confidential:" "$D"                        # true when it was asked for
+   grep -c "logoSrc:   'data:image" "$D"               # 1 when a logo was given
+   grep -n "copyright:\|tagline:\|label:" "$D"        # not the template placeholders
+   ```
+
+   `AUTHOR ZONE` at zero means the file was hand-written and no amount of
+   editing will fix it — go back to step 1, copy the template, move the content
+   across. The rest are the furniture: each one silently stays off when the
+   `DECK` field was never set, and `checkFit()` cannot see any of them because
+   it measures the stage, not the chrome. Check them here or they ship missing.
+5. **Serve it over HTTP, then run `checkFit()` in the console.** It must return
    `[]`. It reports, per slide: body overflow, a title/lead that breaks the
    header, reveal details that will make the tiles jump, and a code line that
-   runs off the block — each with the exact pixel figure.
+   runs off the block — each with the exact pixel figure. On a multilingual
+   deck it walks every locale, tagging each finding: `[de] slide 4 …`.
+
+   **No GUI browser on this machine?** `scripts/check-fit.js` serves the deck,
+   drives a headless Chromium via puppeteer (`npm install` once in
+   `scripts/`, using `scripts/package.json`), and exits non-zero if anything
+   fails:
+
+   ```bash
+   node "$SKILL/scripts/check-fit.js" <deck>.html
+   node "$SKILL/scripts/check-fit.js" <deck>.html --shots 1,4,10,26   # PNGs to look at
+   ```
+
+   It prints `listSlides()`, `LANGS` and `checkFit()`, and `--shots` writes PNGs
+   of those 1-based slide numbers so you can actually look at the deck — read
+   them with the Read tool, since step 6 below is not optional and `checkFit()`
+   is blind to everything inside an SVG, to colour, and to overlap.
+
+   **A `file://` URL is not good enough.** A preview pane renders a local file
+   outside the project as a *static snapshot* — the script never runs, so
+   `checkFit()`, `listSlides()` and the language toggle do not exist and the
+   console is unreachable. Point a static server at the deck's own folder and
+   open it from there. With a preview tool, add the folder to
+   `.claude/launch.json` as its own configuration:
+
+   ```json
+   { "name": "deck", "runtimeExecutable": "python3",
+     "runtimeArgs": ["-m", "http.server", "54355", "--directory", "<deck folder>"],
+     "port": 54355 }
+   ```
+
+   Then open `http://localhost:54355/<deck>.html`. Confirm the script is alive
+   before trusting anything — `listSlides().length` should equal the number of
+   entries in `SLIDES`. Remove the configuration again when you are done.
 6. **Look at it** — click through every slide, toggle the theme with `T`, open
    the sorter with `G`. A deck you have not opened is not finished.
+7. **Check `document.title`.** The template ships `REPLACE — Deck Title`, and
+   nothing fails when it survives — `checkFit()` measures the stage, not the
+   `<head>`. It is what the browser tab, a bookmark and a PDF export are named,
+   so a shipped placeholder is visible to everyone but you.
 
 Three things about driving it in a preview pane, which cost people time:
 the keyboard shortcuts need the document focused, so click `#next` / `#prev`
@@ -113,8 +205,32 @@ click catches two slides at once and looks like a broken layout — wait a secon
 and the red error screen names the deck it belongs to, so check that before
 believing it is yours.
 
+## Reading the source
+
+A deck built from a document needs that document's text first. `pdftoppm` is
+usually **not** installed, so the Read tool cannot render a PDF — do not stop
+there. The PowerPoint scripts' own virtualenv already carries PyMuPDF, and it
+extracts text far better than the alternatives:
+
+```bash
+~/.cache/claude-html-slides/venv/bin/python3 - <<'PY'
+import pymupdf
+d = pymupdf.open("source.pdf")
+for i, page in enumerate(d, 1):
+    print(f"--- page {i} ---"); print(page.get_text())
+PY
+```
+
+If that venv does not exist yet, one `python3 "$SKILL/scripts/html-to-pptx.py"
+--setup` creates it. Failing both, macOS system Python usually has PyPDF2
+(`/usr/bin/python3`), whose extraction is poorer but workable.
+
 ## Non-negotiables
 
+- **Never write a deck by hand.** No `<!doctype html>`, no `<style>` block, no
+  `<div class="slide">` of your own. Every deck is `assets/deck-template.html`
+  copied to the output path and then filled in. A file without two
+  `AUTHOR ZONE` banners did not come from this skill.
 - **Never edit the `<style>` block, and never write a `style=` attribute or a
   new class in slide data.** If a block does not exist in `reference/blocks.md`,
   the slide needs a different shape, not new CSS. The one exception is the
@@ -165,46 +281,6 @@ Custom SVG diagrams go in author zone 2, as `const` declarations directly above
 `SLIDES` — that is the normal case for any deck with a diagram of its own, and
 it keeps the slide objects readable.
 
-### SVG Diagram Best Practices
-
-When creating SVG diagrams for slides, use these theme-aware CSS classes for maximum contrast in both light and dark themes:
-
-**Diagram Elements:**
-- `.d-axis` — Axis lines (x/y), auto-contrasting for light/dark
-- `.d-axis-label` — Axis tick labels and coordinates
-- `.d-axis-tick` — Small tick marks on axes
-- `.d-flow-soft` — Dashed reference curves (e.g., continuous vs. discrete data)
-
-**Data Tables in Diagrams:**
-- `.d-table-header` — Header row with accent background
-- `.d-table-row-alt` — Alternating row (darker shade)
-- `.d-table-row-even` — Even row (lighter shade)
-- `.d-table-text` — Text inside table cells
-
-**Example:**
-```svg
-<svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg">
-  <!-- Axes -->
-  <line class="d-axis" x1="50" y1="450" x2="950" y2="450"/>
-  <line class="d-axis" x1="50" y1="50" x2="50" y2="450"/>
-  
-  <!-- Axis labels use d-axis-label for strong contrast -->
-  <text class="d-axis-label" x="50" y="480">0 MW</text>
-  <text class="d-axis-label" x="950" y="480">500 MW</text>
-  
-  <!-- Dashed reference curve (muted) -->
-  <polyline class="d-flow-soft" points="50,400 500,200 950,100"/>
-  
-  <!-- Strong data lines -->
-  <polyline class="d-flow" points="50,350 950,150" stroke-width="2.5"/>
-</svg>
-```
-
-**Light Theme Improvements:**
-- Secondary text now uses `--fg-2` (darker) instead of `--fg-3` for table and axis labels
-- Dashed curves use improved opacity and stroke width for visibility
-- Table row backgrounds alternate between `--surface-1` and `--surface-2` for clear visual hierarchy
-
 ## Languages
 
 Language works like the theme: a runtime switch on the finished deck, not a
@@ -227,6 +303,12 @@ const I18N = {
 - Leave `I18N` empty for a monolingual deck and the button hides itself.
 - Build a dictionary with `missingStrings('de')` in the console — it lists
   every string that locale still needs. Run it again after filling it in.
+- **It scans rendered text nodes, so inline markup splits a string.** A bullet
+  written as `'The average is <strong>a·(P₁+P₂)+b</strong>, so …'` is one
+  dictionary key but three text nodes, and all three are reported as missing
+  even when the translation is present and working. The same goes for a label
+  assembled inside an SVG as `` `× 10 — ${t('…')}` ``. Confirm by switching the
+  language and reading the slide; do not add keys for the fragments.
 - `LANG_NAMES` sets what the button shows; an unlisted locale falls back to its
   code in capitals.
 - Japanese, Korean and Chinese get their own font stacks and tighter leading

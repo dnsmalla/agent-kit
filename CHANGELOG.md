@@ -20,16 +20,44 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   HTML file from a frozen design system: a 1280×720 stage, designed light and
   dark palettes, slide sorter, runtime language switching, a print path to PDF,
   and `.pptx` conversion in both directions. Vendored from the upstream
-  html-slides 1.1.1 distribution (MIT); local deviations are listed in
-  `skills/html-slides/PROVENANCE.md`. All of them come from one cause: upstream
-  hardcoded `~/.claude/skills/html-slides`, which does not exist on a
-  marketplace-plugin install — this repo's primary route — so the skill folder
-  is now located by searching for its own template, newest match first (a plugin
-  cache keeps old versions side by side) and hard-failing when nothing matches.
+  html-slides 1.1.1 distribution (MIT). All local deviations at the time came
+  from one cause: upstream hardcoded `~/.claude/skills/html-slides`, which does
+  not exist on a marketplace-plugin install — this repo's primary route — so
+  the skill folder is now located by searching for its own template, newest
+  match first (a plugin cache keeps old versions side by side) and
+  hard-failing when nothing matches.
 - `/slides` command (`commands/slides.md`, linked into
   `config/tool/claude/commands/` so installer hosts get it too) — routes a
   topic, a deck to edit, an image, or a `.pptx` to the `html-slides` skill and
   requires a quoted `checkFit()` result before the deck is called done.
+  Superseded below by `/html-slides`.
+- `html-slides` skill content updated to track upstream through its
+  Step-0-setup-form rework: the deck brief is now collected by
+  `scripts/setup-wizard.py`, a local HTTP form (`AskUserQuestion`'s four-option
+  minimum can't hold a free-text brief), read by exit code with a documented
+  fallback and sandbox-port retry. The wizard never auto-launches a browser —
+  it prints its URL and waits — since a launched browser can't be assumed on
+  every host running this skill. Added `scripts/check-fit.js`, a puppeteer-based
+  harness that runs the deck's own `checkFit()`/`listSlides()` checks without a
+  GUI browser, for hosts that have none (`scripts/package.json` pins its one
+  dependency). `PROVENANCE.md` retired: the skill has diverged enough from any
+  single upstream drop that a byte-for-byte vendor record no longer describes
+  it; the skill's own SKILL.md is now the record.
+- `/html-slides` command (`commands/cli/html-slides.md`) replaces `/slides` —
+  same routing, but `disable-model-invocation: true` (manual-only: the user
+  runs it, the model does not auto-invoke it) and the full workflow inlined
+  rather than delegating to the skill, for hosts that support slash commands
+  but not the Skill tool indirection.
+- `/solve-tuning`, `/optimization-advisor`, `/result-explanation`,
+  `/iis-summarization`, `/excel-diff-extractor`, `/lp-compare` commands
+  (`commands/cli/`) — thin, manual-only (`disable-model-invocation: true`)
+  wrappers that invoke the matching skill via the Skill tool. These six have
+  the heaviest always-loaded frontmatter `description`s in the repo
+  (solve-tuning 1.9 KB down to lp-compare 0.6 KB) and are Gurobi/optimization
+  specialist skills a user is unlikely to know by name to auto-invoke
+  correctly anyway; the skills themselves are unchanged and still auto-invoke
+  on natural-language triggers — this just adds a deterministic manual path
+  for tools/hosts that prefer a fixed slash command.
 - `plan-structure-index` and `plan-director` (process) — maintain a plan
   structure index (folder/file/function indexes + plan registry) and
   consolidate collected plans into one hierarchical, line-limited master

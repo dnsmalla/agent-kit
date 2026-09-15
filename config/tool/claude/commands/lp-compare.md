@@ -1,0 +1,1 @@
+../../../../commands/cli/lp-compare.md

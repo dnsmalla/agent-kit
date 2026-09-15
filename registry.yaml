@@ -243,7 +243,13 @@ agents:
 # agent CLI and appears in no menu at all; see commands/README.md.
 commands:
   - { id: ship-it,        path: commands/doc/ship-it.md }
-  - { id: slides,         path: commands/cli/slides.md }
+  - { id: html-slides,    path: commands/cli/html-slides.md }
+  - { id: solve-tuning,        path: commands/cli/solve-tuning.md }
+  - { id: optimization-advisor, path: commands/cli/optimization-advisor.md }
+  - { id: result-explanation,  path: commands/cli/result-explanation.md }
+  - { id: iis-summarization,    path: commands/cli/iis-summarization.md }
+  - { id: excel-diff-extractor, path: commands/cli/excel-diff-extractor.md }
+  - { id: lp-compare,           path: commands/cli/lp-compare.md }
   - { id: summarize,      path: commands/doc/summarize.md }
   - { id: explain-code,   path: commands/doc/explain-code.md }
   - { id: release-notes,  path: commands/doc/release-notes.md }
