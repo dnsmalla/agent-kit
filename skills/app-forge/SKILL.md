@@ -103,7 +103,10 @@ user can accept with "ok":
 2. Must-haves and hard constraints — platform, offline, data, budget? *(recommend a minimal set)*
 3. Target directory, and council rounds (1 default, max 2)? *(recommend a new sibling folder named after the app, 1 round)*
 
-Skip any question the idea already answers. Then write:
+Skip any question the idea already answers. If the user says to skip the
+questions ("just build it"), adopt your recommended answers, list them under
+*Assumed* in `seed.md` and in your reply, and continue — Gate 1 is where they
+correct them. Then write:
 
 ```markdown
 # Seed — <app name>
@@ -114,6 +117,7 @@ Constraints: ...
 Preferred stack: <user's, or "none">
 Target directory: <absolute path>
 Council rounds: 1
+Assumed: <recommended answers adopted without asking, or "none">
 ```
 
 Create `.forge/` in the target, write `seed.md` and `state.json`.
@@ -245,7 +249,7 @@ it is a new change: say so, and offer to plan it.
 
 | Thought | Reality |
 |---|---|
-| "The user said just build it — skip the gates" | Gates are the one thing that never skips. Ask all intake questions as one message with recommendations, then run to Gate 1 without stopping. |
+| "The user said just build it — skip the gates" | Skip the intake questions (assume the recommendations), never the gates. Run to Gate 1 and stop there. |
 | "Research is slow; I know this domain" | The council needs citable ids. No search tool → UNVERIFIED banner, not no research. |
 | "Everyone agrees, the council is done" | Unanimity means it failed — re-run the Skeptic. |
 | "I'll pick a better stack than the menu" | Off-menu needs a written reason and its own six commands. |
