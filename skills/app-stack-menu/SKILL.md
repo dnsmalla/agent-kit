@@ -16,7 +16,7 @@ things verification needs.
 `<app>` below is the target directory's basename; run every command from the
 target directory unless the entry says otherwise.
 
-**The target is never empty** — `.forge/` is already there. Scaffolders that
+**The target is never empty** — `.forge/` (and any New Project scaffolding) is already there. Scaffolders that
 demand an empty directory (`create-vite`, `create-next-app`, `create-expo-app`)
 cancel on it, and their `--overwrite` would **delete `.forge/`**. So for those,
 scaffold into `.scaffold/` and move the result up:

@@ -62,9 +62,11 @@ stage instead of improvising.
 
 The app is built in a **target directory** confirmed at intake:
 
-- a **new, empty** directory — never the current repository when it already
-  holds code, and never a parent of it;
-- ideal in LLM-IDE: a fresh folder created with **New Project**, then run
+- a directory with **no app code yet** — a brand-new folder, or a fresh
+  LLM-IDE **New Project** (its scaffolding — `.claude/`, `system/`,
+  `project.md` — is fine and is left alone); never the current repository
+  when it already holds code, and never a parent of it;
+- ideal in LLM-IDE: create the folder with **New Project**, then run
   `/app-forge` inside it;
 - write **only** inside that directory. `git init` there. Never push, never
   install global packages, never edit files outside it.
@@ -199,7 +201,8 @@ Only after Gate 2 is approved. Building needs write access: if the current
 mode can't edit files (a plan or read-only chat mode), stop and ask the user
 to switch to a mode that can, then continue from stage 5.
 
-- `git init` in the app dir if needed; commit `.forge/` first.
+- `git init` in the app dir if it isn't a repo yet; the first commit holds `.forge/`
+  (plus any New Project scaffolding already there).
 - Subagents available → load `skills/subagent-driven-development`; otherwise
   `skills/executing-plans`. Follow it over `.forge/plan.md`, with two
   overrides: **no worktree** (the app dir is already isolated) and **no
@@ -271,5 +274,5 @@ it is a new change: say so, and offer to plan it.
 | "I'll pick a better stack than the menu" | Off-menu needs a written reason and its own six commands. |
 | "Tests pass, so it works" | Launch check too. And paste the output. |
 | "One more fix attempt" | Three per check, then report the failure honestly. |
-| "I'll put it in the current repo, it's easier" | Only a new or empty directory. Never the current repository when it holds code. |
+| "I'll put it in the current repo, it's easier" | Only a directory with no app code yet. Never the current repository when it holds code. |
 | "This persona would probably have said…" | Only what `council.md` records. |
