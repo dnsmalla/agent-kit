@@ -173,8 +173,9 @@ Write the spec from `council.md`'s Decisions — not from your own ideas:
 > Toolchain: OK | MISSING <x>. Open questions: <list with recommendations>.
 > Reply **approve**, or tell me what to change.
 
-Changes → edit `spec.md` (and `council.md` Decisions if a decision changed),
-ask again. A missing toolchain must be resolved (install, or pick another
+Answers to the open questions → move each into the matching spec section and
+mark it `Decided: <answer> (Gate 1)` under *Open questions*. Changes → edit
+`spec.md` (and `council.md` Decisions if a decision changed), ask again. A missing toolchain must be resolved (install, or pick another
 stack) before approval counts.
 
 ## Stage 4 — Plan → `.forge/plan.md` — Gate 2

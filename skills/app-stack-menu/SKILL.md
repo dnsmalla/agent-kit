@@ -14,7 +14,15 @@ advance — so the Architect picks from this menu, and every entry fixes the six
 things verification needs.
 
 `<app>` below is the target directory's basename; run every command from the
-target directory unless the entry says otherwise. Pin nothing to `latest` in
+target directory unless the entry says otherwise.
+
+**The target is never empty** — `.forge/` is already there. Scaffolders that
+demand an empty directory (`create-vite`, `create-next-app`, `create-expo-app`)
+cancel on it, and their `--overwrite` would **delete `.forge/`**. So for those,
+scaffold into `.scaffold/` and move the result up:
+`<scaffold command with . replaced by .scaffold>` then
+`(shopt -s dotglob; mv .scaffold/* . && rmdir .scaffold)`. Never pass
+`--overwrite`. `uv init`, `npm init`, and `swift package init` work in place. Pin nothing to `latest` in
 the generated app's own files — the scaffolder resolves versions once, and the
 lockfile it writes is committed.
 
@@ -51,14 +59,14 @@ discovered mid-build.
 ## Stacks
 
 ### Vite + React + TS (`vite-react`)
-- **Scaffold:** `npm create vite@latest . -- --template react-ts` (in an empty target dir)
+- **Scaffold:** `npm create vite@latest .scaffold -- --template react-ts`, then move up (see above)
 - **Install:** `npm install && npm install -D vitest @testing-library/react @testing-library/jest-dom jsdom`; add `"test": "vitest run"` to `package.json` scripts and `test: { environment: 'jsdom' }` to `vite.config.ts`
 - **Test:** `npm test`
 - **Build:** `npm run build`
 - **Launch check:** `npx vite preview --port 4173 --strictPort` → `curl -fsS http://127.0.0.1:4173/` returns 200 and the HTML contains the app's root element
 
 ### Next.js + TS (`nextjs`)
-- **Scaffold:** `npx create-next-app@latest . --ts --eslint --app --src-dir --use-npm --no-tailwind --import-alias "@/*" --yes`
+- **Scaffold:** (into `.scaffold`, then move up) `npx create-next-app@latest .scaffold --ts --eslint --app --src-dir --use-npm --no-tailwind --import-alias "@/*" --yes`
 - **Install:** `npm install -D vitest @vitejs/plugin-react jsdom @testing-library/react`; add `"test": "vitest run"`
 - **Test:** `npm test`
 - **Build:** `npm run build`
@@ -94,7 +102,7 @@ discovered mid-build.
 - **Launch check:** `swift build -c release` succeeds and `.build/release/<App>` exists; a GUI launch is not automated — state that in `verify.md`
 
 ### Expo (`expo`)
-- **Scaffold:** `npx create-expo-app@latest . --template blank-typescript --yes`
+- **Scaffold:** `npx create-expo-app@latest .scaffold --template blank-typescript --yes`, then move up
 - **Install:** `npx expo install jest-expo jest @types/jest -- --save-dev`; add `"test": "jest"` and `"jest": { "preset": "jest-expo" }` to `package.json`
 - **Test:** `npm test`
 - **Build:** `npx tsc --noEmit`

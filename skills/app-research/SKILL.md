@@ -29,7 +29,9 @@ Neither available → see **No web access** below. Never invent a URL.
 
 ## Budget
 
-**At most 8 searches and 6 fetches** for the whole stage. Count them as you
+**At most 8 searches and 6 fetches** for the whole stage (web tools only —
+a package-registry lookup such as `npm view` or `pip index versions` is free,
+but cite it as a source like any other). Count them as you
 go. Stop early when every lane has what it needs; a budget is a ceiling, not a
 target. Fetch only pages a search result suggests are substantive (a
 competitor's pricing page, a library's README) — never fetch a search engine
