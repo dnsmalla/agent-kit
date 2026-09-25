@@ -1,5 +1,11 @@
 registryVersion: 3.0.0
 skills:
+  - id: app-stack-menu
+    family: process
+    path: skills/app-stack-menu
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
   - id: assist-plan
     family: process
     path: skills/assist-plan
