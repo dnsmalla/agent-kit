@@ -122,19 +122,19 @@ else fail "--exclude did not drop brainstorming/grilling (or dropped writing-pla
 
 # --- 8: --exclude on a command file links the dir per file ---------------------
 cmds="$REPO/config/tool/claude/commands"
-if [ -e "$cmds/slides.md" ]; then
-  bash "$REPO/scripts/install.sh" "$H4" --tool claude --prune --exclude "command:slides" >/dev/null 2>&1
+if [ -e "$cmds/html-slides.md" ]; then
+  bash "$REPO/scripts/install.sh" "$H4" --tool claude --prune --exclude "command:html-slides" >/dev/null 2>&1
   if [ ! -L "$H4/.claude/commands" ] && [ -d "$H4/.claude/commands" ] \
-     && [ ! -e "$H4/.claude/commands/slides.md" ] && [ -e "$H4/.claude/commands/plan.md" ]; then
+     && [ ! -e "$H4/.claude/commands/html-slides.md" ] && [ -e "$H4/.claude/commands/plan.md" ]; then
     note "✓ an excluded command is absent while its siblings stay linked"
-  else fail "excluding the slides command did not produce a per-file commands dir without it"; fi
+  else fail "excluding the html-slides command did not produce a per-file commands dir without it"; fi
 
   # --- 9: clearing the exclude restores the single whole-dir link --------------
   bash "$REPO/scripts/install.sh" "$H4" --tool claude --prune >/dev/null 2>&1
-  if [ -L "$H4/.claude/commands" ] && [ -e "$H4/.claude/commands/slides.md" ]; then
+  if [ -L "$H4/.claude/commands" ] && [ -e "$H4/.claude/commands/html-slides.md" ]; then
     note "✓ clearing --exclude restored the whole-dir commands link"
   else fail "clearing --exclude did not restore the whole-dir commands link"; fi
-else fail "fixture: $cmds/slides.md missing"; fi
+else fail "fixture: $cmds/html-slides.md missing"; fi
 
 # --- 10: kinds are separate — a command exclude keeps the same-named skill -----
 if [ -e "$cmds/app-forge.md" ] && [ -d "$REPO/skills/app-forge" ]; then
@@ -147,7 +147,7 @@ else fail "fixture: app-forge skill/command missing"; fi
 # --- 11: a user's own commands/ dir is left alone ------------------------------
 H5="$TMP/h5"; mkdir -p "$H5/.claude/commands"
 echo "# mine" > "$H5/.claude/commands/mine.md"
-bash "$REPO/scripts/install.sh" "$H5" --tool claude --exclude "command:slides" >/dev/null 2>&1
+bash "$REPO/scripts/install.sh" "$H5" --tool claude --exclude "command:html-slides" >/dev/null 2>&1
 bash "$REPO/scripts/install.sh" "$H5" --tool claude >/dev/null 2>&1
 # shellcheck disable=SC2012  # plain file names, count only
 n5=$(ls -A "$H5/.claude/commands" | wc -l | tr -d ' ')
