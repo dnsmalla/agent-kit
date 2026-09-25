@@ -16,6 +16,26 @@ commit the updated lock. Check this file first for `BREAKING` entries.
 ## [Unreleased]
 
 ### Added
+- `app-forge` (process, v1.0.0) — generate a whole app from one idea through a
+  staged pipeline modelled on MiroFish's shape: intake → web research graph →
+  persona council → spec (**Gate 1**) → plan (**Gate 2**) → build → verify →
+  report, then follow-up questions answered in a persona's voice. Every stage
+  writes one artifact to `<app>/.forge/`, and `state.json` makes a run
+  resumable. Hands off by id (`load-skill skills/<dir>` in LLM-IDE, the Skill
+  tool elsewhere) to three new stage skills and the existing
+  writing-plans / subagent-driven-development / executing-plans /
+  verification-before-completion skills.
+- `app-research` (process, v1.0.0) — five query lanes within ≤ 8 searches and
+  ≤ 6 fetches, written as a citable Markdown graph (`U C L K R G S` ids);
+  falls back to an `UNVERIFIED` banner with no web access.
+- `app-council` (process, v1.0.0) — PM, Architect, UX, Security, QA, Skeptic,
+  3–5 simulated users generated from the research segments, and a Moderator
+  who may only choose among proposals; unanimity counts as failure.
+- `app-stack-menu` (process, v1.0.0) — eight curated stacks, each with
+  scaffold / install / test / build / launch-check commands and a toolchain
+  probe, so "verified" always means real command output.
+- `/app-forge` command (`commands/cli/app-forge.md`, linked into
+  `config/tool/claude/commands/`) and `tests/app_forge_contract.sh`, run in CI.
 - `html-slides` (domain, v1.1.1) — build a presentation as one self-contained
   HTML file from a frozen design system: a 1280×720 stage, designed light and
   dark palettes, slide sorter, runtime language switching, a print path to PDF,

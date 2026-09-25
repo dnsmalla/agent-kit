@@ -1,5 +1,29 @@
 registryVersion: 3.0.0
 skills:
+  - id: app-council
+    family: process
+    path: skills/app-council
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
+  - id: app-forge
+    family: process
+    path: skills/app-forge
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
+  - id: app-research
+    family: process
+    path: skills/app-research
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
+  - id: app-stack-menu
+    family: process
+    path: skills/app-stack-menu
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
   - id: assist-plan
     family: process
     path: skills/assist-plan
@@ -242,6 +266,7 @@ agents:
 # two generation menus a consuming app lists, `cli/` is a slash command for an
 # agent CLI and appears in no menu at all; see commands/README.md.
 commands:
+  - { id: app-forge,      path: commands/cli/app-forge.md }
   - { id: ship-it,        path: commands/doc/ship-it.md }
   - { id: html-slides,    path: commands/cli/html-slides.md }
   - { id: solve-tuning,        path: commands/cli/solve-tuning.md }
