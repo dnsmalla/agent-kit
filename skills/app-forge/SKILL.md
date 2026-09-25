@@ -30,6 +30,11 @@ so a run can stop anywhere and resume, and the user can read every step.
 
 **Announce at start:** "I'm using app-forge — stage N: <name>."
 
+**One turn runs until a gate.** Stages 0 (when no questions are needed) through 3
+run back to back; their one-line updates are progress lines inside that turn,
+and the Gate 1 message repeats everything the user must see — including any
+*Assumed* intake answers. Stages 5–7 likewise run in one turn after Gate 2.
+
 ## Loading a stage skill
 
 Stages hand off to other skills. Load each **at the moment its stage starts**,
@@ -37,6 +42,9 @@ not up front — they're large, and only one is needed at a time.
 
 - **LLM-IDE chat:** call the `load-skill` tool with the id, e.g. `skills/app-research`.
 - **Claude Code / other CLIs:** use the Skill tool with the skill's name, e.g. `app-research`.
+- **Neither lists it:** read the file directly — `skills/<name>/SKILL.md` in the
+  skills kit (in llm-ide: `.skills/skills/<name>/SKILL.md`), or
+  `.claude/skills/<name>/SKILL.md` where the kit is installed.
 
 | Stage | Skill id |
 |---|---|
@@ -75,7 +83,8 @@ open that folder as the project, and stop. The resume step picks up from there.
 
 `status` is one of `in-progress`, `done`, `failed`, `awaiting-approval`.
 Write it at the **start** of a stage (`in-progress`) and at its end. On
-failure set `failed` with a one-line `reason`.
+failure set `failed` with a one-line `reason`. `updatedAt` is the real current
+time (`date -u +%Y-%m-%dT%H:%M:%SZ`) — never a made-up value.
 
 ## Resume
 
@@ -158,7 +167,9 @@ Write the spec from `council.md`'s Decisions — not from your own ideas:
 
 **Gate 1:** set `awaiting-approval`, then end your turn with:
 
-> **Gate 1 — spec ready** (`.forge/spec.md`). Stack: <key>. <N> must-haves.
+> **Gate 1 — spec ready** (`.forge/spec.md`). Stack: <key>. <N> must-have features
+> (constraints such as offline or no-account are listed separately).
+> Assumed: <intake answers adopted without asking, or omit>.
 > Toolchain: OK | MISSING <x>. Open questions: <list with recommendations>.
 > Reply **approve**, or tell me what to change.
 

@@ -33,8 +33,9 @@ Personas collapse into one agreeable voice unless you prevent it. So:
    or a simulated user by name. Anything uncited is tagged `[opinion]`.
 4. **The Moderator cannot add features.** It chooses among what personas
    proposed, and records why.
-5. **Unanimity is failure.** If every persona agrees on the first pass, the
-   council is invalid: re-run the Skeptic with a sharper brief ("find the
+5. **Unanimity is failure.** The council needs at least one conflict where a
+   persona's concrete proposal was **rejected** (not merely refined). If there
+   is none after the first pass, the council is invalid: re-run the Skeptic with a sharper brief ("find the
    feature most likely to make this project fail or never ship") before
    synthesis.
 

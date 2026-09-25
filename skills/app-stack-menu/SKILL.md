@@ -109,7 +109,11 @@ discovered mid-build.
 
 ## Launch checks — procedure
 
-A launch check proves the app starts, not just that it compiles.
+A launch check proves the app starts **and does its core job once**, not just
+that it compiles. After the stack's check below, run the spec's primary
+acceptance criterion end to end on a small sample (e.g. a CLI that builds a
+site: run it on 2–3 sample files and check the output exists and contains
+what the criterion says). `--help` alone proves only that it imports.
 
 1. Start the server **in the background**, capturing its output to a log file.
 2. Poll the health URL once a second for **up to 30 s**.
@@ -118,6 +122,11 @@ A launch check proves the app starts, not just that it compiles.
    even when the check failed. Never leave a process running.
 5. A port already in use is an environment problem: pick the next free port
    and say so — don't kill a process you didn't start.
+6. If the environment forbids it — a sandbox refuses to bind a port or launch
+   a browser (`Operation not permitted`, EPERM) — record the check under
+   *Not automated* in `verify.md` with the exact error and the command the user
+   can run themselves. Never disable a sandbox or bypass a permission prompt
+   to make a check pass.
 
 ## Off-menu
 
