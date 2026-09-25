@@ -2,7 +2,7 @@
 
 > Auto-generated from `registry.yaml` + each `SKILL.md` by `scripts/gen-catalog.sh`. Do not hand-edit.
 
-**35 skills.** `tools` = which consumers get it via `install.sh`; `[]` stacks = always eligible.
+**39 skills.** `tools` = which consumers get it via `install.sh`; `[]` stacks = always eligible.
 
 ## domain
 
@@ -27,6 +27,10 @@
 
 | skill | tools | stacks | description |
 |---|---|---|---|
+| `app-council` | claude, cursor, codex, agents, gemini | all | Use when an app idea has research and needs a feature set and design decided — runs a persona council (PM, Architect, UX, Security, QA, Skep… |
+| `app-forge` | claude, cursor, codex, agents, gemini | all | Use when the user wants a whole new app generated from an idea — runs a MiroFish-style staged pipeline (intake → web research → persona coun… |
+| `app-research` | claude, cursor, codex, agents, gemini | all | Use when an app idea needs grounding before design — researches users, competitors, libraries, stack fit, and risks on the web within a fixe… |
+| `app-stack-menu` | claude, cursor, codex, agents, gemini | all | Use when choosing, scaffolding, testing, or launch-checking the tech stack for a newly generated app — the curated menu app-forge's Architec… |
 | `assist-plan` | claude, cursor, codex, agents, gemini | all | Use when the user wants to build a plan collaboratively over several turns — rounds of clarifying questions with recommended answers, then a… |
 | `brainstorming` | claude, cursor, codex, agents, gemini | all | You MUST use this before any creative work - creating features, building components, adding functionality, or modifying behavior. Explores u… |
 | `dispatching-parallel-agents` | claude, cursor, codex, agents, gemini | all | Use when facing 2+ independent tasks that can be worked on without shared state or sequential dependencies |

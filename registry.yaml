@@ -266,6 +266,7 @@ agents:
 # two generation menus a consuming app lists, `cli/` is a slash command for an
 # agent CLI and appears in no menu at all; see commands/README.md.
 commands:
+  - { id: app-forge,      path: commands/cli/app-forge.md }
   - { id: ship-it,        path: commands/doc/ship-it.md }
   - { id: slides,         path: commands/cli/slides.md }
   - { id: summarize,      path: commands/doc/summarize.md }
