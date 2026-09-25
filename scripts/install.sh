@@ -20,8 +20,10 @@
 #   --force            Replace a pre-existing real file/dir at a link path (default: skip it)
 #   --prune            Remove managed symlinks under each tool dir that are no longer selected
 #   --dry-run          Print what would happen; change nothing
-#   --exclude "a,b"    Names to leave out: skill ids, and command/agent file stems
-#                      under config/tool/<tool>/ (with --prune, their old links go)
+#   --exclude "k:n,…"  Items to leave out, each <kind>:<name> — skill:<id>, or
+#                      command:<stem> / agent:<stem> for a file under
+#                      config/tool/<tool>/{commands,agents}. A bare name means
+#                      skill:<name>. With --prune, their old links go.
 #
 # Examples:
 #   scripts/install.sh ~/Desktop/meet-notes --tool claude --tool codex
@@ -69,11 +71,18 @@ force    = os.environ["FORCE"] == "1"
 prune    = os.environ["PRUNE"] == "1"
 dry      = os.environ["DRYRUN"] == "1"
 tools    = os.environ["TOOLS"].split()
-# Names the host asked to leave out (a consuming app's per-item selection).
-# A name is a skill id or a command/agent file stem; anything path-like is
-# ignored rather than trusted.
-exclude  = {x.strip() for x in os.environ.get("EXCLUDE", "").split(",")
-            if x.strip() and "/" not in x and not x.strip().startswith(".")}
+# Items the host asked to leave out (a consuming app's per-item selection),
+# per kind — a skill and a command may share a name (app-forge, code-review),
+# and unchecking one must not drop the other. A bare name is a skill.
+# Anything path-like is ignored rather than trusted.
+exclude  = {"skill": set(), "command": set(), "agent": set()}
+for _x in os.environ.get("EXCLUDE", "").split(","):
+    _x = _x.strip()
+    _kind, _sep, _name = _x.partition(":")
+    if not _sep:
+        _kind, _name = "skill", _x
+    if _kind in exclude and _name and "/" not in _name and not _name.startswith("."):
+        exclude[_kind].add(_name)
 
 TOOL_DIR = {"claude": ".claude/skills", "codex": ".codex/skills",
             "cursor": ".cursor/skills", "agents": ".agents/skills",
@@ -124,7 +133,7 @@ _flush()
 def eligible(s, tool):
     if tool not in s.get("tools", []):
         return False
-    if s.get("id") in exclude:
+    if s.get("id") in exclude["skill"]:
         return False
     st = s.get("stacks", [])
     return (not st) or bool(set(st) & stacks)
@@ -298,7 +307,14 @@ for tool in tools:
         if not os.path.isdir(src):
             continue
         dest = os.path.join(destbase, item)
-        skip = {_stem(n) for n in os.listdir(src)} & exclude if item in ("commands", "agents") else set()
+        kind = {"commands": "command", "agents": "agent"}.get(item)
+        skip = {_stem(n) for n in os.listdir(src)} & exclude[kind] if kind else set()
+        # A user's own real dir is never written into (the pre-exclude rule):
+        # per-file mode would fill it with kit links it can never take back.
+        if skip and os.path.isdir(dest) and not os.path.islink(dest) \
+           and not _kit_managed_dir(dest) and not force:
+            print(f"  skip {dest} (real path present; use --force)", file=sys.stderr)
+            continue
         if skip:
             n = _link_per_file(src, dest, skip)
             if n is not None:
