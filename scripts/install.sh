@@ -20,6 +20,8 @@
 #   --force            Replace a pre-existing real file/dir at a link path (default: skip it)
 #   --prune            Remove managed symlinks under each tool dir that are no longer selected
 #   --dry-run          Print what would happen; change nothing
+#   --exclude "a,b"    Names to leave out: skill ids, and command/agent file stems
+#                      under config/tool/<tool>/ (with --prune, their old links go)
 #
 # Examples:
 #   scripts/install.sh ~/Desktop/meet-notes --tool claude --tool codex
@@ -36,6 +38,7 @@ STACKS=""
 FORCE=0
 PRUNE=0
 DRYRUN=0
+EXCLUDE=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --tool)    TOOLS+=("$2"); shift 2 ;;
@@ -43,6 +46,7 @@ while [ $# -gt 0 ]; do
     --force)   FORCE=1; shift ;;
     --prune)   PRUNE=1; shift ;;
     --dry-run) DRYRUN=1; shift ;;
+    --exclude) EXCLUDE="$2"; shift 2 ;;
     -h|--help) sed -n '2,30p' "$0"; exit 0 ;;
     -*)        echo "unknown option: $1" >&2; exit 2 ;;
     *)         [ -z "$TARGET" ] && TARGET="$1" || { echo "unexpected arg: $1" >&2; exit 2; }; shift ;;
@@ -53,7 +57,7 @@ TARGET="$(cd "$TARGET" && pwd -P)"
 [ ${#TOOLS[@]} -eq 0 ] && TOOLS=(claude codex cursor agents)
 
 REPO="$REPO" REGISTRY="$REGISTRY" TARGET="$TARGET" STACKS="$STACKS" \
-FORCE="$FORCE" PRUNE="$PRUNE" DRYRUN="$DRYRUN" TOOLS="${TOOLS[*]}" \
+FORCE="$FORCE" PRUNE="$PRUNE" DRYRUN="$DRYRUN" TOOLS="${TOOLS[*]}" EXCLUDE="$EXCLUDE" \
 python3 - <<'PY'
 import os, sys
 
@@ -65,6 +69,11 @@ force    = os.environ["FORCE"] == "1"
 prune    = os.environ["PRUNE"] == "1"
 dry      = os.environ["DRYRUN"] == "1"
 tools    = os.environ["TOOLS"].split()
+# Names the host asked to leave out (a consuming app's per-item selection).
+# A name is a skill id or a command/agent file stem; anything path-like is
+# ignored rather than trusted.
+exclude  = {x.strip() for x in os.environ.get("EXCLUDE", "").split(",")
+            if x.strip() and "/" not in x and not x.strip().startswith(".")}
 
 TOOL_DIR = {"claude": ".claude/skills", "codex": ".codex/skills",
             "cursor": ".cursor/skills", "agents": ".agents/skills",
@@ -114,6 +123,8 @@ _flush()
 
 def eligible(s, tool):
     if tool not in s.get("tools", []):
+        return False
+    if s.get("id") in exclude:
         return False
     st = s.get("stacks", [])
     return (not st) or bool(set(st) & stacks)
@@ -229,6 +240,49 @@ def _relink(src, link):
     os.symlink(rel, link)
     return True
 
+def _stem(name):
+    return name[:-3] if name.endswith(".md") else name
+
+def _kit_managed_dir(path):
+    # A real directory holding nothing but links back into this kit — i.e.
+    # one this installer built in per-file mode. Safe to replace; anything
+    # else in it means a human put it there.
+    if not os.path.isdir(path) or os.path.islink(path):
+        return False
+    for name in os.listdir(path):
+        p = os.path.join(path, name)
+        if not os.path.islink(p) or not os.path.realpath(p).startswith(repo + os.sep):
+            return False
+    return True
+
+def _link_per_file(src, dest, skip):
+    # commands/ or agents/ with some entries excluded: a real dir of per-entry
+    # links instead of one dir link, so the excluded ones are simply absent.
+    if os.path.islink(dest):
+        if not dry:
+            os.remove(dest)
+    elif os.path.lexists(dest) and not os.path.isdir(dest):
+        print(f"  skip {dest} (real file present)", file=sys.stderr); return None
+    if not dry:
+        os.makedirs(dest, exist_ok=True)
+    n = 0
+    names = sorted(os.listdir(src))
+    for name in names:
+        link = os.path.join(dest, name)
+        if _stem(name) in skip:
+            if os.path.islink(link) and not dry:
+                os.remove(link)
+            continue
+        if _relink(os.path.join(src, name), link):
+            n += 1
+    # Drop kit links for entries the kit no longer ships.
+    if not dry and os.path.isdir(dest):
+        for name in os.listdir(dest):
+            p = os.path.join(dest, name)
+            if name not in names and os.path.islink(p) and os.path.realpath(p).startswith(repo + os.sep):
+                os.remove(p)
+    return n
+
 for tool in tools:
     base = TOOL_BASE.get(tool)
     if not base:
@@ -241,7 +295,21 @@ for tool in tools:
         os.makedirs(destbase, exist_ok=True)
     for item in ("commands", "agents", "prompts", "hooks"):  # whole-dir symlinks
         src = os.path.join(tdir, item)
-        if os.path.isdir(src) and _relink(src, os.path.join(destbase, item)):
+        if not os.path.isdir(src):
+            continue
+        dest = os.path.join(destbase, item)
+        skip = {_stem(n) for n in os.listdir(src)} & exclude if item in ("commands", "agents") else set()
+        if skip:
+            n = _link_per_file(src, dest, skip)
+            if n is not None:
+                total_links += n
+                print(f"{tool}: linked {n} {item} file(s) -> {base}/{item} (excluded {len(skip)})")
+            continue
+        # Back to a single dir link: a dir this installer built per file is
+        # replaced; a human-made one is still protected by _relink.
+        if _kit_managed_dir(dest) and not dry:
+            import shutil; shutil.rmtree(dest)
+        if _relink(src, dest):
             total_links += 1
             print(f"{tool}: linked {item}/ ({len(os.listdir(src))} entries) -> {base}/{item}")
     sj = os.path.join(tdir, "settings.json")     # file symlink

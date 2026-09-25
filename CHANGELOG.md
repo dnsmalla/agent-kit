@@ -16,6 +16,11 @@ commit the updated lock. Check this file first for `BREAKING` entries.
 ## [Unreleased]
 
 ### Added
+- `install.sh --exclude "a,b"` — leave named items out of a host install: skill
+  ids are not linked (and `--prune` removes their existing links), and a
+  `config/tool/<tool>/{commands,agents}` file whose stem is named makes that dir
+  install as per-file links without it. Clearing the exclude restores the
+  single dir link. Used by LLM-IDE's per-item selection in Library → LLM Sources.
 - `app-forge` (process, v1.0.0) — generate a whole app from one idea through a
   staged pipeline modelled on MiroFish's shape: intake → web research graph →
   persona council → spec (**Gate 1**) → plan (**Gate 2**) → build → verify →

@@ -11,6 +11,9 @@
 #   4. symlink-dir   — a legacy single dir-symlink target is replaced by a real dir
 #   5. prune         — deselecting a skill (stack change) removes its link
 #   6. relative      — links are relative (survive a moved/renamed parent path)
+#   7. exclude       — an --exclude'd skill is not linked, and --prune drops its old link
+#   8. exclude file  — an --exclude'd command leaves its siblings linked one by one
+#   9. un-exclude    — clearing the exclude restores the whole-dir link
 #
 # Dependency-light: bash + python3 (already required by install.sh). Run from CI.
 set -uo pipefail
@@ -104,6 +107,32 @@ py_after=$(ls "$H3/.claude/skills" 2>/dev/null | grep -c 'iis-summarization\|lp-
 if [ "$py_before" -gt 0 ] && [ "$py_after" -eq 0 ]; then
   note "✓ --prune removed deselected (python-gated) skills ($py_before → 0)"
 else fail "--prune did not drop python-gated skills ($py_before → $py_after)"; fi
+
+# --- 7: --exclude drops a skill (and --prune removes its earlier link) --------
+H4="$TMP/h4"; mkdir -p "$H4"
+bash "$REPO/scripts/install.sh" "$H4" --tool claude >/dev/null 2>&1
+[ -L "$H4/.claude/skills/brainstorming" ] || fail "setup: brainstorming not linked before exclude"
+bash "$REPO/scripts/install.sh" "$H4" --tool claude --prune --exclude "brainstorming,grilling" >/dev/null 2>&1
+if [ ! -e "$H4/.claude/skills/brainstorming" ] && [ ! -e "$H4/.claude/skills/grilling" ] \
+   && [ -L "$H4/.claude/skills/writing-plans" ]; then
+  note "✓ --exclude dropped the named skills and kept the rest"
+else fail "--exclude did not drop brainstorming/grilling (or dropped writing-plans)"; fi
+
+# --- 8: --exclude on a command file links the dir per file ---------------------
+cmds="$REPO/config/tool/claude/commands"
+if [ -e "$cmds/slides.md" ]; then
+  bash "$REPO/scripts/install.sh" "$H4" --tool claude --prune --exclude "slides" >/dev/null 2>&1
+  if [ ! -L "$H4/.claude/commands" ] && [ -d "$H4/.claude/commands" ] \
+     && [ ! -e "$H4/.claude/commands/slides.md" ] && [ -e "$H4/.claude/commands/plan.md" ]; then
+    note "✓ an excluded command is absent while its siblings stay linked"
+  else fail "excluding the slides command did not produce a per-file commands dir without it"; fi
+
+  # --- 9: clearing the exclude restores the single whole-dir link --------------
+  bash "$REPO/scripts/install.sh" "$H4" --tool claude --prune >/dev/null 2>&1
+  if [ -L "$H4/.claude/commands" ] && [ -e "$H4/.claude/commands/slides.md" ]; then
+    note "✓ clearing --exclude restored the whole-dir commands link"
+  else fail "clearing --exclude did not restore the whole-dir commands link"; fi
+else fail "fixture: $cmds/slides.md missing"; fi
 
 echo
 if [ "$fails" -eq 0 ]; then echo "✓ install.sh behavioural tests passed"; exit 0
