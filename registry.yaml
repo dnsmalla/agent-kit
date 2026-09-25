@@ -1,5 +1,11 @@
 registryVersion: 3.0.0
 skills:
+  - id: app-council
+    family: process
+    path: skills/app-council
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
   - id: app-research
     family: process
     path: skills/app-research
