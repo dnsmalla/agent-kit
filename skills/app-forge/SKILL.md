@@ -201,7 +201,9 @@ to switch to a mode that can, then continue from stage 5.
 
 - `git init` in the app dir if needed; commit `.forge/` first.
 - Subagents available → load `skills/subagent-driven-development`; otherwise
-  `skills/executing-plans`. Follow it over `.forge/plan.md`.
+  `skills/executing-plans`. Follow it over `.forge/plan.md`, with two
+  overrides: **no worktree** (the app dir is already isolated) and **no
+  finishing-a-development-branch** step (stages 6–7 replace it).
 - TDD per task (`skills/test-driven-development`); **one commit per plan task**,
   inside the app dir only.
 - Deviations from the spec are allowed only when forced; log each one for the
@@ -232,6 +234,8 @@ stop: set `failed`, and write the real output to `verify.md`.
 ```
 
 Every PASS needs its command output right there. No output, no PASS.
+Commit `verify.md` (and, after stage 7, `report.md` and the final
+`state.json`) in the app dir, so the run's record travels with the code.
 
 ## Stage 7 — Report → `.forge/report.md`
 

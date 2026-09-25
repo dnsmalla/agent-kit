@@ -21,7 +21,9 @@ demand an empty directory (`create-vite`, `create-next-app`, `create-expo-app`)
 cancel on it, and their `--overwrite` would **delete `.forge/`**. So for those,
 scaffold into `.scaffold/` and move the result up:
 `<scaffold command with . replaced by .scaffold>` then
-`(shopt -s dotglob; mv .scaffold/* . && rmdir .scaffold)`. Never pass
+`bash -c 'shopt -s dotglob && mv .scaffold/* . && rmdir .scaffold'` (run it
+through `bash -c` — `shopt` doesn't exist in zsh, and a half-finished move
+leaves files split across both directories). Never pass
 `--overwrite`. `uv init`, `npm init`, and `swift package init` work in place. Pin nothing to `latest` in
 the generated app's own files — the scaffolder resolves versions once, and the
 lockfile it writes is committed.
@@ -63,14 +65,14 @@ discovered mid-build.
 - **Install:** `npm install && npm install -D vitest @testing-library/react @testing-library/jest-dom jsdom`; add `"test": "vitest run"` to `package.json` scripts and `test: { environment: 'jsdom' }` to `vite.config.ts`
 - **Test:** `npm test`
 - **Build:** `npm run build`
-- **Launch check:** `npx vite preview --port 4173 --strictPort` → `curl -fsS http://127.0.0.1:4173/` returns 200 and the HTML contains the app's root element
+- **Launch check:** `node_modules/.bin/vite preview --host 127.0.0.1 --port 4173 --strictPort` → `curl -fsS http://127.0.0.1:4173/` returns 200 and the HTML contains the app's root element (`--host` matters: on macOS the default binds `::1`)
 
 ### Next.js + TS (`nextjs`)
 - **Scaffold:** (into `.scaffold`, then move up) `npx create-next-app@latest .scaffold --ts --eslint --app --src-dir --use-npm --no-tailwind --import-alias "@/*" --yes`
 - **Install:** `npm install -D vitest @vitejs/plugin-react jsdom @testing-library/react`; add `"test": "vitest run"`
 - **Test:** `npm test`
 - **Build:** `npm run build`
-- **Launch check:** `npx next start -p 3000` → `curl -fsS http://127.0.0.1:3000/` returns 200; if the app has an API route, also curl `/api/health` (add one returning `{"ok":true}`)
+- **Launch check:** `node_modules/.bin/next start -H 127.0.0.1 -p 3000` → `curl -fsS http://127.0.0.1:3000/` returns 200; if the app has an API route, also curl `/api/health` (add one returning `{"ok":true}`)
 
 ### FastAPI + SQLite (`fastapi`)
 - **Scaffold:** `uv init --app --name <app> .` then create `app/main.py` with `app = FastAPI()` and `GET /health → {"ok": true}`
@@ -121,9 +123,15 @@ A launch check proves the app starts **and does its core job once**, not just
 that it compiles. After the stack's check below, run the spec's primary
 acceptance criterion end to end on a small sample (e.g. a CLI that builds a
 site: run it on 2–3 sample files and check the output exists and contains
-what the criterion says). `--help` alone proves only that it imports.
+what the criterion says). `--help` alone proves only that it imports. For a
+browser-only app with no automated browser available, the core-job proof is
+an integration test that renders the root component (jsdom) and drives the
+primary flow — name that test in `verify.md`.
 
 1. Start the server **in the background**, capturing its output to a log file.
+   Start the binary itself (`node_modules/.bin/<tool>`, `uv run …`), not via
+   `npx` — with `npx` the PID you hold is a wrapper, and killing it can leave
+   the real server running. Bind `127.0.0.1` explicitly.
 2. Poll the health URL once a second for **up to 30 s**.
 3. Record the curl result (status and first line of body) in `verify.md`.
 4. **Always stop the server** afterwards (kill its PID / `docker compose down`),
