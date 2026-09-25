@@ -6,6 +6,12 @@ skills:
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
     version: 1.0.0
+  - id: app-forge
+    family: process
+    path: skills/app-forge
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
   - id: app-research
     family: process
     path: skills/app-research
