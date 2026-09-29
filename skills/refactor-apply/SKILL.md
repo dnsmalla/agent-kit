@@ -29,7 +29,7 @@ Apply exactly **one** batch from a refactor plan (written by `refactor-planner`)
 3. Apply the batch's Intent, behaviour-preservingly:
    - Moves and renames update **every** import, reference, config entry, script path and doc link (grep the old name afterwards; zero hits expected).
    - No public API change unless the batch's Intent says so.
-   - Never weaken, skip or delete a test to make things pass; update tests only for moved/renamed paths.
+   - Tests and build config (package manifests, Makefile, CI scripts) may have their import/path references updated when a move requires it — that is allowed. Weakening, skipping or deleting a test never is.
    - Dead-code removal only if re-grep confirms it is still unreferenced.
 4. Mark the batch in the plan: `status: done` plus a one-line note (what was done), or `status: skipped` plus the reason when it cannot be done safely. Do not fix a skipped batch by widening scope.
 
@@ -38,3 +38,4 @@ Apply exactly **one** batch from a refactor plan (written by `refactor-planner`)
 - **Only that batch.** Never touch files outside it except references that must change with it; never start a second batch; never reorder or renumber the plan.
 - **Never commit** (no `git add`/`commit`); the run's changes are reviewed by a human afterwards.
 - A later stage runs the project's tests; leave the tree in a state that builds.
+- Edits to protected paths (tests, manifests, build files) are kept but logged and journalled by the loop for the human's Run Changes review — touch them only for the references the batch requires.

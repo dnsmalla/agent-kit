@@ -48,6 +48,7 @@ Frontmatter: `updated` (ISO date), `commit` (short repo HEAD). Then one section 
 - **Stable IDs** `R1`, `R2`, …; status `todo` / `done` / `skipped`.
 - **Small**: one concern per batch, at most ~10 files. Split larger work into several batches.
 - **Behaviour-preserving**: no feature change, no public API change unless the batch states it in Intent.
+- **Tests and build config**: a batch may update import/path references inside tests and build config (manifests, Makefile, CI) when a move requires it — list those files in Files. A batch never weakens, skips or deletes a test.
 - **Ordered safest-first**: docs/setup and pure moves before splits, splits before cross-module consolidation.
 - **Diff-first**: when the Output already exists, read it, run `git diff --name-status <frontmatter commit>..HEAD`, keep every existing batch and its status, and only append new batches (next free ID) and update statuses that the diff shows are now done or stale. **Never reorder or renumber.**
 - Never edit code, tests or any file other than the Output path.
