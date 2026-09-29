@@ -19,8 +19,8 @@ Maintain the doc tree's `INDEX.md`: the plan of the generated docs. It lists eac
 ## Locating the paths
 
 1. **Supplied paths win.** The task message carries `Input: <path>` and `Write output to: <path>` lines; they override every default. Always refer to them as "the Input" and "the Output path".
-2. **Resolving a relative path**: try it against the **repo (git) root first** (the Loop path picker stores paths relative to it), then against the **project root** (the directory containing `system/project.json`, two levels up when the repo sits under `code/`); use whichever exists (for a new output, whichever parent directory exists).
-3. **Input** = the repo (or subtree) to document. **Output path** = the index file. Defaults: whole repo, `llm-doc/docs/INDEX.md` (create the directory). Pages live beside the index.
+2. **Resolving a relative path**: resolve the Input and the Output path against the **repo (git) root only** — never the project root — and create the Output's directory there when it is missing. The docs must be inside the git tree so the code graph scans and links them; a doc tree outside the repo is never seen by the scanner.
+3. **Input** = the repo (or subtree) to document. **Output path** = the index file. Defaults: whole repo, `llm-doc/docs/INDEX.md` (create the directory in the repo). Pages live beside the index.
 4. Never index or document generated/vendored trees (`node_modules`, `.build`, `dist`, `.git`, `graphify-out/`, caches) or the doc tree itself.
 
 ## INDEX.md contract

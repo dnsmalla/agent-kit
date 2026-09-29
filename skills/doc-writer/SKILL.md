@@ -19,7 +19,7 @@ For every page listed in the doc index (from `doc-structure-index`), write or up
 ## Locating the paths
 
 1. **Supplied paths win.** The task message carries `Input: <path>` and `Write output to: <path>` lines; they override every default. Always refer to them as "the Input" and "the Output path".
-2. **Resolving a relative path**: try it against the **repo (git) root first** (the Loop path picker stores paths relative to it), then against the **project root** (the directory containing `system/project.json`, two levels up when the repo sits under `code/`); use whichever exists (for a new output, whichever parent directory exists).
+2. **Resolving a relative path**: resolve the Input and the Output path against the **repo (git) root only** — never the project root — and create the Output's directory there when it is missing. The docs must be inside the git tree so the code graph scans and links them; a doc tree outside the repo is never seen by the scanner.
 3. **Input** = the doc index file. **Output path** = the doc directory (pages are written there, beside the index). Defaults: `llm-doc/docs/INDEX.md`, `llm-doc/docs/`. Write only inside the Output path.
 
 ## Page contract
