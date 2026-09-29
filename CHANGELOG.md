@@ -90,6 +90,11 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   consolidate collected plans into one hierarchical, line-limited master
   plan; both bootstrap from code when no plans exist yet. Built for
   LLM-IDE's Plan default loop, usable standalone.
+- `refactor-planner`, `refactor-apply`, `doc-structure-index` and `doc-writer`
+  (process) — plan and apply behaviour-preserving refactor batches one at a
+  time, and generate an indexed doc tree whose code claims use a
+  graph-readable citation format. Built for LLM-IDE's Refactoring and Doc
+  Optimization loops, usable standalone.
 - `verify-conclusion` (review) and `viz-artifact` (design) skills, absorbed
   from the visualization-system findings.
 

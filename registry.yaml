@@ -150,6 +150,30 @@ skills:
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
     version: 1.0.0
+  - id: refactor-planner
+    family: process
+    path: skills/refactor-planner
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
+  - id: refactor-apply
+    family: process
+    path: skills/refactor-apply
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
+  - id: doc-structure-index
+    family: process
+    path: skills/doc-structure-index
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
+  - id: doc-writer
+    family: process
+    path: skills/doc-writer
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
   - id: receiving-code-review
     family: process
     path: skills/receiving-code-review
