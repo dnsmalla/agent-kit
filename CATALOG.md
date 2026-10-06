@@ -2,7 +2,7 @@
 
 > Auto-generated from `registry.yaml` + each `SKILL.md` by `scripts/gen-catalog.sh`. Do not hand-edit.
 
-**43 skills.** `tools` = which consumers get it via `install.sh`; `[]` stacks = always eligible.
+**44 skills.** `tools` = which consumers get it via `install.sh`; `[]` stacks = always eligible.
 
 ## domain
 
@@ -65,5 +65,6 @@
 
 | skill | tools | stacks | description |
 |---|---|---|---|
+| `mirror-web-to-native` | claude, cursor, codex, agents, gemini | all | Use when porting a web feature to iOS and Android, or ensuring feature parity across platforms. Choose this for mirroring, cascade, or multi… |
 | `performance-budget` | agents | all | Set and enforce production performance budgets — LCP/CLS/INP for web, cold-start and memory for native, API p50/p95/p99, DB query timing, bu… |
 

@@ -126,6 +126,12 @@ skills:
     tools: []
     stacks: []
     version: 0.1.0
+  - id: mirror-web-to-native
+    family: scaffold
+    path: skills/mirror-web-to-native
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
   - id: optimization-advisor
     family: domain
     path: skills/optimization-advisor
