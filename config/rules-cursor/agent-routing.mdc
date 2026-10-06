@@ -22,21 +22,21 @@ alwaysApply: true
 
 | Skill | Primary path (read this file) |
 | ----- | ----------------------------- |
-| **mirror-web-to-native** | **`.cursor/skills/mirror-web-to-native/SKILL.md`** (same as **`.agents/skills/...`**) |
-| **structure-setup** | **`.agents/skills/structure-setup/SKILL.md`** |
-| **add-code** | **`.agents/skills/add-code/SKILL.md`** |
-| **documentation** | **`.agents/skills/documentation/SKILL.md`** |
+| **mirror-web-to-native** | **`.agent-kit/skills/mirror-web-to-native/SKILL.md`** (tools reach it via `.cursor/skills/` / `.claude/skills/` symlinks) |
+| **structure-setup** | **`.auto_system_engine/skills/structure-setup/SKILL.md`** (engine-owned; kit v3 dropped it) |
+| **add-code** | **`.auto_system_engine/skills/add-code/SKILL.md`** (engine-owned; kit v3 dropped it) |
+| **documentation** | **`.auto_system_engine/skills/documentation/SKILL.md`** (engine-owned; kit v3 dropped it) |
 
 ### Web vs iOS (or parity) — auto-system is here
 
-Orchestration alone does **not** list screen-level steps. For **parity checks** or **native ports**, **read** **`.cursor/skills/mirror-web-to-native/SKILL.md`** (same as **`.agents/skills/mirror-web-to-native/SKILL.md`**) and follow its **Mandatory read order**. Repo paths that work **without** a local `.auto_system/` folder:
+Orchestration alone does **not** list screen-level steps. For **parity checks** or **native ports**, **read** **`.agent-kit/skills/mirror-web-to-native/SKILL.md`** and follow its **Mandatory read order**. Repo paths that work **without** a local `.auto_system/` folder:
 
 | Artifact | Path |
 | -------- | ---- |
 | Cascade + layout | **`AGENT_GUIDE.md`** (root) |
 | Feature matrix | **`MIRRORING_PLAN.md`** (root) |
-| Parity checklist + component mapping | **`.system-controller/submodules/.auto_system_engine/docs/MIRRORING_PARITY_GUIDE.md`** |
-| Phase rules (Web → iOS → Android) | **`.system-controller/submodules/.auto_system_engine/docs/CASCADE_STRATEGY.md`** |
+| Parity checklist + component mapping | **`.auto_system_engine/docs/MIRRORING_PARITY_GUIDE.md`** |
+| Phase rules (Web → iOS → Android) | **`.auto_system_engine/docs/CASCADE_STRATEGY.md`** |
 
 Do **not** assume auto-system is missing only because **`.auto_system/`** is absent (it is often gitignored). The submodule paths above are the **canonical** mirroring docs for this workspace.
 
