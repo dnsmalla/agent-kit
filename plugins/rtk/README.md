@@ -41,6 +41,8 @@ rewrite anyone's commands.
 - Only Bash tool calls are rewritten; Claude Code's own Read / Grep / Glob
   tools bypass hooks.
 - Without the rtk binary the hook exits quietly and commands run unchanged.
+- The hook runs the script through `sh`, so it works even if an install
+  (zip, upload) drops the script's executable bit.
 - It looks for rtk on `PATH`, then `~/.local/bin`, `/opt/homebrew/bin`,
   `/usr/local/bin` and `~/.cargo/bin`, since hooks often run with a minimal
   `PATH`.

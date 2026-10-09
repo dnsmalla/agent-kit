@@ -68,7 +68,9 @@ entry = next(p for p in mp["plugins"] if p["name"] == "rtk")
 assert entry["source"] == "./plugins/rtk", entry
 hooks = json.loads((root / "plugins/rtk/hooks/hooks.json").read_text())["hooks"]["PreToolUse"]
 assert hooks[0]["matcher"] == "Bash"
-assert hooks[0]["hooks"][0]["command"] == '"${CLAUDE_PLUGIN_ROOT}/hooks/rtk-rewrite.sh"'
+# Through `sh`: a zip / upload / copy that drops the executable bit must not
+# turn the hook into a silent "permission denied".
+assert hooks[0]["hooks"][0]["command"] == 'sh "${CLAUDE_PLUGIN_ROOT}/hooks/rtk-rewrite.sh"'
 assert json.loads((root / "plugins/rtk/.claude-plugin/plugin.json").read_text())["name"] == "rtk"
 PY
 
