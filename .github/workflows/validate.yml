@@ -32,6 +32,8 @@ jobs:
         run: bash scripts/test-install.sh
       - name: App Forge contract (stages, gates, budgets, command link)
         run: bash tests/app_forge_contract.sh
+      - name: rtk plugin hook contract (rewrite, never auto-approve)
+        run: bash tests/rtk_plugin.sh
 
   skill-tests:
     # Python test suites bundled with the engine-backed skills. The fixtures

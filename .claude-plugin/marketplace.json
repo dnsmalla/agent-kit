@@ -13,6 +13,11 @@
       "name": "skills",
       "source": ".",
       "description": "Centralized skill library: workflow process-skills (brainstorming, TDD, debugging, planning, code review) + GRID domain skills (IIS, LP compare, optimization advising)."
+    },
+    {
+      "name": "rtk",
+      "source": "./plugins/rtk",
+      "description": "Opt-in: turns on rtk (Rust Token Killer) via a Bash PreToolUse hook that compacts shell output 60-90%. Install the rtk binary first (brew install rtk)."
     }
   ]
 }

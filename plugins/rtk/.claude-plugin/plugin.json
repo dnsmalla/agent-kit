@@ -1,0 +1,12 @@
+{
+  "name": "rtk",
+  "description": "Turns on rtk (Rust Token Killer) for Claude Code: a PreToolUse hook rewrites Bash commands (git, tests, builds, package managers) to their rtk equivalents, cutting shell output 60-90% before it reaches the context. Needs the rtk binary installed; without it the hook does nothing.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Dinesh Malla",
+    "email": "malla.dinesh@gridpredict.co.jp"
+  },
+  "homepage": "https://github.com/rtk-ai/rtk",
+  "license": "Apache-2.0",
+  "keywords": ["rtk", "tokens", "hooks", "context"]
+}

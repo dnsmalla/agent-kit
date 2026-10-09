@@ -16,6 +16,14 @@ commit the updated lock. Check this file first for `BREAKING` entries.
 ## [Unreleased]
 
 ### Added
+- `rtk` plugin (opt-in, separate from `skills`) — turns on
+  [rtk](https://github.com/rtk-ai/rtk) through a Bash `PreToolUse` hook that
+  rewrites commands to their compact rtk form (shell output 60–90% smaller).
+  `/plugin install rtk@dnsmalla-skills`; in LLM-IDE, install from the Library
+  and trust its hooks. The wrapper removes rtk's `permissionDecision: "allow"`
+  so rewritten commands still go through the user's permission prompts, sends
+  no rewrite when it can't remove it cleanly, and does nothing without the rtk
+  binary. Contract: `tests/rtk_plugin.sh`.
 - `install.sh --exclude "skill:a,command:b,agent:c"` — leave items out of a host
   install, per kind (a skill and a command may share a name; a bare name means
   a skill). Excluded skills are not linked (and `--prune` removes their existing

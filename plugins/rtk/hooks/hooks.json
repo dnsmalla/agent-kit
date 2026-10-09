@@ -1,0 +1,17 @@
+{
+  "description": "Rewrite Bash commands through rtk so their output is compacted before Claude reads it.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/rtk-rewrite.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
