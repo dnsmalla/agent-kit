@@ -286,6 +286,7 @@ agentTools:
 agentGlobals:
   - { id: ask-internal, path: agent-globals/ask-internal.md, kind: read }
   - { id: ask-subagent, path: agent-globals/ask-subagent.md, kind: read }
+  - { id: decide,       path: agent-globals/decide.md,       kind: read }
   - { id: fetch-url,    path: agent-globals/fetch-url.md,    kind: read }
   - { id: git-op,       path: agent-globals/git-op.md,       kind: write }
   - { id: update-file,  path: agent-globals/update-file.md,  kind: write }

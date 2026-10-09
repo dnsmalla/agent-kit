@@ -5,7 +5,7 @@
 # Mirrors the consuming runtime's rules so a malformed skill is caught here
 # instead of being silently dropped at load time in an app:
 #   agent-tools/ + agent-globals/ (flat .md): frontmatter with `name`,
-#       `kind` ∈ {read,write}, schema `type:` ∈ {string,number,boolean,string[]},
+#       `kind` ∈ {read,write}, schema `type:` ∈ {string,number,boolean,string[],object},
 #       and ≤ 32 KB.
 #   skills/*/SKILL.md + runtime/*/SKILL.md: frontmatter with `name` + `description`.
 #
@@ -65,7 +65,7 @@ for dir in agent-tools agent-globals; do
     while IFS= read -r t; do
       val="$(echo "$t" | sed 's/.*type:[[:space:]]*//;s/[[:space:]]*$//;s/"//g')"
       case "$val" in
-        string|number|boolean|"string[]") ;;
+        string|number|boolean|"string[]"|object) ;;
         "") ;;
         *) fail "$rel: unsupported schema type '$val'" ;;
       esac
