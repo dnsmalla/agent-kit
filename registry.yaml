@@ -168,6 +168,18 @@ skills:
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
     version: 1.0.0
+  - id: test-structure-setup
+    family: process
+    path: skills/test-structure-setup
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
+  - id: test-gap-writer
+    family: process
+    path: skills/test-gap-writer
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
   - id: doc-structure-index
     family: process
     path: skills/doc-structure-index
