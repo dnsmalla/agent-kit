@@ -161,13 +161,13 @@ skills:
     path: skills/refactor-planner
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
-    version: 1.0.0
+    version: 1.1.0
   - id: refactor-apply
     family: process
     path: skills/refactor-apply
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
-    version: 1.0.0
+    version: 1.1.0
   - id: test-structure-setup
     family: process
     path: skills/test-structure-setup
@@ -179,7 +179,7 @@ skills:
     path: skills/test-gap-writer
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
-    version: 1.0.0
+    version: 1.1.0
   - id: doc-structure-index
     family: process
     path: skills/doc-structure-index

@@ -21,7 +21,21 @@ Add tests for the untested functions of exactly **one** source file per run, cho
 5. Do not run the suite (the next stage does). Leave the tree building: a missing helper goes inside the new test file.
 6. Finish with one line `Covered: <source path> (<function names>)`, or `Covered: none — <reason>` when every candidate is unsuitable.
 
+## Batch mode
+
+When the Input is `llm-doc/loop/refactor/NEXT-BATCH.md` (one refactor batch), cover EVERY source file listed under `- Tests: missing` in that batch. Several files per run are expected in this mode; the one-file rule applies only to map mode above.
+
+1. Read the Input and collect the source files listed under `- Tests: missing`. If the batch says `- Tests: present` or lists none, finish with `Covered: none — batch has no missing tests`.
+2. Read `llm-doc/loop/test/TEST-MAP.md` (untested functions per file) and `llm-doc/loop/test/TEST-STRUCTURE.md` (where a new test goes, how it is named) from the repo's Loop folder.
+3. For each listed file, in turn:
+   - Read the source file fully and read its untested functions from TEST-MAP.md.
+   - Read one existing test file from the matching test root to copy its imports, naming and helpers.
+   - Create the test file at the path TEST-STRUCTURE.md gives for that source. If it already exists, use the GapTests naming from step 3 of map mode instead; never modify an existing file.
+   - Write characterisation tests: for each untested function, pin its current outputs and state transitions (3–8 tests per file), so a refactor that changes behaviour fails. Cover one error path for async or throwing functions.
+4. Do not run the suite. Leave the tree building: a missing helper goes inside the new test file.
+5. Finish with one `Covered:` line per file, in the form `Covered: <source path> (<function names>)`.
+
 ## Rules
-- One source file per run. Only NEW files under the test root — the Loop reverts anything else and fails the stage.
+- One source file per run in map mode (see Batch mode for refactor batches). Only NEW files under the test root — the Loop reverts anything else and fails the stage.
 - Construction-only or constant-only tests do not count; test behaviour.
 - Never commit.

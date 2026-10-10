@@ -20,36 +20,52 @@ Survey the code and write **one refactor plan file** made of small, safe batches
 
 1. **Supplied paths win.** The task message carries `Input: <path>` and `Write output to: <path>` lines; they override every default. Always refer to them as "the Input" and "the Output path".
 2. **Resolving a relative path**: try it against the **repo (git) root first** (the Loop path picker stores paths relative to it), then against the **project root** (the directory containing `system/project.json`, two levels up when the repo sits under `code/`); use whichever exists (for a new output, whichever parent directory exists).
-3. **Input** = the repo, or a subtree of it, to survey. **Output path** = the plan file. Defaults when nothing is supplied: whole repo, `llm-doc/refactor/REFACTOR.md` (create the directory).
+3. **Input** = the repo, or a subtree of it, to survey. **Output path** = the plan file. Defaults when nothing is supplied: whole repo, `llm-doc/loop/refactor/REFACTOR.md` (create the directory).
+
+## Inputs
+
+Read `llm-doc/loop/refactor/GRAPH.md` (the Loop's Code Graph snapshot: counters, files over 500 lines, cycles, most-depended-on files, roles) and `llm-doc/loop/test/TEST-MAP.md` (which functions have tests) before surveying. If GRAPH.md is missing, say `graph: none` in the frontmatter and fall back to counting lines with the Grep tool (you have no shell).
 
 ## What to survey
 
-- Directory layout by responsibility (group by what code does, not by file type; flag misplaced files).
-- Files over 500 lines to split (`wc -l`), along existing seams.
-- Duplicated logic to consolidate into one shared place.
-- Naming consistency (files, types, functions follow one convention per area).
-- Dead code, **only when provably unreferenced** (grep every name, including dynamic/string use, config and tests). If in doubt, leave it out.
-- **AI-preferable setup**: a root `CLAUDE.md`/`AGENTS.md` describing commands, architecture and invariants; a README per major area; an entry-point index; explicit module-boundary rules (who may import whom).
-- Gather signals cheaply (grep, `wc -l`, directory listings); fully read a file only when writing its batch.
+Use the professional-structure criteria, in this order:
+
+1. **Files over 500 lines** → split along responsibility seams.
+2. **Import/call cycles** → break by extracting the shared piece downward.
+3. **Files with the highest fan-in that mix roles** → separate the roles.
+4. **One responsibility per file**, named for what it does.
+5. **Explicit layering**: lower layers never import upper layers.
+6. **Duplicated logic** → one owner.
+7. **Dead code only when provably unreferenced** (grep incl. strings, configs and tests). If in doubt, leave it out.
+8. **AI-friendly root**: CLAUDE.md/AGENTS.md, a per-area README, an entry-point index, module-boundary rules.
+
+Gather signals cheaply (Grep, directory listings, GRAPH.md counters); fully read a file only when writing its batch.
 
 ## Plan file contract
 
-Frontmatter: `updated` (ISO date), `commit` (short repo HEAD). Then one section per batch:
+Frontmatter: `updated` (ISO date), `commit` (short repo HEAD), `graph` (`present` or `none`). Then one section per batch:
 
 ```markdown
 ### R1 <short title>  (status: todo)
 - Files: `path/a.ext`, `path/b.ext`
+- Symbols: <types/functions moved or split>
+- Tests: present | missing `src/a.ext` `src/b.ext`
 - Intent: <what changes and why, concretely>
 - Risk: low | medium | high — <what could break, how to check>
+- Expect: <counter> <before> → <after>
 ```
+
+- `- Symbols:` lists the types and functions the batch moves or splits.
+- `- Tests:` comes from TEST-MAP.md. Write `present` when every source file in the batch has its functions tested; otherwise write `missing` followed by each batch source file that has untested functions (the test writer reads this list).
+- `- Expect:` uses a GRAPH.md counter name verbatim (`filesOver500Count`, `cycleCount`, `filesInCycles`, `maxFanIn`, `boundaryWarnings`); `none` only for docs/setup batches.
 
 ## Rules
 
 - **Stable IDs** `R1`, `R2`, …; status `todo` / `done` / `skipped`.
-- **Small**: one concern per batch, at most ~10 files. Split larger work into several batches.
+- **Small**: one concern per batch, at most ~10 files and ~250 changed lines. Split larger work into several batches.
 - **Behaviour-preserving**: no feature change, no public API change unless the batch states it in Intent.
 - **Tests and build config**: a batch may update import/path references inside tests and build config (manifests, Makefile, CI) when a move requires it — list those files in Files. A batch never weakens, skips or deletes a test.
-- **Ordered safest-first**: docs/setup and pure moves before splits, splits before cross-module consolidation.
+- **Ordering by measured value**: cycles first (highest `filesInCycles` gain), then oversized files (largest first), then fan-in/role mixing, then naming/docs. Within equal value, safest first.
 - **Diff-first**: when the Output already exists, read it, run `git diff --name-status <frontmatter commit>..HEAD`, keep every existing batch and its status, and only append new batches (next free ID) and update statuses that the diff shows are now done or stale. **Never reorder or renumber.**
 - Never edit code, tests or any file other than the Output path.
 - Keep the plan under 250 lines; list only the highest-value batches (top ~15 candidates).

@@ -20,7 +20,11 @@ Apply exactly **one** batch from a refactor plan (written by `refactor-planner`)
 
 1. **Supplied paths win.** The task message carries `Input: <path>` and `Write output to: <path>` lines; they override every default. Always refer to them as "the Input" and "the Output path".
 2. **Resolving a relative path**: try it against the **repo (git) root first** (the Loop path picker stores paths relative to it), then against the **project root** (the directory containing `system/project.json`, two levels up when the repo sits under `code/`); use whichever exists (for a new output, whichever parent directory exists).
-3. **Input** = the refactor plan file. **Output path** = the repo (or subtree) the batch is applied to; it is also where the plan's Files are resolved. Defaults: plan `llm-doc/refactor/REFACTOR.md`, the whole repo.
+3. **Input** = the refactor plan file. **Output path** = the repo (or subtree) the batch is applied to; it is also where the plan's Files are resolved. Defaults: plan `llm-doc/loop/refactor/REFACTOR.md`, the whole repo.
+
+## Inputs
+
+Before moving or splitting, read GRAPH.md's cycle and fan-in entries (`llm-doc/loop/refactor/GRAPH.md`) for the batch's files, and the `calls` and `usedBy` lists in `llm-doc/loop/refactor/graph/before.json` to find every dependant. Update each import/reference you find there AND by grep.
 
 ## Procedure
 
@@ -31,7 +35,8 @@ Apply exactly **one** batch from a refactor plan (written by `refactor-planner`)
    - No public API change unless the batch's Intent says so.
    - Tests and build config (package manifests, Makefile, CI scripts) may have their import/path references updated when a move requires it — that is allowed. Weakening, skipping or deleting a test never is.
    - Dead-code removal only if re-grep confirms it is still unreferenced.
-4. Mark the batch in the plan: `status: done` plus a one-line note (what was done), or `status: skipped` plus the reason when it cannot be done safely. Do not fix a skipped batch by widening scope.
+4. Verify the batch: every symbol listed under `- Symbols:` must still exist (moved is fine; renamed only if the Intent says so). Build-config references to moved paths (Package.swift excludes, feature maps, scripts, CI) must be updated; list them under the batch's Files in the plan when you touch them.
+5. Mark the batch in the plan: `status: done` plus a one-line note (what was done), or `status: skipped` plus the reason when it cannot be done safely. Do not fix a skipped batch by widening scope. End your reply with `Applied: R<n>` (or `Applied: none`).
 
 ## Rules
 
