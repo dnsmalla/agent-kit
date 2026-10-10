@@ -1,16 +1,16 @@
 ---
 name: test-gap-writer
-description: Use when a Test loop stage should add real tests for the untested functions of ONE source file — reads TEST-MAP.md (ranked by code-graph fan-in) and TEST-STRUCTURE.md (where tests go, how they are named), writes behaviour tests, never edits the source. One source file per run.
+description: Use when a Test loop stage should add real tests for ONE untested source file per run from TEST-MAP.md, or for every file a refactor batch (NEXT-BATCH.md) marks as missing tests — reads TEST-MAP.md and TEST-STRUCTURE.md (where tests go, how they are named), writes behaviour tests, never edits the source.
 ---
 
 # Test Gap Writer
 
-Add tests for the untested functions of exactly **one** source file per run, chosen from the code-graph ranking. Writes test files only; never edits the source under test, build config or existing tests.
+Add tests for the untested functions of exactly **one** source file per run in map mode, chosen from the code-graph ranking, or for every file the batch lists as missing tests in Batch mode. Writes test files only; never edits the source under test, build config or existing tests.
 
-**Announce at start:** "I'm using the test-gap-writer skill to add tests for one untested file."
+**Announce at start:** "I'm using the test-gap-writer skill to add the tests this stage asks for."
 
 ## Locating the paths
-1. Supplied paths win: `Input:` is `llm-doc/loop/test/TEST-MAP.md`; `Write output to:` is the repo root. Read `llm-doc/loop/test/TEST-STRUCTURE.md` next to the Input for placement and naming.
+1. Supplied paths win: `Input:` is `llm-doc/loop/test/TEST-MAP.md` (map mode) or `llm-doc/loop/refactor/NEXT-BATCH.md` (Batch mode); `Write output to:` is the repo root. Read `llm-doc/loop/test/TEST-STRUCTURE.md` for placement and naming.
 2. Resolve relative paths against the repo root first, then the project root.
 
 ## Procedure
@@ -25,7 +25,7 @@ Add tests for the untested functions of exactly **one** source file per run, cho
 
 When the Input is `llm-doc/loop/refactor/NEXT-BATCH.md` (one refactor batch), cover EVERY source file listed under `- Tests: missing` in that batch. Several files per run are expected in this mode; the one-file rule applies only to map mode above.
 
-1. Read the Input and collect the source files listed under `- Tests: missing`. If the batch says `- Tests: present` or lists none, finish with `Covered: none — batch has no missing tests`.
+1. Read the Input and collect the source files listed under `- Tests: missing`. If the batch says `- Tests: present` or lists none, finish with `Covered: none — batch has no missing tests`. The map-mode skip list applies to each file: skip SwiftUI `View` files, entry points, generated files and anything under `Resources/`, and give a skipped file its own line `Covered: none — <path> is a <reason>`.
 2. Read `llm-doc/loop/test/TEST-MAP.md` (untested functions per file) and `llm-doc/loop/test/TEST-STRUCTURE.md` (where a new test goes, how it is named) from the repo's Loop folder.
 3. For each listed file, in turn:
    - Read the source file fully and read its untested functions from TEST-MAP.md.

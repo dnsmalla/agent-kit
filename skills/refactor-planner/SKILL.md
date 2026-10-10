@@ -28,7 +28,7 @@ Read `llm-doc/loop/refactor/GRAPH.md` (the Loop's Code Graph snapshot: counters,
 
 ## What to survey
 
-Use the professional-structure criteria, in this order:
+Use the professional-structure criteria:
 
 1. **Files over 500 lines** → split along responsibility seams.
 2. **Import/call cycles** → break by extracting the shared piece downward.
@@ -43,7 +43,7 @@ Gather signals cheaply (Grep, directory listings, GRAPH.md counters); fully read
 
 ## Plan file contract
 
-Frontmatter: `updated` (ISO date), `commit` (short repo HEAD), `graph` (`present` or `none`). Then one section per batch:
+Frontmatter: `updated` (ISO date), `commit` (the short commit from GRAPH.md's `# Code graph (<version>, <commit>, <date>)` line, or `unknown` when GRAPH.md is absent), `graph` (`present` or `none`). Then one section per batch:
 
 ```markdown
 ### R1 <short title>  (status: todo)
@@ -58,14 +58,15 @@ Frontmatter: `updated` (ISO date), `commit` (short repo HEAD), `graph` (`present
 - `- Symbols:` lists the types and functions the batch moves or splits.
 - `- Tests:` comes from TEST-MAP.md. Write `present` when every source file in the batch has its functions tested; otherwise write `missing` followed by each batch source file that has untested functions (the test writer reads this list).
 - `- Expect:` uses a GRAPH.md counter name verbatim (`filesOver500Count`, `cycleCount`, `filesInCycles`, `maxFanIn`, `boundaryWarnings`); `none` only for docs/setup batches.
+- When the frontmatter says `graph: none`, the only measurable counter is `filesOver500Count` (count lines with the Grep tool, pattern `^`, per-file counts); use it or `none`.
 
 ## Rules
 
 - **Stable IDs** `R1`, `R2`, …; status `todo` / `done` / `skipped`.
-- **Small**: one concern per batch, at most ~10 files and ~250 changed lines. Split larger work into several batches.
+- **Small**: one concern per batch, at most ~10 files and ~250 changed lines per batch. Split larger work into several batches.
 - **Behaviour-preserving**: no feature change, no public API change unless the batch states it in Intent.
 - **Tests and build config**: a batch may update import/path references inside tests and build config (manifests, Makefile, CI) when a move requires it — list those files in Files. A batch never weakens, skips or deletes a test.
 - **Ordering by measured value**: cycles first (highest `filesInCycles` gain), then oversized files (largest first), then fan-in/role mixing, then naming/docs. Within equal value, safest first.
-- **Diff-first**: when the Output already exists, read it, run `git diff --name-status <frontmatter commit>..HEAD`, keep every existing batch and its status, and only append new batches (next free ID) and update statuses that the diff shows are now done or stale. **Never reorder or renumber.**
+- **Diff-first**: when the Output already exists, read it and keep every existing batch and its status. With no shell, re-check each existing batch: Glob every path under its `- Files:`; mark the batch `skipped` with a `- Note:` when a listed file no longer exists; otherwise keep its status. Then append new batches (next free ID). **Never reorder or renumber.**
 - Never edit code, tests or any file other than the Output path.
-- Keep the plan under 250 lines; list only the highest-value batches (top ~15 candidates).
+- The plan file stays under 250 lines; list only the highest-value batches (top ~15 candidates).
