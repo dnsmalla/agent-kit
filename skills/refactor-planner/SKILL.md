@@ -24,7 +24,7 @@ Survey the code and write **one refactor plan file** made of small, safe batches
 
 ## Inputs
 
-Read `llm-doc/loop/refactor/GRAPH.md` (the Loop's Code Graph snapshot: counters, files over 500 lines, cycles, most-depended-on files, roles) and `llm-doc/loop/test/TEST-MAP.md` (which functions have tests) before surveying. If GRAPH.md is missing, say `graph: none` in the frontmatter and fall back to counting lines with the Grep tool (you have no shell).
+Read `llm-doc/loop/refactor/GRAPH.md` (the Loop's Code Graph snapshot: counters, files over 500 lines, cycles, most-depended-on files, roles) and `llm-doc/loop/test/TEST-MAP.md` (which files still need unit or integration tests, which are refactor-first or trivial) before surveying. If GRAPH.md is missing, say `graph: none` in the frontmatter and fall back to counting lines with the Grep tool (you have no shell).
 
 ## What to survey
 
@@ -56,7 +56,7 @@ Frontmatter: `updated` (ISO date), `commit` (the short commit from GRAPH.md's `#
 ```
 
 - `- Symbols:` lists the types and functions the batch moves or splits.
-- `- Tests:` comes from TEST-MAP.md. Write `present` when every source file in the batch has its functions tested; otherwise write `missing` followed by each batch source file that has untested functions (the test writer reads this list).
+- `- Tests:` comes from TEST-MAP.md. Write `missing` followed by each batch source file listed under `## Unit-test candidates` or `## Integration-test candidates` (the test writer reads this list); otherwise `present`. A file under `## Refactor first` is not missing unit tests: before splitting it, rely on the end-to-end regression test. A file under `## Not tested by policy` is never missing.
 - `- Expect:` uses a GRAPH.md counter name verbatim (`filesOver500Count`, `cycleCount`, `filesInCycles`, `maxFanIn`, `boundaryWarnings`); `none` only for docs/setup batches.
 - When the frontmatter says `graph: none`, the only measurable counter is `filesOver500Count` (count lines with the Grep tool, pattern `^`, per-file counts); use it or `none`.
 
