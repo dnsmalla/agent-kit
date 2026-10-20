@@ -16,7 +16,7 @@ Add behaviour tests for exactly **one** source file per run in map mode, chosen 
 ## Procedure
 1. Read both files. Under "Unit-test candidates", take the first entry — skip SwiftUI `View` files, entry points (`main.swift`, `server.mjs`, `App.tsx`), generated files, anything under `Resources/` or `analysis/`. Never pick from "Integration-test candidates", "Refactor first" or "Not tested by policy". Choose the business behaviours its public interface offers; skip the file if every function is trivial. Say which file and why.
 2. Read the file fully, and one existing test file from the matching test root (TEST-STRUCTURE.md "Where a new test goes") to copy its imports, naming and helpers.
-3. Create the test file at exactly the path TEST-STRUCTURE.md gives for that source (`<testDir>/<name from the naming rule>`). If that file already exists, add a NEW file `<stem>GapTests.<ext>` (Swift) / `<stem>.gap.test.<ext>` (JS) / `test_<stem>_gap.py` (Python) instead; never modify an existing file.
+3. Create the test file at exactly the path TEST-STRUCTURE.md gives for that source (`<testDir>/<name from the naming rule>`). If that file already exists, the candidate is already covered: skip it and take the next entry under "Unit-test candidates" (back to step 1). Map mode never writes a Gap file and never modifies an existing file.
 4. Before writing, check three things (the test guideline's pre-write checks): which quadrant of the code classification matrix is this file in (unit tests are for domain logic / algorithms only)? Is each assertion on an output value, not internal state? Is this a behaviour worth keeping for years? Then write 3–8 behaviour tests:
    - Assert observable outputs through public calls only: never call private or underscore members, never check internal state, variable names or call order.
    - Build inputs in memory inside the test (no reading input files); mock only external boundaries such as a solver, network or clock, never the unit itself.
@@ -33,7 +33,7 @@ When the Input is `llm-doc/loop/refactor/NEXT-BATCH.md` (one refactor batch), co
 3. First make sure the integration tests (`tests/integration/` in a layered layout, else the test root — the Loop reverts files outside it) hold one before/after-equality test that runs the pipeline end to end on the smallest input that reaches the final output; create it if missing, and give it its own `Covered:` line. Then add behaviour tests through public calls for each listed file — do not pin private helpers. For each listed file, in turn:
    - Read the source file fully.
    - Read one existing test file from the matching test root to copy its imports, naming and helpers.
-   - Create the test file at the path TEST-STRUCTURE.md gives for that source. If it already exists, use the GapTests naming from step 3 of map mode instead; never modify an existing file.
+   - Create the test file at the path TEST-STRUCTURE.md gives for that source. If it already exists, add a NEW file `<stem>GapTests.<ext>` (Swift) / `<stem>.gap.test.<ext>` (JS) / `test_<stem>_gap.py` (Python) instead (Gap naming is for Batch mode only); never modify an existing file.
    - Write 3–8 tests that pin the file's current observable outputs through its public interface, following the rules of step 4 of map mode, so a refactor that changes behaviour fails.
 4. Do not run the suite. Leave the tree building: a missing helper goes inside the new test file.
 5. Finish with one `Covered:` line per file, in the form `Covered: <source path> — <behaviours>`.
