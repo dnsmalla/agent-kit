@@ -30,7 +30,7 @@ When the Input is `llm-doc/loop/refactor/NEXT-BATCH.md` (one refactor batch), co
 
 1. Read the Input and collect the source files listed under `- Tests: missing`. If the batch says `- Tests: present` or lists none, finish with `Covered: none — batch has no missing tests`. The map-mode skip list applies to each file: skip SwiftUI `View` files, entry points, generated files and anything under `Resources/`, and give a skipped file its own line `Covered: none — <path> is a <reason>`.
 2. Read `llm-doc/loop/test/TEST-MAP.md` (how each file is classified) and `llm-doc/loop/test/TEST-STRUCTURE.md` (where a new test goes, how it is named) from the repo's Loop folder.
-3. First make sure `tests/integration/` has one before/after-equality test that runs the pipeline end to end on the smallest input that reaches the final output; create it if missing. Then add behaviour tests through public calls for each listed file — do not pin private helpers. For each listed file, in turn:
+3. First make sure the integration tests (`tests/integration/` in a layered layout, else the test root — the Loop reverts files outside it) hold one before/after-equality test that runs the pipeline end to end on the smallest input that reaches the final output; create it if missing, and give it its own `Covered:` line. Then add behaviour tests through public calls for each listed file — do not pin private helpers. For each listed file, in turn:
    - Read the source file fully.
    - Read one existing test file from the matching test root to copy its imports, naming and helpers.
    - Create the test file at the path TEST-STRUCTURE.md gives for that source. If it already exists, use the GapTests naming from step 3 of map mode instead; never modify an existing file.
