@@ -154,7 +154,8 @@ Skills activate automatically when Claude detects a matching context. You can al
 | [plan-structure-index](./skills/plan-structure-index/) | Plans/structure changed | Maintain the folder/file/function indexes + plan registry that ground planning |
 | [plan-director](./skills/plan-director/) | Plans piling up unlinked | Consolidate collected plans (or bootstrap from code) into one indexed master plan |
 | [refactor-planner](./skills/refactor-planner/) | Code needs restructuring | Plan small, ordered, behaviour-preserving refactor batches plus an AI-friendly setup |
-| [refactor-apply](./skills/refactor-apply/) | Refactor plan has todo batches | Apply the first todo batch only, mark it done/skipped, never commit |
+| [refactor-apply](./skills/refactor-apply/) | Refactor plan has todo batches | Apply the first todo batch only, satisfying RULES.md, mark it done/skipped, never commit |
+| [refactor-conform](./skills/refactor-conform/) | A refactor batch was just applied | Second look that fixes any RULES.md violation the batch introduced, scoped to its own files; optional, skipped with a warning if not installed |
 | [doc-structure-index](./skills/doc-structure-index/) | Doc tree needs an index | Map codebase areas to doc pages and the files/symbols each must cover |
 | [doc-writer](./skills/doc-writer/) | Doc pages missing or drifted | Write/update indexed pages with graph-readable code citations |
 | [subagent-driven-development](./skills/subagent-driven-development/) | Independent parallel tasks | Execute plan tasks using parallel subagents |

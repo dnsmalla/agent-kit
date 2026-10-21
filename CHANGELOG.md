@@ -16,6 +16,23 @@ commit the updated lock. Check this file first for `BREAKING` entries.
 ## [Unreleased]
 
 ### Added
+- `refactor-conform` (process, v1.0.0) — second look after `refactor-apply`,
+  fixing any RULES.md violation the just-applied batch introduced, scoped to
+  that batch's own files; optional (a repo without it installed still
+  finishes the batch, skipped with a warning instead of failing the run).
+  Mirrors LLM-IDE's Refactoring loop's new Conform stage.
+
+### Changed
+- `refactor-planner` (v1.1.0 → v1.2.0), `refactor-apply` (v1.1.0 → v1.2.0) —
+  mirror LLM-IDE's Refactoring loop revision 4: the planner reads the
+  project's own rules digest (RULES.md) first and treats a violation as a
+  batch candidate, classifies the Input so a multi-area folder/repo gets
+  `- Area:` lines, adds a `- Rules:` line per batch, and introduces a
+  `blocked` status (never retried as-is — only replaced by smaller batches
+  carrying `- Replaces: R<n>`) plus archiving done/skipped/blocked batches to
+  REFACTOR-DONE.md once the live plan nears 250 lines; the apply skill now
+  treats RULES.md compliance as part of applying the batch, not a separate
+  pass.
 - `rtk` plugin (opt-in, separate from `skills`) — turns on
   [rtk](https://github.com/rtk-ai/rtk) through a Bash `PreToolUse` hook that
   rewrites commands to their compact rtk form (shell output 60–90% smaller).

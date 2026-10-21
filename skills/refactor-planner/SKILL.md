@@ -24,49 +24,57 @@ Survey the code and write **one refactor plan file** made of small, safe batches
 
 ## Inputs
 
-Read `llm-doc/loop/refactor/GRAPH.md` (the Loop's Code Graph snapshot: counters, files over 500 lines, cycles, most-depended-on files, roles) and `llm-doc/loop/test/TEST-MAP.md` (which files still need unit or integration tests, which are refactor-first or trivial) before surveying. If GRAPH.md is missing, say `graph: none` in the frontmatter and fall back to counting lines with the Grep tool (you have no shell).
+Read, beside the Output, `GRAPH.md` (the Loop's Code Graph snapshot: counters, files over 500 lines, cycles, most-depended-on files, roles), `llm-doc/loop/test/TEST-MAP.md` (which files still need unit or integration tests, which are refactor-first or trivial), and `RULES.md` (the project's own rules digest, quoted from its CLAUDE.md/AGENTS.md and rule files) — all three, before surveying. A RULES.md violation found in the Input is itself a batch candidate, same as a structural one. If GRAPH.md is missing, say `graph: none` in the frontmatter and fall back to counting lines with the Grep tool (you have no shell).
 
 ## What to survey
 
-Use the professional-structure criteria:
+Classify the Input as a **file**, a **folder** or a **repo**. For a folder or a repo with more than one top-level area, give each batch an `- Area:` line naming it, so a multi-area tree does not get a plan that reads as one undifferentiated pile.
 
-1. **Files over 500 lines** → split along responsibility seams.
-2. **Import/call cycles** → break by extracting the shared piece downward.
+Rank by measured structure first, then by hygiene:
+
+1. **Import/call cycles** → break by extracting the shared piece downward.
+2. **Files over 500 lines** → split along responsibility seams.
 3. **Files with the highest fan-in that mix roles** → separate the roles.
-4. **One responsibility per file**, named for what it does.
-5. **Explicit layering**: lower layers never import upper layers.
-6. **Duplicated logic** → one owner.
-7. **Dead code only when provably unreferenced** (grep incl. strings, configs and tests). If in doubt, leave it out.
-8. **AI-friendly root**: CLAUDE.md/AGENTS.md, a per-area README, an entry-point index, module-boundary rules.
+4. **RULES.md violations** found while surveying → their own batch(es).
+5. **One responsibility per file**, named for what it does.
+6. **Explicit layering**: lower layers never import upper layers.
+7. **Duplicated logic** → one owner.
+8. **Naming and docs** last: dead code only when provably unreferenced (grep incl. strings, configs and tests — if in doubt, leave it out); AI-friendly root (CLAUDE.md/AGENTS.md, a per-area README, an entry-point index, module-boundary rules).
 
 Gather signals cheaply (Grep, directory listings, GRAPH.md counters); fully read a file only when writing its batch.
 
 ## Plan file contract
 
-Frontmatter: `updated` (ISO date), `commit` (the short commit from GRAPH.md's `# Code graph (<version>, <commit>, <date>)` line, or `unknown` when GRAPH.md is absent), `graph` (`present` or `none`). Then one section per batch:
+Frontmatter: `updated` (ISO date), `commit` (the short commit from GRAPH.md's `# Code graph (<version>, <commit>, <date>)` line, or `unknown` when GRAPH.md is absent), `graph` (`present` or `none`). Then one section per batch, heading `### R<n> <title> (status: todo)` — **no other heading in the file may start with `### R`**:
 
 ```markdown
-### R1 <short title>  (status: todo)
+### R1 <short title> (status: todo)
+- Area: <top-level area, when the Input has more than one>
 - Files: `path/a.ext`, `path/b.ext`
 - Symbols: <types/functions moved or split>
 - Tests: present | missing `src/a.ext` `src/b.ext`
 - Intent: <what changes and why, concretely>
 - Risk: low | medium | high — <what could break, how to check>
 - Expect: <counter> <before> → <after>
+- Rules: <rule source(s) this batch touches or fixes, or `none found`>
 ```
 
+A batch the runner could not finish safely is marked `(status: blocked)` instead, with a `- Blocked:` line directly under the header explaining why. **Never retry a blocked batch as written** — instead append one or more smaller batches that first remove the blocker, each carrying `- Replaces: R<n>` pointing at the blocked batch.
+
+- `- Area:` only when the Input classifies as a multi-area folder or repo; omit it for a single-area file/folder.
 - `- Symbols:` lists the types and functions the batch moves or splits.
 - `- Tests:` comes from TEST-MAP.md. Write `missing` followed by each batch source file listed under `## Unit-test candidates` or `## Integration-test candidates` (the test writer reads this list); otherwise `present`. A file under `## Refactor first` is not missing unit tests: before splitting it, rely on the end-to-end regression test. A file under `## Not tested by policy` is never missing.
 - `- Expect:` uses a GRAPH.md counter name verbatim (`filesOver500Count`, `cycleCount`, `filesInCycles`, `maxFanIn`, `boundaryWarnings`); `none` only for docs/setup batches.
 - When the frontmatter says `graph: none`, the only measurable counter is `filesOver500Count` (count lines with the Grep tool, pattern `^`, per-file counts); use it or `none`.
+- `- Rules:` names the RULES.md source file(s) (e.g. `CLAUDE.md`, `.claude/rules/module-design.md`) the batch's intent touches or fixes; `none found` when the batch has no rule bearing.
 
 ## Rules
 
-- **Stable IDs** `R1`, `R2`, …; status `todo` / `done` / `skipped`.
+- **Stable IDs** `R1`, `R2`, …, unique across REFACTOR.md and REFACTOR-DONE.md (see below); status `todo` / `done` / `skipped` / `blocked`.
 - **Small**: one concern per batch, at most ~10 files and ~250 changed lines per batch. Split larger work into several batches.
 - **Behaviour-preserving**: no feature change, no public API change unless the batch states it in Intent.
 - **Tests and build config**: a batch may update import/path references inside tests and build config (manifests, Makefile, CI) when a move requires it — list those files in Files. A batch never weakens, skips or deletes a test.
-- **Ordering by measured value**: cycles first (highest `filesInCycles` gain), then oversized files (largest first), then fan-in/role mixing, then naming/docs. Within equal value, safest first.
-- **Diff-first**: when the Output already exists, read it and keep every existing batch and its status. With no shell, re-check each existing `todo` batch: Glob every path under its `- Files:`; when a listed file no longer exists, mark that batch `skipped` and add a `- Note:` line directly under its header. Never change a `done` or `skipped` batch (a `done` move batch legitimately leaves its old paths missing). Then append new batches (next free ID). **Never reorder or renumber.**
-- Never edit code, tests or any file other than the Output path.
-- The plan file stays under 250 lines; list only the highest-value batches (top ~15 candidates).
+- **Ordering by measured value**: cycles first (highest `filesInCycles` gain), then oversized files (largest first), then fan-in/role mixing, then RULES.md violations, then naming/docs. Within equal value, order by fewest dependants first (GRAPH.md `usedBy`) — safest first.
+- **Diff-first**: when the Output already exists, read it and keep every existing batch and its status. With no shell, re-check each existing `todo` batch: Glob every path under its `- Files:`; when a listed file no longer exists, mark that batch `skipped` and add a `- Note:` line directly under its header. Never change a `done`, `skipped` or `blocked` batch's own content (a `done` move batch legitimately leaves its old paths missing) — a blocked batch is only ever addressed by a new, smaller batch that `- Replaces:` it. Then append new batches (next free ID). **Never reorder or renumber.**
+- **Keep it short**: when the plan nears 250 lines, move its `done`, `skipped` and `blocked` batches to `REFACTOR-DONE.md` beside it, keeping IDs unique across both files; list only the highest-value remaining batches (top ~15 candidates) in the live plan.
+- Never edit code, tests or any file other than the Output path (and REFACTOR-DONE.md when archiving).

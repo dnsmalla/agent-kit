@@ -161,13 +161,19 @@ skills:
     path: skills/refactor-planner
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
-    version: 1.1.0
+    version: 1.2.0
   - id: refactor-apply
     family: process
     path: skills/refactor-apply
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
-    version: 1.1.0
+    version: 1.2.0
+  - id: refactor-conform
+    family: process
+    path: skills/refactor-conform
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
   - id: test-structure-setup
     family: process
     path: skills/test-structure-setup
