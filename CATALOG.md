@@ -2,7 +2,7 @@
 
 > Auto-generated from `registry.yaml` + each `SKILL.md` by `scripts/gen-catalog.sh`. Do not hand-edit.
 
-**47 skills.** `tools` = which consumers get it via `install.sh`; `[]` stacks = always eligible.
+**49 skills.** `tools` = which consumers get it via `install.sh`; `[]` stacks = always eligible.
 
 ## domain
 
@@ -37,6 +37,8 @@
 | `doc-structure-index` | claude, cursor, codex, agents, gemini | all | Use when a generated documentation tree needs a current index — before writing docs, after the code layout changed, or when the doc director… |
 | `doc-writer` | claude, cursor, codex, agents, gemini | all | Use when the generated documentation pages listed in a doc index are missing or have drifted from the code. Writes or updates each page — pu… |
 | `executing-plans` | claude, cursor, codex, agents, gemini | all | Use when you have a written implementation plan to execute in a separate session with review checkpoints |
+| `factory-intake` | claude, cursor, codex, agents, gemini | all | Use when a Factory Loop run reaches its Intake stage and the work item in .factory/TASK.md must be checked against the code and any llm-doc/… |
+| `factory-review` | claude, cursor, codex, agents, gemini | all | Use when a Factory Loop run reaches its Review stage and the run's diff must be reviewed against .factory/TASK.md and .factory/PLAN.md befor… |
 | `finishing-a-development-branch` | claude, cursor, codex, agents, gemini | all | Use when implementation is complete, all tests pass, and you need to decide how to integrate the work - guides completion of development wor… |
 | `grilling` | claude, cursor, codex, agents, gemini | all | Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trig… |
 | `plan-director` | claude, cursor, codex, agents, gemini | all | Use when plans have piled up unlinked in the plans directory, when a collected plan needs consolidating into the master plan, or when a proj… |

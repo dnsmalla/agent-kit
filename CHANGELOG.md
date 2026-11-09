@@ -16,6 +16,12 @@ commit the updated lock. Check this file first for `BREAKING` entries.
 ## [Unreleased]
 
 ### Added
+- `factory-intake` and `factory-review` (process, v1.0.0) — the Intake and
+  Review stages of LLM-IDE's Factory loop. Intake checks a work item
+  (`.factory/TASK.md`) against the code and `llm-doc/` specs and writes
+  `.factory/READINESS.md`; Review checks the run's diff against `TASK.md` and
+  `PLAN.md` and writes `.factory/REVIEW.md`. Both write only under `.factory/`
+  and end their report with exactly one `Verdict:` line that a Loop gate reads.
 - `refactor-conform` (process, v1.0.0) — second look after `refactor-apply`,
   fixing any RULES.md violation the just-applied batch introduced, scoped to
   that batch's own files; optional (a repo without it installed still

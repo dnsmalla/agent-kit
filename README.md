@@ -156,6 +156,8 @@ Skills activate automatically when Claude detects a matching context. You can al
 | [refactor-planner](./skills/refactor-planner/) | Code needs restructuring | Plan small, ordered, behaviour-preserving refactor batches plus an AI-friendly setup |
 | [refactor-apply](./skills/refactor-apply/) | Refactor plan has todo batches | Apply the first todo batch only, satisfying RULES.md, mark it done/skipped, never commit |
 | [refactor-conform](./skills/refactor-conform/) | A refactor batch was just applied | Second look that fixes any RULES.md violation the batch introduced, scoped to its own files; optional, skipped with a warning if not installed |
+| [factory-intake](./skills/factory-intake/) | A Factory run starts its Intake stage | Check the work item against the code and llm-doc/ specs; write .factory/READINESS.md ending in `Verdict: ready` or `Verdict: needs-decision` |
+| [factory-review](./skills/factory-review/) | A Factory run reaches its Review stage | Review the run's diff against TASK.md and PLAN.md; write .factory/REVIEW.md ending in `Verdict: approve` or `Verdict: changes` |
 | [doc-structure-index](./skills/doc-structure-index/) | Doc tree needs an index | Map codebase areas to doc pages and the files/symbols each must cover |
 | [doc-writer](./skills/doc-writer/) | Doc pages missing or drifted | Write/update indexed pages with graph-readable code citations |
 | [subagent-driven-development](./skills/subagent-driven-development/) | Independent parallel tasks | Execute plan tasks using parallel subagents |
