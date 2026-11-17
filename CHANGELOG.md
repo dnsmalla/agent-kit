@@ -16,6 +16,9 @@ commit the updated lock. Check this file first for `BREAKING` entries.
 ## [Unreleased]
 
 ### Added
+- `step-review` (process, v1.0.0) — the per-step AI review of LLM-IDE's Loop. Reviews only
+  one step's diff and writes one `.factory/reviews/<id>.md` ending with exactly one `Verdict:`
+  line (`approve` or `changes`); it never reviews the whole run.
 - `factory-intake` and `factory-review` (process, v1.0.0) — the Intake and
   Review stages of LLM-IDE's Factory loop. Intake checks a work item
   (`.factory/TASK.md`) against the code and `llm-doc/` specs and writes

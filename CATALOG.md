@@ -2,7 +2,7 @@
 
 > Auto-generated from `registry.yaml` + each `SKILL.md` by `scripts/gen-catalog.sh`. Do not hand-edit.
 
-**49 skills.** `tools` = which consumers get it via `install.sh`; `[]` stacks = always eligible.
+**50 skills.** `tools` = which consumers get it via `install.sh`; `[]` stacks = always eligible.
 
 ## domain
 
@@ -48,6 +48,7 @@
 | `refactor-conform` | claude, cursor, codex, agents, gemini | all | Use after a refactor batch has been applied, as a second look that fixes any RULES.md violation the batch introduced — behaviour-preservingl… |
 | `refactor-planner` | claude, cursor, codex, agents, gemini | all | Use when a codebase needs a professional, AI-friendly restructuring plan — oversized files, duplicated logic, inconsistent naming, unclear m… |
 | `requesting-code-review` | claude, cursor, codex, agents, gemini | all | Use when completing tasks, implementing major features, or before merging to verify work meets requirements |
+| `step-review` | claude, cursor, codex, agents, gemini | all | Use when a Loop run has just finished a code-writing step and that step's own diff must be reviewed before the next step runs — writes one r… |
 | `subagent-driven-development` | claude, cursor, codex, agents, gemini | all | Use when executing implementation plans with independent tasks in the current session |
 | `systematic-debugging` | claude, cursor, codex, agents, gemini | all | Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes |
 | `test-driven-development` | claude, cursor, codex, agents, gemini | all | Use when implementing any feature or bugfix, before writing implementation code |

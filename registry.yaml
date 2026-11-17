@@ -186,6 +186,12 @@ skills:
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
     version: 1.0.0
+  - id: step-review
+    family: process
+    path: skills/step-review
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
   - id: test-structure-setup
     family: process
     path: skills/test-structure-setup
