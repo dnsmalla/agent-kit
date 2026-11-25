@@ -52,7 +52,7 @@
 | `subagent-driven-development` | claude, cursor, codex, agents, gemini | all | Use when executing implementation plans with independent tasks in the current session |
 | `systematic-debugging` | claude, cursor, codex, agents, gemini | all | Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes |
 | `test-driven-development` | claude, cursor, codex, agents, gemini | all | Use when implementing any feature or bugfix, before writing implementation code |
-| `test-gap-writer` | claude, cursor, codex, agents, gemini | all | Use when a Test loop stage should add real tests for ONE unit-test candidate file per run from TEST-MAP.md, or for every file a refactor bat… |
+| `test-gap-writer` | claude, cursor, codex, agents, gemini | all | Use when a Test loop stage should add real tests for ONE step of the step plan (TEST-PLAN.md) or ONE unit-test candidate file from TEST-MAP.… |
 | `test-structure-setup` | claude, cursor, codex, agents, gemini | all | Use when a repo has no test folder or no runnable test command — reads the Loop's TEST-STRUCTURE.md (status: missing) and creates the smalle… |
 | `using-git-worktrees` | claude, cursor, codex, agents, gemini | all | Use when starting feature work that needs isolation from current workspace or before executing implementation plans - ensures an isolated wo… |
 | `using-superpowers` | claude, cursor, codex, agents, gemini | all | Use when starting any conversation - establishes how to find and use skills, requiring Skill tool invocation before ANY response including c… |

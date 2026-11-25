@@ -32,6 +32,16 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   Mirrors LLM-IDE's Refactoring loop's new Conform stage.
 
 ### Changed
+- `test-gap-writer` (v1.2.0) — new **plan mode** for LLM-IDE's Test loop. The
+  Loop now writes `llm-doc/loop/test/TEST-PLAN.md` by code (one step per
+  untested source file, area by area); the skill takes the first `todo` step,
+  writes one test file and marks that step `done` or `skipped`. Map mode and
+  Batch mode are unchanged.
+- `refactor-planner` (v1.3.0) — **area roadmap** for a repo or multi-area
+  Input: `REFACTOR-AREAS.md` beside the plan, one active area at a time,
+  batches only for the active area, `All areas are done.` when finished. The
+  Loop's Plan Check stage enforces the rules. A single-file or single-area
+  Input is unchanged.
 - `refactor-planner` (v1.1.0 → v1.2.0), `refactor-apply` (v1.1.0 → v1.2.0) —
   mirror LLM-IDE's Refactoring loop revision 4: the planner reads the
   project's own rules digest (RULES.md) first and treats a violation as a
