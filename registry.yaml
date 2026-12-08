@@ -1,5 +1,11 @@
 registryVersion: 3.0.0
 skills:
+  - id: agent-runtime-operations
+    family: process
+    path: skills/agent-runtime-operations
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
   - id: app-council
     family: process
     path: skills/app-council
@@ -114,6 +120,12 @@ skills:
     tools: []
     stacks: []
     version: 1.0.0
+  - id: loop-authoring
+    family: process
+    path: skills/loop-authoring
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
   - id: lp-compare
     family: domain
     path: skills/lp-compare
@@ -126,6 +138,12 @@ skills:
     tools: []
     stacks: []
     version: 0.1.0
+  - id: meeting-intelligence
+    family: domain
+    path: skills/meeting-intelligence
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
   - id: mirror-web-to-native
     family: scaffold
     path: skills/mirror-web-to-native
@@ -238,6 +256,12 @@ skills:
     family: review
     path: skills/reviewer
     tools: []
+    stacks: []
+    version: 1.0.0
+  - id: skill-curation
+    family: process
+    path: skills/skill-curation
+    tools: [claude, cursor, codex, agents, gemini]
     stacks: []
     version: 1.0.0
   - id: solve-tuning

@@ -2,7 +2,7 @@
 
 > Auto-generated from `registry.yaml` + each `SKILL.md` by `scripts/gen-catalog.sh`. Do not hand-edit.
 
-**50 skills.** `tools` = which consumers get it via `install.sh`; `[]` stacks = always eligible.
+**54 skills.** `tools` = which consumers get it via `install.sh`; `[]` stacks = always eligible.
 
 ## domain
 
@@ -18,6 +18,7 @@
 | `iis-summarization` | — | all | Diagnose an infeasible Gurobi .lp / .mps / .ilp model and produce a plain-language report (English or Japanese) naming constraints that conf… |
 | `lp-compare` | — | all | Compare two LP (Linear Programming) files to find differences in objectives and constraints. Trigger on: "compare these LP files", "diff the… |
 | `math-olympiad` | — | all | Solve competition math problems (IMO, Putnam, USAMO, AIME) with adversarial verification. Activates when asked to 'solve this IMO problem', … |
+| `meeting-intelligence` | claude, cursor, codex, agents, gemini | all | Use when a transcript, caption stream, or rough meeting notes must become decisions, action items, risks, or follow-up questions, especially… |
 | `optimization-advisor` | — | all | Expert advisor for mathematical optimization — formulation, solver selection, parameter tuning, decomposition, and anti-pattern detection. C… |
 | `result-explanation` | — | all | Explain WHY a finished optimization run produced its result. Given the solved .lp / .mps model plus input/output Excel files (or .sol), find… |
 | `solve-tuning` | — | all | Explain a Gurobi solver log in plain language and recommend parameter or formulation changes to make a model solve faster, prove optimality,… |
@@ -27,6 +28,7 @@
 
 | skill | tools | stacks | description |
 |---|---|---|---|
+| `agent-runtime-operations` | claude, cursor, codex, agents, gemini | all | Use when operating or debugging an LLM-IDE agent turn, choosing a chat permission mode, diagnosing a stuck, BUSY, or 409 turn, an approval t… |
 | `app-council` | claude, cursor, codex, agents, gemini | all | Use when an app idea has research and needs a feature set and design decided — runs a persona council (PM, Architect, UX, Security, QA, Skep… |
 | `app-forge` | claude, cursor, codex, agents, gemini | all | Use when the user wants a whole new app generated from an idea — runs a MiroFish-style staged pipeline (intake → web research → persona coun… |
 | `app-research` | claude, cursor, codex, agents, gemini | all | Use when an app idea needs grounding before design — researches users, competitors, libraries, stack fit, and risks on the web within a fixe… |
@@ -41,6 +43,7 @@
 | `factory-review` | claude, cursor, codex, agents, gemini | all | Use when a Factory Loop run reaches its Review stage and the run's diff must be reviewed against .factory/TASK.md and .factory/PLAN.md befor… |
 | `finishing-a-development-branch` | claude, cursor, codex, agents, gemini | all | Use when implementation is complete, all tests pass, and you need to decide how to integrate the work - guides completion of development wor… |
 | `grilling` | claude, cursor, codex, agents, gemini | all | Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trig… |
+| `loop-authoring` | claude, cursor, codex, agents, gemini | all | Use when adding or changing a Loop stage, template, gate, verify step, or budget in LLM-IDE, or when a Loop run keeps failing, stalls, never… |
 | `plan-director` | claude, cursor, codex, agents, gemini | all | Use when plans have piled up unlinked in the plans directory, when a collected plan needs consolidating into the master plan, or when a proj… |
 | `plan-structure-index` | claude, cursor, codex, agents, gemini | all | Use when plans need a current structure index — before consolidating plans, after files or folders changed, or when the plans directory has … |
 | `receiving-code-review` | claude, cursor, codex, agents, gemini | all | Use when receiving code review feedback, before implementing suggestions, especially if feedback seems unclear or technically questionable -… |
@@ -48,6 +51,7 @@
 | `refactor-conform` | claude, cursor, codex, agents, gemini | all | Use after a refactor batch has been applied, as a second look that fixes any RULES.md violation the batch introduced — behaviour-preservingl… |
 | `refactor-planner` | claude, cursor, codex, agents, gemini | all | Use when a codebase needs a professional, AI-friendly restructuring plan — oversized files, duplicated logic, inconsistent naming, unclear m… |
 | `requesting-code-review` | claude, cursor, codex, agents, gemini | all | Use when completing tasks, implementing major features, or before merging to verify work meets requirements |
+| `skill-curation` | claude, cursor, codex, agents, gemini | all | Use when adding, changing, removing, or troubleshooting a skill, command, agent, runtime skill, agent tool, or global in the dnsmalla/agent-… |
 | `step-review` | claude, cursor, codex, agents, gemini | all | Use when a Loop run has just finished a code-writing step and that step's own diff must be reviewed before the next step runs — writes one r… |
 | `subagent-driven-development` | claude, cursor, codex, agents, gemini | all | Use when executing implementation plans with independent tasks in the current session |
 | `systematic-debugging` | claude, cursor, codex, agents, gemini | all | Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes |
