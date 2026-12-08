@@ -3,7 +3,7 @@
 **The single source of truth for skills.** A self-contained Claude Code plugin marketplace of
 development-workflow process-skills (brainstorming, TDD, debugging, planning, code review),
 design skills, auto-system scaffold/codegen skills, and GRID domain skills
-(IIS diagnosis, LP comparison, optimization advising) — **54 skills** in `skills/`, governed
+(IIS diagnosis, LP comparison, optimization advising) — **60 skills** in `skills/`, governed
 by a single [`registry.yaml`](registry.yaml) manifest. Install it in any project via the
 marketplace (no copies) or the manifest-driven [`scripts/install.sh`](scripts/install.sh).
 

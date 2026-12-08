@@ -138,6 +138,42 @@ skills:
     tools: []
     stacks: []
     version: 0.1.1
+  - id: meeting-code
+    family: domain
+    path: skills/meeting-code
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
+  - id: meeting-docs
+    family: domain
+    path: skills/meeting-docs
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
+  - id: meeting-folder
+    family: domain
+    path: skills/meeting-folder
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
+  - id: meeting-graph
+    family: domain
+    path: skills/meeting-graph
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
+  - id: meeting-moderator
+    family: domain
+    path: skills/meeting-moderator
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
+  - id: meeting-self-heal
+    family: domain
+    path: skills/meeting-self-heal
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
   - id: meeting-intelligence
     family: domain
     path: skills/meeting-intelligence

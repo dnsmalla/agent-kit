@@ -16,6 +16,11 @@ commit the updated lock. Check this file first for `BREAKING` entries.
 ## [Unreleased]
 
 ### Added
+- `meeting-docs`, `meeting-code`, `meeting-graph`, `meeting-self-heal`,
+  `meeting-folder` and `meeting-moderator` (domain, v1.0.0) — one role skill per
+  status-meeting agent. Each carries the evidence boundary, phrasing rules and an
+  output template; the meeting composes them into its single model call, and the
+  interactive "ask one agent" path uses the selected agent's card.
 - `meeting-intelligence` (domain, v1.1.0) — turns a transcript or rough notes into an
   evidence-backed record: every decision, action and risk carries a verbatim quote, a
   suggestion is never promoted to a decision, owners stay named or `Unassigned`, and

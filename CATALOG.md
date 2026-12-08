@@ -2,7 +2,7 @@
 
 > Auto-generated from `registry.yaml` + each `SKILL.md` by `scripts/gen-catalog.sh`. Do not hand-edit.
 
-**54 skills.** `tools` = which consumers get it via `install.sh`; `[]` stacks = always eligible.
+**60 skills.** `tools` = which consumers get it via `install.sh`; `[]` stacks = always eligible.
 
 ## domain
 
@@ -18,7 +18,13 @@
 | `iis-summarization` | — | all | Use when a Gurobi .lp/.mps/.ilp model is infeasible and a plain-language report naming the conflicting constraints is needed. |
 | `lp-compare` | — | all | Use when comparing two LP files for objective and constraint differences. |
 | `math-olympiad` | — | all | Use when solving a competition math problem (IMO, Putnam, USAMO, AIME) that needs adversarial verification. |
+| `meeting-code` | claude, cursor, codex, agents, gemini | all | Use when the Code agent in a status meeting must report the repository's git state from the collector's facts, especially when work is uncom… |
+| `meeting-docs` | claude, cursor, codex, agents, gemini | all | Use when the Docs agent in a status meeting must report documentation health from the collector's facts, especially when links are dead, the… |
+| `meeting-folder` | claude, cursor, codex, agents, gemini | all | Use when a folder agent in a status meeting must report one folder of the project from the collector's facts, especially when that folder ha… |
+| `meeting-graph` | claude, cursor, codex, agents, gemini | all | Use when the Graph agent in a status meeting must report the code graph's freshness from the collector's facts, especially when the graph is… |
 | `meeting-intelligence` | claude, cursor, codex, agents, gemini | all | Use when a transcript, caption stream, or rough meeting notes must become decisions, action items, risks, or follow-up questions, especially… |
+| `meeting-moderator` | claude, cursor, codex, agents, gemini | all | Use when the Moderator in a status meeting must turn the agents' evidence-backed turns into a short summary, conflicts, and owned actions wi… |
+| `meeting-self-heal` | claude, cursor, codex, agents, gemini | all | Use when the Self-Heal agent in a status meeting must report the open incidents the collector read, especially when the feature is off, no i… |
 | `optimization-advisor` | — | all | Use when advising on mathematical optimization formulation, solver choice, tuning, decomposition, or anti-patterns. |
 | `result-explanation` | — | all | Use when explaining why a finished optimization run produced its result, given the model and input/output files. |
 | `solve-tuning` | — | all | Use when a Gurobi solver log needs a plain-language explanation and parameter or formulation recommendations. |
