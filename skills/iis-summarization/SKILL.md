@@ -1,15 +1,6 @@
 ---
 name: iis-summarization
-description: >-
-  Diagnose an infeasible Gurobi .lp / .mps / .ilp model and produce a
-  plain-language report (English or Japanese) naming constraints that conflict
-  and what input changes restore feasibility. Trigger on: "model is infeasible",
-  "IIS analysis", "debug this LP", "find the infeasibility", "why won't my LP
-  solve", "no result / no solution", "optimization failed", "which constraints
-  conflict", or Japanese: 実行不可能 / インフィージブル / 解が出ない / 最適化が失敗. Even if the user
-  never says "IIS", use this immediately when a .lp/.mps/.ilp file accompanies
-  any infeasibility or no-solution question. Not for feasible models — use
-  result-explanation for "why is the output like this".
+description: Use when a Gurobi .lp/.mps/.ilp model is infeasible and a plain-language report naming the conflicting constraints is needed.
 ---
 
 # IIS Summarization Skill

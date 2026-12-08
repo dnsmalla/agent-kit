@@ -1,6 +1,6 @@
 ---
 name: refactor-conform
-description: Use after a refactor batch has been applied, as a second look that fixes any RULES.md violation the batch introduced — behaviour-preservingly, scoped to exactly that batch's files. Optional — a repo without this skill installed still finishes the batch; the Loop skips this stage with a warning instead of failing the run.
+description: Use when a refactor batch has been applied and a second behaviour-preserving pass should fix any RULES.md violation that batch introduced.
 ---
 
 # Refactor Conform

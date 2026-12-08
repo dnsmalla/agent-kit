@@ -1,12 +1,6 @@
 ---
 name: math-olympiad
-description: >-
-  Solve competition math problems (IMO, Putnam, USAMO, AIME) with adversarial
-  verification. Activates when asked to 'solve this IMO problem', 'prove this
-  olympiad inequality', 'verify this competition proof', 'find a
-  counterexample', 'is this proof correct', or for any problem mentioning 'IMO',
-  'Putnam', 'USAMO', 'olympiad', or 'competition math'. Outputs calibrated
-  confidence — will say 'no confident solution' rather than bluff.
+description: Use when solving a competition math problem (IMO, Putnam, USAMO, AIME) that needs adversarial verification.
 version: 0.1.0
 ---
 

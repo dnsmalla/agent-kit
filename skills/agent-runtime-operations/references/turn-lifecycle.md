@@ -75,3 +75,16 @@ MCP:
 4. Check whether an approval is parked (15 min) and whether the host approval key is set.
 5. Check the ledger and the turn composition for spend/context.
 6. Only then change a prompt, mode, or budget.
+
+## Failure playbook
+
+| Symptom | Check |
+|---|---|
+| 429 BUSY | All 8 slots held? Parked approvals? A silent stream? Restart only after capturing the in-flight chats |
+| 409 TURN_IN_PROGRESS | Another tab/stream owns the chat; wait or stop that turn, do not start a second |
+| Never starts | Session token limit (402), route unavailable (503), feature disabled (404), rate limit |
+| Approval never resolves | 15-min decision timeout; the host approval key; the chat's origin; a dropped stream |
+| SESSION_UNRESUMABLE | The SDK session is gone; retry once with the app's history, then start a new session |
+| Cost stays 0 | The model has no price row, or the turn is CLI-dispatched; check `usage_ledger` and the model catalog |
+| Context warning | 150 k/120 k budgets; send less or enable model-scaled budgets deliberately |
+

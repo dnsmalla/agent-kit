@@ -1,6 +1,6 @@
 ---
 name: performance-budget
-description: Set and enforce production performance budgets — LCP/CLS/INP for web, cold-start and memory for native, API p50/p95/p99, DB query timing, bundle size. Use when the user says "perf budget", "our site is slow", "p95 is too high", "reduce bundle", "LCP regressing", "optimize query", or asks to gate CI on perf thresholds. Ties directly to `backend.observability.metricsEnabled` and `advisor.quality.performance`.
+description: Use when setting or enforcing production performance budgets (LCP/CLS/INP, cold start, memory, API p50/p95/p99, DB timing, bundle size).
 ---
 
 # Performance budget

@@ -1,9 +1,6 @@
 ---
 name: reviewer
-description: >
-  Multi-agent PR code review. Launches 5 parallel agents to independently
-  review changes for bugs, CLAUDE.md compliance, and historical context.
-  Confidence-scored findings (threshold 80+) are posted as a PR comment.
+description: Use when a PR URL or number needs a multi-agent review with confidence-scored findings posted as a PR comment.
 when_to_use: >
   Trigger when user provides a PR URL and wants a thorough multi-agent review,
   says "review this PR", or invokes /reviewer.

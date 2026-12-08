@@ -5,7 +5,7 @@ skills:
     path: skills/agent-runtime-operations
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
-    version: 1.0.0
+    version: 1.1.0
   - id: app-council
     family: process
     path: skills/app-council
@@ -41,13 +41,13 @@ skills:
     path: skills/brainstorming
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
-    version: 1.0.0
+    version: 1.0.1
   - id: code-review
     family: review
     path: skills/code-review
     tools: []
     stacks: []
-    version: 1.0.0
+    version: 1.0.1
   - id: dispatching-parallel-agents
     family: process
     path: skills/dispatching-parallel-agents
@@ -71,7 +71,7 @@ skills:
     path: skills/excel-diff-extractor
     tools: []
     stacks: []
-    version: 1.0.0
+    version: 1.0.1
   - id: excel-io
     family: domain
     path: skills/excel-io
@@ -95,13 +95,13 @@ skills:
     path: skills/grid-pptx
     tools: []
     stacks: []
-    version: 1.0.0
+    version: 1.0.1
   - id: grilling
     family: process
     path: skills/grilling
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
-    version: 1.0.0
+    version: 1.0.1
   - id: gurobi-params
     family: domain
     path: skills/gurobi-params
@@ -119,31 +119,31 @@ skills:
     path: skills/iis-summarization
     tools: []
     stacks: []
-    version: 1.0.0
+    version: 1.0.1
   - id: loop-authoring
     family: process
     path: skills/loop-authoring
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
-    version: 1.0.0
+    version: 1.1.0
   - id: lp-compare
     family: domain
     path: skills/lp-compare
     tools: []
     stacks: []
-    version: 1.0.0
+    version: 1.0.1
   - id: math-olympiad
     family: domain
     path: skills/math-olympiad
     tools: []
     stacks: []
-    version: 0.1.0
+    version: 0.1.1
   - id: meeting-intelligence
     family: domain
     path: skills/meeting-intelligence
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
-    version: 1.0.0
+    version: 1.1.0
   - id: mirror-web-to-native
     family: scaffold
     path: skills/mirror-web-to-native
@@ -155,13 +155,13 @@ skills:
     path: skills/optimization-advisor
     tools: []
     stacks: []
-    version: 1.0.0
+    version: 1.0.1
   - id: performance-budget
     family: scaffold
     path: skills/performance-budget
     tools: [agents]
     stacks: []
-    version: 1.0.0
+    version: 1.0.1
   - id: plan-director
     family: process
     path: skills/plan-director
@@ -191,7 +191,7 @@ skills:
     path: skills/refactor-conform
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
-    version: 1.0.0
+    version: 1.0.1
   - id: factory-intake
     family: process
     path: skills/factory-intake
@@ -251,25 +251,25 @@ skills:
     path: skills/result-explanation
     tools: []
     stacks: []
-    version: 1.0.0
+    version: 1.0.1
   - id: reviewer
     family: review
     path: skills/reviewer
     tools: []
     stacks: []
-    version: 1.0.0
+    version: 1.0.1
   - id: skill-curation
     family: process
     path: skills/skill-curation
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
-    version: 1.0.0
+    version: 1.1.0
   - id: solve-tuning
     family: domain
     path: skills/solve-tuning
     tools: []
     stacks: []
-    version: 1.0.0
+    version: 1.0.1
   - id: subagent-driven-development
     family: process
     path: skills/subagent-driven-development

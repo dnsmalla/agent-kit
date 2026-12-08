@@ -1,24 +1,6 @@
 ---
 name: result-explanation
-description: >-
-  Explain WHY a finished optimization run produced its result. Given the solved
-  .lp / .mps model plus input/output Excel files (or .sol), find binding
-  constraints, trace inputs that pin each output, break down the objective.
-  Trigger on: "why is the output like this", "why did the optimizer choose X",
-  "why is production only N", "explain this result", "is this correct given the
-  inputs", or the user supplies a run's lp + input/output files asking what
-  drove the numbers — even if they never say "binding constraint" or "dual".
-  ALSO trigger whenever the user points at a run's input file(s) AND output /
-  result file(s) — including an input folder + output folder, or a "result vs
-  verification" (結果 vs 検証) / KPI・サマリ comparison — and asks to explain,
-  check, or verify any number in them. The user need NOT name the .lp/.sol: the
-  solved model lives in the run's `debug/<step>/*_model.lp` and its solution in
-  `output/sol/*.sol`; locate them from the provided folders (see Orchestration).
-  Also trigger when the question compares two runs/formulations of the same
-  model: "why does run B differ from run A", "why did strict drop X to 0 when
-  simple gave Y", "what makes this version produce a different result" — the
-  user supplies two .lp files. Not for infeasible models (use
-  iis-summarization for those).
+description: Use when explaining why a finished optimization run produced its result, given the model and input/output files.
 ---
 
 # Result Explanation Skill

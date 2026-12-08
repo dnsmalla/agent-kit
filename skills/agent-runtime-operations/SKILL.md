@@ -21,6 +21,14 @@ An LLM-IDE chat turn is a server-owned, metered, resumable operation. The client
 
 **Not for:** writing a prompt or persona (that is normal agent work), or authoring a Loop stage (that is `loop-authoring`).
 
+## Triage levels
+
+| Level | Use for | First move |
+|---|---|---|
+| `fast` | one chat, one symptom | read the HTTP code and the layer order; check the one likely layer |
+| `deep` (default) | several chats, a hub, or “everything is stuck” | count held slots and parked approvals before changing anything |
+| `postmortem` | after a restart or a lost turn | collect logs/ledger evidence, name what held the resource, then propose the fix |
+
 ## The turn, layer by layer
 
 1. **Rate limit** — `agentTurn` bucket, 12 burst and 1 per 5 s per user. A runaway client is refused 429 before any work.
@@ -67,27 +75,19 @@ Scaling with the model's real window is **off** unless `LLMIDE_BUDGETS_FROM_MODE
 - `usage_ledger.cost_usd` is the monthly cap's input. A turn the engine reports with a cost stores it; a turn with tokens but no cost is estimated at write time.
 - A model the provider does not price is normalised to `0`, and `recordUsage` treats `0` as reported, so the estimate is skipped. Unpriced gateway models therefore spend without moving the cap.
 - A CLI-dispatched turn may store no cost at all; the cap under-counts it. The ledger comment says so.
-- A cancelled, failed, or dropped turn still charges an estimate from the usage it reported. Do not assume Stop means free.
+- A cancelled, failed, or dropped turn still charges an estimate. Stop is not free.
 
 ## Failure playbook
 
-| Symptom | Check |
-|---|---|
-| 429 BUSY | All 8 slots held? Parked approvals? A silent stream? Restart only after capturing the in-flight chats |
-| 409 TURN_IN_PROGRESS | Another tab/stream owns the chat; wait or stop that turn, do not start a second |
-| Never starts | Session token limit (402), route unavailable (503), feature disabled (404), rate limit |
-| Approval never resolves | 15-min decision timeout; the host approval key; the chat's origin; a dropped stream |
-| SESSION_UNRESUMABLE | The SDK session is gone; the client retries once with its own history, then starts a new session |
-| Cost stays 0 | The model has no price row, or the turn is CLI-dispatched; check `usage_ledger` and the model catalog |
-| Context warning | 150 k/120 k budgets; send less or enable model-scaled budgets deliberately |
+`references/turn-lifecycle.md` has the per-symptom checks: BUSY, 409, never starts, a parked approval, unresumable, zero cost, and a context warning. Read the HTTP code first, then the layer.
 
 ## Where to look
 
-- `extension/routes/agent-v2.mjs` — slots, locks, permission modes, stream, metering.
-- `extension/llm_agent/sdk/engine.mjs` — budgets, allowedTools, `canUseTool`, usage.
+- `extension/routes/agent-v2.mjs` — slots, locks, modes, stream, metering.
+- `extension/llm_agent/sdk/engine.mjs` — budgets, `allowedTools`, `canUseTool`, usage.
 - `extension/llm_agent/sdk/decisions.mjs` — the approval park and its timeout.
 - `extension/kb/usage.mjs` — ledger, estimates, monthly cap.
-- The chat's `turn_composition` rows and the agent history screen — per-turn context and tool events.
+- The chat's `turn_composition` rows and the agent history screen.
 
 ## Do not
 
@@ -95,6 +95,26 @@ Scaling with the model's real window is **off** unless `LLMIDE_BUDGETS_FROM_MODE
 - Treat `bypass` as a client preference; it needs host proof.
 - Loosen a tool gate to make a turn pass.
 - Delete a session mapping to clear a lock; stop the turn and let the `finally` release it.
+
+## Limits
+
+- You cannot see the provider's internal queue or the SDK's scheduling. You see frames, HTTP codes, the ledger, and the turn composition.
+- Logs may redact prompts and secrets; a missing line is not proof that nothing happened.
+- The global semaphore is FIFO with no per-user fairness. A hub shares one process, one slot pool, and one CLI pool.
+- Metering is post-hoc for delegated in-process calls; a child turn's spend may appear only as ledger rows.
+- A session mapping that is missing after a crash is a real data loss for that turn; it cannot be reconstructed from the UI.
+
+## Handoff
+
+For a deep incident, dispatch a read-only evidence collector:
+
+> You are triaging an LLM-IDE agent incident. Given the server log lines, the agent-history rows, and the `turn_composition` rows for the affected chats (no prompts, no secrets), list: the layer (rate, slot, chat lock, session cap, route, engine, metering), the exact constant/error code, the evidence line, and the next check. One line per finding. Do not propose a restart, a wall-clock deadline, a gate change, or a bypass.
+
+Apply the checks yourself; the collector must not write.
+
+## Pressure tests
+
+`references/pressure-tests.md` holds the four scenarios this skill must survive: the 429/409/parked-approval cluster, an unresumable session, a zero-cost turn, and “Stop is not free”.
 
 ## Reference
 

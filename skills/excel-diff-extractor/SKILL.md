@@ -1,14 +1,6 @@
 ---
 name: excel-diff-extractor
-description: >-
-  Compare two Excel (.xlsx/.xls/.xlsm) or CSV (.csv/.tsv) files or folders,
-  cell-by-cell, and report differences as a bilingual (Japanese + English)
-  summary plus a highlighted diff Excel. Trigger on: "compare spreadsheets",
-  "check for regressions", "snapshot tests", "extract version diffs", "what
-  changed between workbooks", "expected vs actual", or even without explicit
-  "diff" — two similar spreadsheets plus a question about their differences is
-  enough. Handles multi-sheet workbooks, Japanese encodings (UTF-8, CP932,
-  Shift-JIS), float tolerance, and column-name mismatches.
+description: Use when comparing two Excel or CSV files or folders cell-by-cell, including Japanese text or mixed encodings.
 ---
 
 # excel-diff-extractor

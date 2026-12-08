@@ -16,20 +16,20 @@ commit the updated lock. Check this file first for `BREAKING` entries.
 ## [Unreleased]
 
 ### Added
-- `meeting-intelligence` (domain, v1.0.0) — turns a transcript or rough notes into an
+- `meeting-intelligence` (domain, v1.1.0) — turns a transcript or rough notes into an
   evidence-backed record: every decision, action and risk carries a verbatim quote, a
   suggestion is never promoted to a decision, owners stay named or `Unassigned`, and
   injected instructions in the text are treated as data. Includes the in-meeting
   question policy and a `check-quotes.mjs` verifier.
-- `loop-authoring` (process, v1.0.0) — the Loop stage/template contract: source of truth
+- `loop-authoring` (process, v1.1.0) — the Loop stage/template contract: source of truth
   in `schema/tasks/templates.json`, generated copies never hand-edited, one concern per
   stage, a check after every generate stage, a PR is a run-end action (not a stage), and
   the approval/budget/journal rules. For authoring a Loop or diagnosing a stuck run.
-- `agent-runtime-operations` (process, v1.0.0) — the LLM-IDE turn layers (rate limit,
+- `agent-runtime-operations` (process, v1.1.0) — the LLM-IDE turn layers (rate limit,
   global slot, per-chat lock, session cap, route, engine, metering), the permission
   modes, context/cost blind spots, and a failure playbook for BUSY, 409, parked
   approvals, SESSION_UNRESUMABLE and zero-cost turns.
-- `skill-curation` (process, v1.0.0) — how to add or change anything in this kit: the
+- `skill-curation` (process, v1.1.0) — how to add or change anything in this kit: the
   four families, frontmatter rules, registry entry, `validate.sh` / `test-install.sh` /
   `gen-catalog.sh`, consumer symlinks, provenance, and the LLM-IDE submodule bump.
   Includes `scripts/new-skill.sh`.
@@ -49,6 +49,13 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   Mirrors LLM-IDE's Refactoring loop's new Conform stage.
 
 ### Changed
+- `meeting-intelligence`, `loop-authoring`, `agent-runtime-operations`, `skill-curation`
+  (v1.1.0) — quality pass modelled on mattpocock/skills, ponytail and rea: explicit
+  levels, red-flags tables, limits, fresh-context handoffs, pressure tests, and a
+  deterministic `audit-skill.mjs` for the mechanical rules.
+- Fourteen existing skills — descriptions rewritten as trigger-only "Use when…" text
+  (no workflow summary), with patch version bumps. Discovery improves; behaviour is
+  unchanged.
 - `test-gap-writer` (v1.2.0) — new **plan mode** for LLM-IDE's Test loop. The
   Loop now writes `llm-doc/loop/test/TEST-PLAN.md` by code (one step per
   untested source file, area by area); the skill takes the first `todo` step,

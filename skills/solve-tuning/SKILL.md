@@ -1,30 +1,6 @@
 ---
 name: solve-tuning
-description: >-
-  Explain a Gurobi solver log in plain language and recommend parameter or
-  formulation changes to make a model solve faster, prove optimality, or behave
-  numerically. A Python engine parses the log (no solver needed), flags the
-  coefficient-range / numerical-conditioning issues and any Warning lines, reads
-  the termination status / gap / work units, and maps each problem to concrete
-  gurobipy parameter levers (NumericFocus, ScaleFlag, MIPGap, MIPFocus, Cuts,
-  Heuristics, Presolve, Method, Threads, Symmetry). When the model file (.lp /
-  .mps) is also given it classifies the model (LP / MILP / QP / MIQP / QCP /
-  MIQCP / MINLP), judges whether it is linear, and suggests linearizations
-  (max/min/abs/and/or/indicator, bilinear & binary products) and size/speed
-  reductions (tighten big-M, sparsify dense rows, drop redundancy) to move it
-  toward the faster LP/MILP class. A summarizer subagent writes Verdict / Why /
-  What-To-Change. Trigger on: "read / explain this Gurobi log", "what does this
-  log mean", "why is my model slow", "why is solving so slow", "Gurobi warning",
-  "large matrix coefficient range", "numerical issues / unstable", "hitting the
-  time limit", "large MIP gap", "how do I make Gurobi solve faster / better /
-  more optimal", "is my model linear", "how do I linearize this", "make the
-  model smaller / faster", "which parameters should I change", "tune my model",
-  or Japanese phrasings such as ログを説明 / 遅い / 警告 / 数値が不安定 /
-  線形化 / モデルを小さく / チューニング / パラメータ. Use whenever the user
-  supplies or mentions a Gurobi log (`*.log`, gurobi.log) and/or a model file
-  and wants it interpreted or wants to improve the solve. Not for explaining WHY
-  a feasible result took its values (use result-explanation) and not for
-  diagnosing an INFEASIBLE model (use iis-summarization).
+description: Use when a Gurobi solver log needs a plain-language explanation and parameter or formulation recommendations.
 ---
 
 # Solve-Tuning Skill

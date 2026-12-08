@@ -1,8 +1,6 @@
 ---
 name: code-review
-description: >
-  Token-efficient code review using memory-cached project context.
-  Reviews current diff or a PR for bugs, security, and convention compliance.
+description: Use when reviewing a diff or a PR for bugs, security, and convention compliance, especially when the project's cached context should be reused.
 when_to_use: >
   Trigger when user says "review this", "code review", provides a PR URL,
   asks "is this safe to merge", or wants to check changes before pushing.

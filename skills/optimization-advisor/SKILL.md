@@ -1,29 +1,6 @@
 ---
 name: optimization-advisor
-description: >-
-  Expert advisor for mathematical optimization — formulation, solver selection,
-  parameter tuning, decomposition, and anti-pattern detection. Covers LP, MIP,
-  MILP, CP, CP-SAT, QP, SOCP, SDP, MINLP, TSP, VRP/CVRP/VRPTW/PDPTW, job-shop and
-  flexible-shop scheduling, facility location, bin packing, knapsack, set
-  covering/partitioning, cutting stock, network flows; decomposition (Benders,
-  column generation / branch-and-price, Lagrangian relaxation, branch-and-cut,
-  rolling horizon); robust and stochastic programming; metaheuristics (SA, TS,
-  GA, LNS, ALNS, VNS, GRASP, weighted local search). Solvers: Gurobi, CPLEX,
-  Xpress, Mosek, COPT, HiGHS, SCIP, CBC, OR-Tools CP-SAT/Routing, HGS-CVRP,
-  VROOM, LKH-3, Hexaly, Nuorium. Use this whenever the user wants to BUILD,
-  REVIEW, or SPEED UP an optimization model, even if they don't say
-  "optimization" — triggers include "build a model", "review my formulation",
-  "solver is slow / won't close the gap", "can't find a feasible solution", "how
-  to set Big-M", "symmetry is killing me", "which solver should I use", "hard vs
-  soft constraints", "is this QP convex", "epigraph form", "decompose this
-  problem", "rolling horizon", "column generation", "warm start", "linearize
-  this", "help me figure out what to optimize / model", "which method or
-  approach should I use", "walk me through modeling this", "is this even an
-  optimization problem", multi-objective / Pareto / goal-programming trade-offs,
-  or /umetani. Acts as a Socratic advisor — it asks focused diagnostic questions
-  to pin down the problem before prescribing. If the user attaches a concrete
-  model file, log, or solution, first route to the matching executable skill
-  (see Step 0) and use this skill for the modeling judgment around it.
+description: Use when advising on mathematical optimization formulation, solver choice, tuning, decomposition, or anti-patterns.
 ---
 
 # Optimization Advisor — Mathematical Optimization Modeling & Solution Advisor

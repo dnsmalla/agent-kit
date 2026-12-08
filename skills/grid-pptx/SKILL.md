@@ -1,12 +1,6 @@
 ---
 name: grid-pptx
-description: >-
-  Create GRID-branded PowerPoint presentations: (1) new decks from scratch, (2)
-  converting existing .pptx to GRID format. Trigger on: user asks for "slides",
-  "deck", "pitch", "presentation", a ".pptx" file, "convert/re-style a
-  presentation", or mentions GRID branding — even without explicit "GRID" (it is
-  the default style). Template (13.33" x 7.50" widescreen) and helper code are
-  bundled; no upload needed.
+description: Use when creating a GRID-branded PowerPoint deck or converting an existing .pptx to GRID format.
 ---
 
 # GRID PPTX

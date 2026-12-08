@@ -20,18 +20,24 @@ A Loop is a checked sequence of stages, not a prompt with extra steps. Every gen
 
 **Not for:** writing the code a stage asks for (that is normal implementation), or editing the app's task registry.
 
+## Modes
+
+| Mode | Use for | First move |
+|---|---|---|
+| `design` (default) | a new stage, template, gate, or budget | read the stage contract, then change the source JSON |
+| `debug` | a run that is stuck, failing, looping, or not shipping | read the journal's config snapshot, not today's editor |
+| `review` | checking a Loop change before merge | diff the source, run `--check`, then the Loop tests |
+
+Say which mode you are in when it is not `design`.
+
 ## Where the contract lives
 
-| Thing | Source of truth | Generated copy (never edit) |
-|---|---|---|
-| Loop templates | `schema/tasks/templates.json` | `ui/screens/loop/native/templates.generated.ts`, `defaults.generated.ts` |
-| Auto Tasks | `schema/tasks/registry.json` | `ui/screens/tasks/tasks.generated.ts` and prompt files |
-| Stage model | `ui/screens/loop/native/model.ts` | — |
-| Stage execution | `ui/screens/loop/native/stage-exec.ts` | — |
-| Run end and ship | `ui/screens/loop/native/worktree-run.ts`, `run-manager-host.ts` | — |
-| Contract prose | `docs/explanation/loop-engineering.md` | — |
+- Templates: `schema/tasks/templates.json` → `ui/screens/loop/native/templates.generated.ts`, `defaults.generated.ts`.
+- Tasks: `schema/tasks/registry.json` → `ui/screens/tasks/`.
+- Stage model and execution: `ui/screens/loop/native/model.ts`, `stage-exec.ts`, `worktree-run.ts`.
+- Contract prose: `docs/explanation/loop-engineering.md`.
 
-After a template or task edit run `node scripts/gen-task-registry.mjs`; `--check` must pass in CI. Do not add a stage by editing `templates.generated.ts` — the next generator run erases it.
+After an edit run `node scripts/gen-task-registry.mjs`; `--check` must pass. Never edit a generated copy.
 
 ## Hard rules
 
@@ -46,17 +52,7 @@ After a template or task edit run `node scripts/gen-task-registry.mjs`; `--check
 
 ## Stage kinds
 
-| Kind | Runs | Use for |
-|---|---|---|
-| `testMap` | native, deterministic | test structure, map, ledger; `testOp` is `structure`, `map`, or `ledger` |
-| `testPrune` | native, advisory | prune report; never deletes |
-| `artifactCheck` | native | required files, line caps, citation checks, verdict lines |
-| `codeGraph` | native | graph snapshot and verify (`graphOp`) |
-| `regressionSweep` | native | re-run the regression sweep over fault reports |
-| `shellCommand` | native shell | a bounded command such as `npm test` |
-| `skill` | agent | a central skill that edits the tree |
-
-`incidentTriage` and `sdkSurfaceDiff` exist in the enum but are not covered by the main contract page; do not add them casually.
+The working kinds are `testMap`, `testPrune`, `artifactCheck`, `codeGraph`, `regressionSweep`, `shellCommand`, and `skill`. `incidentTriage` and `sdkSurfaceDiff` exist in the enum but are outside the main contract. `references/stage-contract.md` has the per-kind rules, the budgets, the lanes, and the journal.
 
 ## Procedure to add or change a stage
 
@@ -78,6 +74,26 @@ After a template or task edit run `node scripts/gen-task-registry.mjs`; `--check
 - Check for `unresolvedSkills`, a missing approval (`needs approval`), a missing test command, or leftover files after the run.
 - For a worktree run, check whether the stage wrote to the main checkout or the run root; outputs and reads use different roots.
 - Never fix a stuck run by weakening the verify. Fix the stage, the input, or the budget.
+
+## Limits
+
+- The skill cannot run the desktop app or approve a shell command. A run may stop at `needs approval`; that is a real stop, not a bug to work around.
+- The journal may be absent, partial, or from an older build. The config snapshot in the record is what ran; the editor may have moved on.
+- Generated files and older builds can disagree: an unknown kind is kept and never run, and a missing approval may skip a stage rather than fail it.
+- A clean worktree is not proof; check for leftover files, a stale code graph, or tests that ran on an untouched tree.
+- `gen-task-registry.mjs --check` proves the generated copies match the source. It does not prove the loop is well designed.
+
+## Handoff
+
+For a review, dispatch a fresh-context checker:
+
+> You are reviewing a Loop change. Given the `schema/tasks/templates.json` diff, the `node scripts/gen-task-registry.mjs --check` output, and `docs/explanation/loop-engineering.md`, report only: a new generate stage with no check, a check a repair can edit, a PR stage, a hand-edited generated file, a skill id that cannot resolve, a new wall-clock deadline on agent work, or a stage that violates the run-end ship path. One line per finding with `file:line`. Do not propose style changes.
+
+Apply the findings yourself; do not let the checker rewrite the template.
+
+## Pressure tests
+
+`references/pressure-tests.md` holds the four scenarios this skill must survive: a PR stage, a hand-edited generated file, an errored stage behind a green verify, and an unresolved skill id.
 
 ## Reference
 
