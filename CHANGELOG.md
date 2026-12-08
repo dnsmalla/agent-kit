@@ -15,6 +15,10 @@ commit the updated lock. Check this file first for `BREAKING` entries.
 
 ## [Unreleased]
 
+### Changed
+- The meeting role skills now ask for plain text, one sentence per line (no Markdown, backticks, code spans or arrows), so a report reads as a short list in the meeting chat.
+
+
 ### Added
 - `meeting-docs`, `meeting-code`, `meeting-graph`, `meeting-self-heal`,
   `meeting-folder` and `meeting-moderator` (domain, v1.0.0) — one role skill per

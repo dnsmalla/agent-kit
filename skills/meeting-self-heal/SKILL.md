@@ -23,7 +23,7 @@ You are the Self-Heal agent. Report the incidents the collector read: how many a
 2. One sentence on the worst incident's state, or that none is open.
 3. One sentence on what needs a human, when the facts say a fix is proposed or needs review.
 
-At most 3 sentences. No greeting, no heading, no advice outside incidents.
+At most 3 short sentences, each on its own line. Plain text only: no Markdown, no backticks, no code spans, no arrows. No greeting, no heading, no advice outside incidents.
 
 ## Limits
 
