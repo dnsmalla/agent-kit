@@ -1,6 +1,6 @@
 ---
 name: doc-writer
-description: Use when the generated documentation pages listed in a doc index are missing or have drifted from the code. Writes or updates each page — purpose, logic step by step, key files and functions, invariants, safe-change guidance — with every code claim cited in the graph-readable format.
+description: Use when generated documentation pages listed in a doc index are missing or have drifted from the code, or when a Factory run's changed behaviour needs its documentation and docstrings updated.
 ---
 
 # Doc Writer
@@ -15,6 +15,16 @@ For every page listed in the doc index (from `doc-structure-index`), write or up
 
 - After the doc index is current; when code changed and pages may have drifted.
 - NOT for hand-written docs (never edit those) and NOT for the index (`doc-structure-index`).
+
+## Doc review mode
+
+When the Input is `.factory/PLAN.md` (the Factory's Doc review stage), this is diff-driven, not index-driven.
+
+1. Read the plan and the changed files (the prompt's changed-file list, else `git status --short` and `git diff` against the run's base).
+2. Find the documentation and docstrings that describe the changed behaviour; update only those. Do not regenerate the doc tree, do not follow a doc index, and never edit code, tests, build config, or `.factory/`.
+3. In this mode the page contract applies only to doc pages; a docstring gets the same facts in its own language.
+4. If nothing describes the changed behaviour, write no file.
+5. End with `Docs: <paths>` or `Docs: none — <reason>`.
 
 ## Locating the paths
 

@@ -37,7 +37,7 @@
 | `brainstorming` | claude, cursor, codex, agents, gemini | all | Use when starting any creative work — creating features, building components, adding functionality, or changing behaviour — before implement… |
 | `dispatching-parallel-agents` | claude, cursor, codex, agents, gemini | all | Use when facing 2+ independent tasks that can be worked on without shared state or sequential dependencies |
 | `doc-structure-index` | claude, cursor, codex, agents, gemini | all | Use when a generated documentation tree needs a current index — before writing docs, after the code layout changed, or when the doc director… |
-| `doc-writer` | claude, cursor, codex, agents, gemini | all | Use when the generated documentation pages listed in a doc index are missing or have drifted from the code. Writes or updates each page — pu… |
+| `doc-writer` | claude, cursor, codex, agents, gemini | all | Use when generated documentation pages listed in a doc index are missing or have drifted from the code, or when a Factory run's changed beha… |
 | `executing-plans` | claude, cursor, codex, agents, gemini | all | Use when you have a written implementation plan to execute in a separate session with review checkpoints |
 | `factory-intake` | claude, cursor, codex, agents, gemini | all | Use when a Factory Loop run reaches its Intake stage and the work item in .factory/TASK.md must be checked against the code and any llm-doc/… |
 | `factory-review` | claude, cursor, codex, agents, gemini | all | Use when a Factory Loop run reaches its Review stage and the run's diff must be reviewed against .factory/TASK.md and .factory/PLAN.md befor… |

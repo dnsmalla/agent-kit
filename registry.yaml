@@ -221,7 +221,7 @@ skills:
     path: skills/test-gap-writer
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
-    version: 1.2.0
+    version: 1.3.0
   - id: doc-structure-index
     family: process
     path: skills/doc-structure-index
@@ -233,7 +233,7 @@ skills:
     path: skills/doc-writer
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
-    version: 1.0.0
+    version: 1.1.0
   - id: receiving-code-review
     family: process
     path: skills/receiving-code-review

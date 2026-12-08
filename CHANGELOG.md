@@ -49,6 +49,13 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   Mirrors LLM-IDE's Refactoring loop's new Conform stage.
 
 ### Changed
+- `test-gap-writer` (v1.3.0) — **Factory mode**: reads `.factory/PLAN.md` and the run's
+  changed files, adds or extends tests only for the behaviour that run changed, and ends
+  with `Covered:`. The test contract already expected that line; the Factory prompt now
+  asks for it and names the mode.
+- `doc-writer` (v1.1.0) — **Doc review mode**: updates the docs and docstrings that
+  describe a Factory run's changed behaviour, diff-driven rather than from a doc index,
+  and ends with `Docs:`.
 - `meeting-intelligence`, `loop-authoring`, `agent-runtime-operations`, `skill-curation`
   (v1.1.0) — quality pass modelled on mattpocock/skills, ponytail and rea: explicit
   levels, red-flags tables, limits, fresh-context handoffs, pressure tests, and a

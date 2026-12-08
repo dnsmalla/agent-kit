@@ -1,6 +1,6 @@
 ---
 name: test-gap-writer
-description: Use when a Test loop stage should add real tests for ONE step of the step plan (TEST-PLAN.md) or ONE unit-test candidate file from TEST-MAP.md per run, or for every file a refactor batch (NEXT-BATCH.md) marks as missing tests — reads TEST-MAP.md and TEST-STRUCTURE.md (where tests go, how they are named), writes behaviour tests through public calls, never edits the source.
+description: Use when a Test loop stage should add real tests for ONE step of the step plan (TEST-PLAN.md) or ONE unit-test candidate file from TEST-MAP.md per run, for every file a refactor batch (NEXT-BATCH.md) marks as missing tests, or for the behaviour a Factory run changed.
 ---
 
 # Test Gap Writer
@@ -10,8 +10,18 @@ Add behaviour tests for exactly **one** source file per run: in plan mode the fi
 **Announce at start:** "I'm using the test-gap-writer skill to add the tests this stage asks for."
 
 ## Locating the paths
-1. Supplied paths win: `Input:` is `llm-doc/loop/test/TEST-PLAN.md` (plan mode), `llm-doc/loop/test/TEST-MAP.md` (map mode) or `llm-doc/loop/refactor/NEXT-BATCH.md` (Batch mode); `Write output to:` is the repo root. Read `llm-doc/loop/test/TEST-STRUCTURE.md` for placement and naming.
+1. Supplied paths win: `Input:` is `llm-doc/loop/test/TEST-PLAN.md` (plan mode), `llm-doc/loop/test/TEST-MAP.md` (map mode), `llm-doc/loop/refactor/NEXT-BATCH.md` (Batch mode) or `.factory/PLAN.md` (Factory mode); `Write output to:` is the repo root. Read `llm-doc/loop/test/TEST-STRUCTURE.md` for placement and naming.
 2. Resolve relative paths against the repo root first, then the project root.
+
+## Factory mode
+
+When the Input is `.factory/PLAN.md` (the Factory's Test gaps stage), the target is the behaviour THIS RUN changed, not a step plan.
+
+1. Read the plan and the changed files. Use the run's changed-file list when the prompt gives one; otherwise `git status --short` and `git diff` against the run's base.
+2. Pick the changed behaviour with no test. Prefer one test file per area; extend an existing file when one already covers the area.
+3. Follow the Procedure's test rules: public calls, observable outputs, no private members, inputs built in memory. Never edit application code, existing tests, build config, or `.factory/`.
+4. If every changed behaviour is covered, write no file.
+5. End with `Covered: <path> — <behaviours>` or `Covered: none — <reason>`.
 
 ## Plan mode
 
