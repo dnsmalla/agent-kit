@@ -228,6 +228,12 @@ skills:
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
     version: 1.0.1
+  - id: controller-intake
+    family: process
+    path: skills/controller-intake
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
   - id: factory-intake
     family: process
     path: skills/factory-intake

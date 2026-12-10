@@ -2,7 +2,7 @@
 
 > Auto-generated from `registry.yaml` + each `SKILL.md` by `scripts/gen-catalog.sh`. Do not hand-edit.
 
-**60 skills.** `tools` = which consumers get it via `install.sh`; `[]` stacks = always eligible.
+**61 skills.** `tools` = which consumers get it via `install.sh`; `[]` stacks = always eligible.
 
 ## domain
 
@@ -41,6 +41,7 @@
 | `app-stack-menu` | claude, cursor, codex, agents, gemini | all | Use when choosing, scaffolding, testing, or launch-checking the tech stack for a newly generated app — the curated menu app-forge's Architec… |
 | `assist-plan` | claude, cursor, codex, agents, gemini | all | Use when the user wants to build a plan collaboratively over several turns — rounds of clarifying questions with recommended answers, then a… |
 | `brainstorming` | claude, cursor, codex, agents, gemini | all | Use when starting any creative work — creating features, building components, adding functionality, or changing behaviour — before implement… |
+| `controller-intake` | claude, cursor, codex, agents, gemini | all | Use when the owner talks through what they want before an LLM-IDE Controller run and the goal must be pinned down with them first — searches… |
 | `dispatching-parallel-agents` | claude, cursor, codex, agents, gemini | all | Use when facing 2+ independent tasks that can be worked on without shared state or sequential dependencies |
 | `doc-structure-index` | claude, cursor, codex, agents, gemini | all | Use when a generated documentation tree needs a current index — before writing docs, after the code layout changed, or when the doc director… |
 | `doc-writer` | claude, cursor, codex, agents, gemini | all | Use when generated documentation pages listed in a doc index are missing or have drifted from the code, or when a Factory run's changed beha… |

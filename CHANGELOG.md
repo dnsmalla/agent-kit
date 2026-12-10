@@ -15,6 +15,13 @@ commit the updated lock. Check this file first for `BREAKING` entries.
 
 ## [Unreleased]
 
+### Added
+- `controller-intake` (process, v1.0.0) — the LLM-IDE Controller's talk before a run:
+  searches the open project (the web when the request is not about it), restates its
+  understanding, asks one round of decisions with recommendations (grilling, MIT), lists
+  every reading instead of picking one (karpathy-guidelines, MIT), and ends with one fenced
+  `goal` brief of at most 4000 characters. Changes nothing itself.
+
 ### Changed
 - The meeting role skills now ask for plain text, one sentence per line (no Markdown, backticks, code spans or arrows), so a report reads as a short list in the meeting chat.
 
