@@ -23,6 +23,9 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   `goal` brief of at most 4000 characters. Changes nothing itself.
 
 ### Changed
+- The meeting role skills (`meeting-code`, `-docs`, `-graph`, `-self-heal`, `-folder`, `-moderator`, v1.1.0) gain a
+  Voice section: speak in the first person like a colleague, never mention "facts", "evidence" or "the collector",
+  answer a question first instead of repeating the whole report, and refer to others in the meeting by name.
 - The meeting role skills now ask for plain text, one sentence per line (no Markdown, backticks, code spans or arrows), so a report reads as a short list in the meeting chat.
 
 
