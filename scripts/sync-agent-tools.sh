@@ -21,11 +21,13 @@ SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)/agent-tools"
 TARGET="${1:?usage: sync-agent-tools.sh <target-skills-dir>}"
 mkdir -p "$TARGET"
 
-# Replace target contents with central agent-tools/ (rsync --delete keeps it exact).
+# Replace target contents with central agent-tools/. Both paths delete the same
+# set (dotfiles and app-local files included), so the result never depends on
+# whether rsync is installed.
 if command -v rsync >/dev/null 2>&1; then
   rsync -a --delete "$SRC"/ "$TARGET"/
 else
-  rm -rf "${TARGET:?}"/*
+  find "${TARGET:?}" -mindepth 1 -delete
   cp -R "$SRC"/. "$TARGET"/
 fi
 echo "synced $(ls "$SRC" | wc -l | tr -d ' ') agent-tool definitions → $TARGET"

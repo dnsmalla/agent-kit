@@ -21,7 +21,7 @@ Other sections in `registry.yaml`: `runtime`, `agentTools`, `agentGlobals`, `age
 | `bash scripts/test-install.sh` | Tool filter, stack gate, no dangling links, prune, relative symlinks, excludes, user-dir safety |
 | `bash scripts/gen-catalog.sh` | Rewrites `CATALOG.md` from the registry and descriptions |
 | `bash scripts/install.sh <host> --tool <t> --stacks <s>` | Real install into a host; add `--dry-run` to list selection |
-| `make test` | `validate.sh` + `tests/app_forge_contract.sh` + `tests/visual_verify.sh` |
+| `make test` | `validate.sh` + `tests/app_forge_contract.sh` + `tests/sync_agent_tools.sh` + `tests/visual_verify.sh` |
 
 `install.sh` links each skill directory as a relative symlink, so one physical copy is shared and a moved parent path still resolves.
 

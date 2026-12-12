@@ -43,6 +43,9 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   answer a question first instead of repeating the whole report, and refer to others in the meeting by name.
 - The meeting role skills now ask for plain text, one sentence per line (no Markdown, backticks, code spans or arrows), so a report reads as a short list in the meeting chat.
 
+### Fixed
+- sync-agent-tools.sh: the no-rsync fallback now deletes dotfiles, matching rsync (#4).
+
 
 ### Added
 - `meeting-docs`, `meeting-code`, `meeting-graph`, `meeting-self-heal`,
