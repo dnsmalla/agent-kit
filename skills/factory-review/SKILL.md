@@ -22,7 +22,8 @@ Every path is relative to the repo root this run works in (a git worktree of the
 
 - **The diff:** in the message, as the output of `git diff HEAD` for this worktree (untracked files included, `.factory/` excluded). If the message holds no diff, write one `[high]` finding "no diff supplied" and use `Verdict: changes`.
 - **Work item:** `.factory/TASK.md`.
-- **Plan:** `.factory/PLAN.md`, written by the Plan stage. If it is missing, review against TASK.md alone and add a `[low]` finding that says so.
+- **Plan:** `.factory/PLAN.md`, written by the Plan stage. If it is missing, review against TASK.md alone and say so under `## Checked`.
+- **Verify command:** the message's `Verify command:` line names what the Verify stage runs. A new or changed test that this command does not run was never run: a `[medium]` finding, fixed by adding it to that command (for example the Makefile or package.json test target).
 - **Intake report:** `.factory/READINESS.md`. Its `## Scope` section says what is in and out of scope.
 - **Code:** the repo itself. Read every changed file in full, not only the diff lines.
 - **Report, your only output:** `.factory/REVIEW.md`. If the message has an `Output path:` line that points under `.factory/`, use that path instead.
@@ -37,6 +38,8 @@ Every path is relative to the repo root this run works in (a git worktree of the
   - `[high]`: wrong behaviour; a requirement in TASK.md or PLAN.md not met; a security problem (a secret or token, injection, an unchecked path or input); a test weakened, skipped or deleted to make it pass.
   - `[medium]`: new behaviour with no test; an error path not handled; a change outside the scope in PLAN.md or READINESS.md.
   - `[low]`: naming, comments, small cleanups.
+  - `[decision]`: something only the person can settle, that the repair agent cannot fix by editing files inside the scope: PLAN.md or TASK.md contradicts itself, a choice the plan leaves open, a CI file (`.github/`, `.gitlab-ci.yml`, which no Factory step may edit), a file mode or executable bit, or a check that needs a shell or the network (for example confirming a package version). Say what must be decided. A `[decision]` never blocks: the run ships as a draft and the finding reaches the person in the MR text. Never use it for something the repair agent can fix by editing files.
+- **Rate the change, not the round.** The same problem gets the same severity in every round. A finding from an earlier round that the code now fixes is not reported again.
 
 ## Procedure
 
@@ -49,7 +52,7 @@ Every path is relative to the repo root this run works in (a git worktree of the
    - **Security:** no secrets, no new shell or eval of input, paths and inputs validated.
    - **Correctness:** edge cases, error handling, leftover debug output, unfinished TODOs.
 4. Choose the verdict:
-   - `Verdict: approve` when there is no `[high]` and no `[medium]` finding.
+   - `Verdict: approve` when there is no `[high]` and no `[medium]` finding. `[low]` and `[decision]` findings do not block.
    - `Verdict: changes` when there is at least one `[high]` or `[medium]` finding.
 5. Write `.factory/REVIEW.md` in the format below. Then end your reply with the same verdict line.
 

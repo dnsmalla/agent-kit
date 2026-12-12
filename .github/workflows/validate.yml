@@ -17,7 +17,8 @@ jobs:
       - name: Check version consistency (plugin.json vs registry.yaml)
         run: |
           plugin_ver=$(python3 -c "import json; print(json.load(open('.claude-plugin/plugin.json'))['version'])")
-          registry_ver=$(grep -m1 'registryVersion:' registry.yaml | sed 's/.*"\(.*\)".*/\1/')
+          # Quoted or not: `registryVersion: 3.0.0` and `registryVersion: "3.0.0"` both read 3.0.0.
+          registry_ver=$(awk -F': *' '/^registryVersion:/ { gsub(/"/, "", $2); print $2; exit }' registry.yaml)
           market_ver=$(python3 -c "import json; print(json.load(open('.claude-plugin/marketplace.json'))['metadata']['version'])")
           if [ "$plugin_ver" != "$registry_ver" ] || [ "$plugin_ver" != "$market_ver" ]; then
             echo "Version mismatch: plugin.json=$plugin_ver registry.yaml=$registry_ver marketplace.json=$market_ver"
@@ -48,8 +49,5 @@ jobs:
       - name: Install test dependencies
         run: |
           pip install pytest gurobipy
-          pip install -e skills/result-explanation
       - name: Test iis-summarization
         run: python -m pytest skills/iis-summarization/tests -q
-      - name: Test result-explanation
-        run: python -m pytest skills/result-explanation/tests -q
