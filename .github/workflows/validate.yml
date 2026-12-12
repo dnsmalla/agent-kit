@@ -35,6 +35,10 @@ jobs:
         run: bash tests/app_forge_contract.sh
       - name: rtk plugin hook contract (rewrite, never auto-approve)
         run: bash tests/rtk_plugin.sh
+      - name: sync-agent-tools deletion parity (rsync and fallback delete the same files)
+        run: bash tests/sync_agent_tools.sh
+      - name: visual-verify argument parsing, Playwright pin, install-failure reporting
+        run: bash tests/visual_verify.sh
 
   skill-tests:
     # Python test suites bundled with the engine-backed skills. The fixtures
