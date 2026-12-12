@@ -15,6 +15,16 @@ commit the updated lock. Check this file first for `BREAKING` entries.
 
 ## [Unreleased]
 
+### Removed
+- **BREAKING:** `result-explanation` and its `/result-explanation` command. Its package could not be imported: an
+  unanchored `.gitignore` pattern (`result_explanation/`) also matched `src/result_explanation/`, so modules added
+  after June (`safe_io.py`, `i18n.py`) were never committed, and its CI tests failed on every push. Re-add it from a
+  complete source tree. `iis-summarization` and `optimization-advisor` no longer route to it.
+
+### Fixed
+- CI: the version check reads `registryVersion` whether or not it is quoted (it had failed on every push since the
+  value was unquoted).
+
 ### Added
 - `controller-intake` (process, v1.0.0) — the LLM-IDE Controller's talk before a run:
   searches the open project (the web when the request is not about it), restates its
@@ -23,6 +33,11 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   `goal` brief of at most 4000 characters. Changes nothing itself.
 
 ### Changed
+- `factory-review` and `step-review` (v1.1.0) gain a non-blocking `[decision]` severity for what only the person
+  can settle (a plan that contradicts itself, a CI file, a file mode, a check that needs the network), so such a finding
+  reaches the MR instead of sending the run back for a fix no agent can make. `factory-review` also rates a new test the
+  Verify command does not run as `[medium]` and keeps a problem's severity the same across rounds; `step-review` reads
+  the `.factory/TASK.md` and `.factory/PLAN.md` the message names and no longer files a finding for missing context.
 - The meeting role skills (`meeting-code`, `-docs`, `-graph`, `-self-heal`, `-folder`, `-moderator`, v1.1.0) gain a
   Voice section: speak in the first person like a colleague, never mention "facts", "evidence" or "the collector",
   answer a question first instead of repeating the whole report, and refer to others in the meeting by name.

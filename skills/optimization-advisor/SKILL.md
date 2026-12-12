@@ -30,7 +30,6 @@ This advisor reasons about *models in the abstract*. When the user hands you an 
 | `.lp` / `.mps` / `.ilp` that is **infeasible** ("no solution", "実行不可能", "which constraints conflict") | `iis-summarization` | interpreting the IIS, deciding which conflicting constraint is truly *hard* (Principle 8) |
 | A **Gurobi log** ("why is it slow", "explain this log", numerical warnings, large gap, time limit) | `solve-tuning` | choosing reformulations behind the parameter advice (Principles 2, 5, 6, 13) |
 | **Two `.lp` files** to compare ("diff these formulations", "what changed") | `lp-compare` | judging whether the difference explains a performance/feasibility change |
-| A **solved** model + input/output Excel/`.sol` ("why is the output like this", binding constraints) | `result-explanation` | translating binding-constraint findings into formulation changes |
 
 If no such artifact is present, proceed with the advisory workflow below.
 

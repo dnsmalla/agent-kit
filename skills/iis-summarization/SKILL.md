@@ -116,5 +116,5 @@ may be omitted).
 - Mention free-variable fixes. A variable declared `free` in the
   `.ilp` Bounds section is not the root cause — the agent's prompt
   already enforces this; don't re-introduce it in your own text.
-- Use this skill on a model that solves fine — "why is my RESULT like
-  this" questions route to the `result-explanation` skill instead.
+- Use this skill on a model that solves fine — it explains infeasibility,
+  not why a feasible result came out as it did.
