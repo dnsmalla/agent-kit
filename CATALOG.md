@@ -2,7 +2,7 @@
 
 > Auto-generated from `registry.yaml` + each `SKILL.md` by `scripts/gen-catalog.sh`. Do not hand-edit.
 
-**61 skills.** `tools` = which consumers get it via `install.sh`; `[]` stacks = always eligible.
+**60 skills.** `tools` = which consumers get it via `install.sh`; `[]` stacks = always eligible.
 
 ## domain
 
@@ -26,7 +26,6 @@
 | `meeting-moderator` | claude, cursor, codex, agents, gemini | all | Use when the Moderator in a status meeting must turn the agents' evidence-backed turns into a short summary, conflicts, and owned actions wi… |
 | `meeting-self-heal` | claude, cursor, codex, agents, gemini | all | Use when the Self-Heal agent in a status meeting must report the open incidents the collector read, especially when the feature is off, no i… |
 | `optimization-advisor` | — | all | Use when advising on mathematical optimization formulation, solver choice, tuning, decomposition, or anti-patterns. |
-| `result-explanation` | — | all | Use when explaining why a finished optimization run produced its result, given the model and input/output files. |
 | `solve-tuning` | — | all | Use when a Gurobi solver log needs a plain-language explanation and parameter or formulation recommendations. |
 | `type-hints` | claude, cursor, codex, agents, gemini | python | Use when adding type hints to Python function signatures or fixing mypy/type-check errors, per GRID standards |
 

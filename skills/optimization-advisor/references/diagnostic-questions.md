@@ -73,7 +73,7 @@ Route the answers through `method-selection.md` §1 (problem-class decision tree
 1. "Commercial use, or research/teaching?" → Gurobi/COPT academic licenses forbid commercial use; OSS path is HiGHS/SCIP/CBC/OR-Tools (`solvers.md`, `antipatterns.md` §12).
 2. "What language/stack will host this — Python, Julia, a service, an embedded device?"
 3. "Who maintains it after delivery — a modeler, or a software team unfamiliar with optimization?" → favors readable modeling layers (Pyomo/OR-Tools) and guardrails.
-4. "Does the output need to be *explainable* to operators or auditors?" → affects formulation (avoid opaque penalties), and argues for sensitivity/binding-constraint reporting (route to `result-explanation` skill).
+4. "Does the output need to be *explainable* to operators or auditors?" → affects formulation (avoid opaque penalties), and argues for sensitivity/binding-constraint reporting.
 5. "Is there an existing solver license or vendor preference to respect?"
 
 ---
