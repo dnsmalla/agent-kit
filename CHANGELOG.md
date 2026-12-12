@@ -23,6 +23,11 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   `goal` brief of at most 4000 characters. Changes nothing itself.
 
 ### Changed
+- `factory-review` and `step-review` (v1.1.0) gain a non-blocking `[decision]` severity for what only the person
+  can settle (a plan that contradicts itself, a CI file, a file mode, a check that needs the network), so such a finding
+  reaches the MR instead of sending the run back for a fix no agent can make. `factory-review` also rates a new test the
+  Verify command does not run as `[medium]` and keeps a problem's severity the same across rounds; `step-review` reads
+  the `.factory/TASK.md` and `.factory/PLAN.md` the message names and no longer files a finding for missing context.
 - The meeting role skills (`meeting-code`, `-docs`, `-graph`, `-self-heal`, `-folder`, `-moderator`, v1.1.0) gain a
   Voice section: speak in the first person like a colleague, never mention "facts", "evidence" or "the collector",
   answer a question first instead of repeating the whole report, and refer to others in the meeting by name.
