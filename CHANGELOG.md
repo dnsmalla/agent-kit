@@ -22,6 +22,8 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   complete source tree. `iis-summarization` and `optimization-advisor` no longer route to it.
 
 ### Fixed
+- Removed the dangling `config/tool/claude/commands/result-explanation.md` symlink the removal above left behind;
+  `scripts/validate.sh` now fails on any tracked symlink whose target is missing.
 - CI runs `tests/sync_agent_tools.sh` and `tests/visual_verify.sh` (they ran only in `make test`).
 - CI: the version check reads `registryVersion` whether or not it is quoted (it had failed on every push since the
   value was unquoted).

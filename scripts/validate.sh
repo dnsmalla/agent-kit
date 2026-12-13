@@ -246,6 +246,12 @@ else
   echo "  ⚠ python3 not found — skipped frontmatter YAML-parse check"
 fi
 
+# A committed symlink whose target is gone (a removed command) breaks every consumer that copies the tree.
+echo "→ tracked symlinks"
+while IFS= read -r link; do
+  [ -e "$link" ] || fail "$link: symlink target missing"
+done < <(git ls-files -s 2>/dev/null | awk '$1 == "120000" { sub(/^[^\t]*\t/, ""); print }')
+
 echo
 if [ "$errors" -eq 0 ]; then
   echo "✓ all $checked skill definitions valid"

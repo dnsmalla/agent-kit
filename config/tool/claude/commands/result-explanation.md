@@ -1,1 +1,0 @@
-../../../../commands/cli/result-explanation.md
