@@ -34,6 +34,9 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   understanding, asks one round of decisions with recommendations (grilling, MIT), lists
   every reading instead of picking one (karpathy-guidelines, MIT), and ends with one fenced
   `goal` brief of at most 4000 characters. Changes nothing itself.
+- `where-to-add` (domain, v1.0.0) — use when adding a new LLM-IDE feature surface (server endpoint, UI language,
+  side-panel tab, desktop screen, Host API command, eval case, model family, prompt, persisted UI state) to find the
+  files that must change. Moved from one machine's gitignored `.claude/skills` so every clone gets it.
 
 ### Changed
 - `factory-review` and `step-review` (v1.1.0) gain a non-blocking `[decision]` severity for what only the person

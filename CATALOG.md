@@ -2,7 +2,7 @@
 
 > Auto-generated from `registry.yaml` + each `SKILL.md` by `scripts/gen-catalog.sh`. Do not hand-edit.
 
-**60 skills.** `tools` = which consumers get it via `install.sh`; `[]` stacks = always eligible.
+**61 skills.** `tools` = which consumers get it via `install.sh`; `[]` stacks = always eligible.
 
 ## domain
 
@@ -28,6 +28,7 @@
 | `optimization-advisor` | — | all | Use when advising on mathematical optimization formulation, solver choice, tuning, decomposition, or anti-patterns. |
 | `solve-tuning` | — | all | Use when a Gurobi solver log needs a plain-language explanation and parameter or formulation recommendations. |
 | `type-hints` | claude, cursor, codex, agents, gemini | python | Use when adding type hints to Python function signatures or fixing mypy/type-check errors, per GRID standards |
+| `where-to-add` | claude, cursor, codex, agents, gemini | all | Use when adding a new LLM-IDE feature surface (server AI endpoint, UI language, meeting platform, side-panel tab, desktop screen, Host API v… |
 
 ## process
 
