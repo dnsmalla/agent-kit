@@ -5,106 +5,59 @@ description: Use when a codebase needs a professional, AI-friendly restructuring
 
 # Refactor Planner
 
-## Overview
+Write one refactor plan of small, safe batches that a later stage applies one at a time. Plan only; never edit code or tests.
 
-Survey the code and write **one refactor plan file** made of small, safe batches that a later stage applies one at a time. This skill only plans; it never edits code.
+Paths: `Input:` is the code to survey (default the whole repo), `Write output to:` the plan (default `llm-doc/loop/refactor/REFACTOR.md`; create the folder). Relative paths are from the repo root, then the project root.
 
-**Announce at start:** "I'm using the refactor-planner skill to plan the refactor."
+## Survey
 
-## When to use
+1. Read, beside the plan, `GRAPH.md` (counters, big files, cycles, fan-in) and `RULES.md` (the project's rules), and `llm-doc/loop/test/TEST-MAP.md` (what lacks tests). Without GRAPH.md write `graph: none` and count lines with Grep.
+2. Pick batches in this order: import cycles; files over 500 lines; high fan-in files with mixed roles; RULES.md violations; duplicated logic; layering; naming and docs. Within a kind, the fewest dependants first.
+3. Read a file fully only when you write its batch.
 
-- Start of a Refactoring loop, or whenever the plan file is missing or has no `todo` batches left.
-- NOT for applying a batch (`refactor-apply`) and NOT for feature plans (`writing-plans`).
+## Plan file
 
-## Locating the paths
+Frontmatter: `updated` (ISO date), `commit` (from GRAPH.md's `# Code graph (<version>, <commit>, <date>)` line, or `unknown`), `graph` (`present` or `none`). Then one section per batch; no other heading starts with `### R`:
 
-1. **Supplied paths win.** The task message carries `Input: <path>` and `Write output to: <path>` lines; they override every default. Always refer to them as "the Input" and "the Output path".
-2. **Resolving a relative path**: try it against the **repo (git) root first** (the Loop path picker stores paths relative to it), then against the **project root** (the directory containing `system/project.json`, two levels up when the repo sits under `code/`); use whichever exists (for a new output, whichever parent directory exists).
-3. **Input** = the repo, or a subtree of it, to survey. **Output path** = the plan file. Defaults when nothing is supplied: whole repo, `llm-doc/loop/refactor/REFACTOR.md` (create the directory).
+```markdown
+### R1 <title> (status: todo)
+- Area: <only with an area roadmap>
+- Files: `path/a.ext`, `path/b.ext`
+- Symbols: <types and functions moved or split>
+- Tests: present | missing `src/a.ext` `src/b.ext`
+- Intent: <what changes and why>
+- Risk: low | medium | high — <what could break, how to check>
+- Expect: <counter> <before> → <after>
+- Rules: <rule sources it touches, or `none found`>
+```
 
-## Inputs
+- `Tests: missing` lists the batch's files under "Unit-test candidates" or "Integration-test candidates" in TEST-MAP.md. Files under "Refactor first" or "Not tested by policy" are not missing.
+- `Expect` uses a GRAPH.md counter by name (`filesOver500Count`, `cycleCount`, `filesInCycles`, `maxFanIn`, `boundaryWarnings`); only `filesOver500Count` with `graph: none`; `none` only for docs or setup.
 
-Read, beside the Output, `GRAPH.md` (the Loop's Code Graph snapshot: counters, files over 500 lines, cycles, most-depended-on files, roles), `llm-doc/loop/test/TEST-MAP.md` (which files still need unit or integration tests, which are refactor-first or trivial), and `RULES.md` (the project's own rules digest, quoted from its CLAUDE.md/AGENTS.md and rule files) — all three, before surveying. A RULES.md violation found in the Input is itself a batch candidate, same as a structural one. If GRAPH.md is missing, say `graph: none` in the frontmatter and fall back to counting lines with the Grep tool (you have no shell).
+## Batch criteria
 
-## What to survey
+- One concern, at most about 10 files and 250 changed lines.
+- Behaviour and public API stay, unless the Intent says otherwise. Tests and build config change only in references a move needs, and those files are listed. No test is weakened, skipped or deleted.
+- Dead code goes only when a Grep of code, strings, configs and tests finds no use. In doubt, leave it.
 
-Classify the Input as a **file**, a **folder** or a **repo**. For a folder or a repo with more than one top-level area, give each batch an `- Area:` line naming it and keep the area roadmap described under "Area roadmap" below, so a whole repository is divided first and then worked one area at a time, never planned as one undifferentiated pile.
+## Updating a plan
 
-Rank by measured structure first, then by hygiene:
-
-1. **Import/call cycles** → break by extracting the shared piece downward.
-2. **Files over 500 lines** → split along responsibility seams.
-3. **Files with the highest fan-in that mix roles** → separate the roles.
-4. **RULES.md violations** found while surveying → their own batch(es).
-5. **One responsibility per file**, named for what it does.
-6. **Explicit layering**: lower layers never import upper layers.
-7. **Duplicated logic** → one owner.
-8. **Naming and docs** last: dead code only when provably unreferenced (grep incl. strings, configs and tests — if in doubt, leave it out); AI-friendly root (CLAUDE.md/AGENTS.md, a per-area README, an entry-point index, module-boundary rules).
-
-Gather signals cheaply (Grep, directory listings, GRAPH.md counters); fully read a file only when writing its batch.
+- Keep every batch, its ID and its order. IDs are unique across REFACTOR.md and REFACTOR-DONE.md; append new ones.
+- A `todo` batch with a file that no longer exists becomes `skipped`, with a `- Note:` line under its heading.
+- Never change a `done`, `skipped` or `blocked` batch, except to add a missing `- Rules: none found`. Never retry a `blocked` one: append smaller batches with `- Replaces: R<n>`.
+- Near 250 lines, move finished batches to `REFACTOR-DONE.md` beside the plan. Keep at most about 15 `todo` batches.
 
 ## Area roadmap
 
-Only when the Input is a repo, or a folder with more than one area. For a single file or a single area, write no roadmap and no `- Area:` lines.
-
-Keep `REFACTOR-AREAS.md` beside the plan. One heading per area, `### A<n> <area path> (status: todo|active|done)` — **no other heading in that file may start with `### A`**:
+Only for a repo, or a folder with several areas. Keep `REFACTOR-AREAS.md` beside the plan; no other heading there starts with `### A`:
 
 ```markdown
 ### A1 src/billing (status: active)
 - Files: 42
 - Signals: 2 cycles, 3 files over 500 lines, max fan-in 31, 1 rule violation
-
-### A2 src/auth (status: todo)
-- Files: 18
-- Signals: 0 cycles, 1 file over 500 lines, max fan-in 9
-
-### A3 src/legacy (status: done)
-- Files: 7
-- Signals: none
-- Done: nothing over 500 lines, no cycles, no rule violation left
 ```
 
-- **What an area is**: a top-level folder, split one level further when it holds more than about 150 source files. Every source folder of the Input belongs to exactly one area. Leave out vendored, generated and build folders.
-- **Order**: by measured value from GRAPH.md and RULES.md — cycles first, then oversized files, then fan-in and role mixing, then rule violations.
-- **Stable**: area IDs never change. When the roadmap exists, keep it and only update it: append new areas, preserve statuses.
-- **One active area**: exactly one area is `active` at a time, and batches are written only for it, each with `- Area:` naming the active area (or a path inside it). At most about 15 `todo` batches live.
-- **Moving on**: when the plan has no `todo` batch left for the active area and a fresh look at that area finds nothing worthwhile, mark it `done` with a `- Done:` line saying why, make the next `todo` area `active`, and write its batches in the same run.
-- **Finished**: when every area is `done`, write no `todo` batch and begin the plan with the line `All areas are done.`
-
-The Loop's Plan Check stage enforces these rules: a second active area, a `todo` batch outside the active area, a `todo` batch without `- Area:`, a `done` area without `- Done:`, or `All areas are done.` beside a `todo` batch fails the stage.
-
-## Plan file contract
-
-Frontmatter: `updated` (ISO date), `commit` (the short commit from GRAPH.md's `# Code graph (<version>, <commit>, <date>)` line, or `unknown` when GRAPH.md is absent), `graph` (`present` or `none`). Then one section per batch, heading `### R<n> <title> (status: todo)` — **no other heading in the file may start with `### R`**:
-
-```markdown
-### R1 <short title> (status: todo)
-- Area: <top-level area, when the Input has more than one>
-- Files: `path/a.ext`, `path/b.ext`
-- Symbols: <types/functions moved or split>
-- Tests: present | missing `src/a.ext` `src/b.ext`
-- Intent: <what changes and why, concretely>
-- Risk: low | medium | high — <what could break, how to check>
-- Expect: <counter> <before> → <after>
-- Rules: <rule source(s) this batch touches or fixes, or `none found`>
-```
-
-A batch the runner could not finish safely is marked `(status: blocked)` instead, with a `- Blocked:` line directly under the header explaining why. **Never retry a blocked batch as written** — instead append one or more smaller batches that first remove the blocker, each carrying `- Replaces: R<n>` pointing at the blocked batch.
-
-- `- Area:` only when the Input classifies as a multi-area folder or repo; omit it for a single-area file/folder.
-- `- Symbols:` lists the types and functions the batch moves or splits.
-- `- Tests:` comes from TEST-MAP.md. Write `missing` followed by each batch source file listed under `## Unit-test candidates` or `## Integration-test candidates` (the test writer reads this list); otherwise `present`. A file under `## Refactor first` is not missing unit tests: before splitting it, rely on the end-to-end regression test. A file under `## Not tested by policy` is never missing.
-- `- Expect:` uses a GRAPH.md counter name verbatim (`filesOver500Count`, `cycleCount`, `filesInCycles`, `maxFanIn`, `boundaryWarnings`); `none` only for docs/setup batches.
-- When the frontmatter says `graph: none`, the only measurable counter is `filesOver500Count` (count lines with the Grep tool, pattern `^`, per-file counts); use it or `none`.
-- `- Rules:` names the RULES.md source file(s) (e.g. `CLAUDE.md`, `.claude/rules/module-design.md`) the batch's intent touches or fixes; `none found` when the batch has no rule bearing.
-
-## Rules
-
-- **Stable IDs** `R1`, `R2`, …, unique across REFACTOR.md and REFACTOR-DONE.md (see below); status `todo` / `done` / `skipped` / `blocked`.
-- **Small**: one concern per batch, at most ~10 files and ~250 changed lines per batch. Split larger work into several batches.
-- **Behaviour-preserving**: no feature change, no public API change unless the batch states it in Intent.
-- **Tests and build config**: a batch may update import/path references inside tests and build config (manifests, Makefile, CI) when a move requires it — list those files in Files. A batch never weakens, skips or deletes a test.
-- **Ordering by measured value**: cycles first (highest `filesInCycles` gain), then oversized files (largest first), then fan-in/role mixing, then RULES.md violations, then naming/docs. Within equal value, order by fewest dependants first (GRAPH.md `usedBy`) — safest first.
-- **Diff-first**: when the Output already exists, read it and keep every existing batch and its status. With no shell, re-check each existing `todo` batch: Glob every path under its `- Files:`; when a listed file no longer exists, mark that batch `skipped` and add a `- Note:` line directly under its header. Never change a `done`, `skipped` or `blocked` batch's own content (a `done` move batch legitimately leaves its old paths missing) — a blocked batch is only ever addressed by a new, smaller batch that `- Replaces:` it. If an existing `done`, `skipped` or `blocked` batch lacks `- Rules:`, add `- Rules: none found` to it — this is the only edit ever allowed to a non-todo batch's content (the plan check requires the line on every batch). Then append new batches (next free ID). **Never reorder or renumber.**
-- **Keep it short**: when the plan nears 250 lines, move its `done`, `skipped` and `blocked` batches to `REFACTOR-DONE.md` beside it, keeping IDs unique across both files; list only the highest-value remaining batches (top ~15 candidates; with an area roadmap, of the active area) in the live plan.
-- Never edit code, tests or any file other than the Output path (and, beside it, REFACTOR-DONE.md when archiving and REFACTOR-AREAS.md for the roadmap).
+- An area is a top-level folder, split one level when it has over about 150 source files. Each source folder is in exactly one. IDs never change. Order them as in the survey.
+- Exactly one area is `active`. Every `todo` batch is in it and names it under `- Area:`.
+- When it has no `todo` batch and nothing worthwhile is left, set it `done` with a `- Done: <why>` line, make the next `todo` area `active` and write its batches in the same run.
+- When all are `done`, write no `todo` batch and start the plan with `All areas are done.`

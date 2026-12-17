@@ -6,26 +6,14 @@ description: >-
 
 # Test Structure Setup
 
-Create a working, conventional test layout where TEST-STRUCTURE.md reports `status: missing`. One package per run; stop when the Input reports `status: ok`.
+Create the smallest working test layout for one package. `Input:` is `llm-doc/loop/test/TEST-STRUCTURE.md`; `Write output to:` is the repo root.
 
-**Announce at start:** "I'm using the test-structure-setup skill to create a test folder and runner."
+1. On `status: ok`, change nothing and say "Structure already present."
+2. Take the package the first line of `## Notes` names, read one existing function in it, and add one test that checks its real behaviour:
+   - **Swift** (`Package.swift` without `.testTarget`): add `.testTarget(name: "<Lib>Tests", dependencies: ["<Lib>"])` and `Tests/<Lib>Tests/<Lib>Tests.swift`, with `@testable import <Lib>`.
+   - **Node** (no runnable `scripts.test`): set `"test": "node --test tests/"` and add `tests/<module>.test.mjs` with `node:test` and `node:assert/strict`.
+   - **Python** (no pytest config): `pytest.ini` with `[pytest]`, `testpaths = tests/unit tests/integration` and `addopts = --import-mode=importlib`, and one test under `tests/unit/` that mirrors the source path (`logic/domain/x.py` → `tests/unit/domain/test_x.py`).
+   - **Go**: `<pkg>/<first>_test.go`.
+3. End with `Created: <testDir> (<command>)`, and say what else detection may need.
 
-## Locating the paths
-1. Supplied paths win: `Input:` is `llm-doc/loop/test/TEST-STRUCTURE.md`; `Write output to:` is the repo root the layout is created under.
-2. Resolve relative paths against the repo root first, then the project root (the directory holding `system/project.json`).
-
-## Procedure
-1. Read the Input. If `status: ok`, change nothing and say "Structure already present."
-2. Pick ONE package from `## Notes` (the first note names it). By language:
-   - **Swift package** (`Package.swift` without `.testTarget`): add `.testTarget(name: "<LibraryTarget>Tests", dependencies: ["<LibraryTarget>"])` to `targets:` and create `Tests/<LibraryTarget>Tests/<LibraryTarget>Tests.swift` with one real test of an existing public symbol (import with `@testable import <LibraryTarget>`).
-   - **Node package** (`package.json` without a runnable `scripts.test`): set `"test": "node --test tests/"` and create `tests/<firstModule>.test.mjs` with `import { test } from 'node:test'; import assert from 'node:assert/strict';` and one real assertion on an exported function. Do not add dependencies.
-   - **Python** (`.py` files, no pytest config): use the layered layout. Create `pytest.ini` with `[pytest]\ntestpaths = tests/unit tests/integration\naddopts = --import-mode=importlib` and ONE test under `tests/unit/` mirroring the source package (`logic/domain/x.py` → `tests/unit/domain/test_x.py`) with one real assertion. Create `tests/integration/` or `tests/performance/` only when a real test goes in it.
-   - **Go** (`go.mod`): create `<pkg>/<first>_test.go` with one real `func TestX(t *testing.T)`.
-3. The one test must exercise real behaviour of an existing function (read it first); never `assert true`.
-4. Finish with one line `Created: <testDir> (<command>)`.
-
-## Rules
-- Only manifests, runner config and the new test file(s). Never edit application source.
-- Never create empty folders or placeholder files: every file you create holds real content.
-- Never add a dependency or a network step. Never commit.
-- A later Test Structure stage re-detects; if detection still says missing, say what else it needs in your reply.
+Only manifests, runner config and the new test. No application code, dependency, network step, empty folder, placeholder or commit.
