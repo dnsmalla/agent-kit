@@ -30,6 +30,24 @@
 | `type-hints` | claude, cursor, codex, agents, gemini | python | Use when adding type hints to Python function signatures or fixing mypy/type-check errors, per GRID standards |
 | `where-to-add` | claude, cursor, codex, agents, gemini | all | Use when adding a new LLM-IDE feature surface (server AI endpoint, UI language, meeting platform, side-panel tab, desktop screen, Host API v… |
 
+## loop
+
+| skill | tools | stacks | description |
+|---|---|---|---|
+| `doc-structure-index` | — | all | Use when a generated documentation tree needs a current index — before writing docs, after the code layout changed, or when the doc director… |
+| `doc-writer` | — | all | Use when generated documentation pages listed in a doc index are missing or have drifted from the code, or when a Factory run's changed beha… |
+| `factory-intake` | — | all | Use when a Factory Loop run reaches its Intake stage and the work item in .factory/TASK.md must be checked against the code and any llm-doc/… |
+| `factory-review` | — | all | Use when a Factory Loop run reaches its Review stage and the run's diff must be reviewed against .factory/TASK.md and .factory/PLAN.md befor… |
+| `loop-authoring` | claude, cursor, codex, agents, gemini | all | Use when adding or changing a Loop stage, template, gate, verify step, or budget in LLM-IDE, or when a Loop run keeps failing, stalls, never… |
+| `plan-director` | — | all | Use when plans have piled up unlinked in the plans directory, when a collected plan needs consolidating into the master plan, or when a proj… |
+| `plan-structure-index` | — | all | Use when plans need a current structure index — before consolidating plans, after files or folders changed, or when the plans directory has … |
+| `refactor-apply` | — | all | Use when a refactor plan exists and the next batch should be applied — picks the first todo batch, applies it behaviour-preservingly, and ma… |
+| `refactor-conform` | — | all | Use when a refactor batch has been applied and a second behaviour-preserving pass should fix any RULES.md violation that batch introduced. |
+| `refactor-planner` | — | all | Use when a codebase needs a professional, AI-friendly restructuring plan — oversized files, duplicated logic, inconsistent naming, unclear m… |
+| `step-review` | — | all | Use when a Loop run has just finished a code-writing step and that step's own diff must be reviewed before the next step runs — writes one r… |
+| `test-gap-writer` | — | all | Use when a Test loop stage should add real tests for ONE step of the step plan (TEST-PLAN.md) or ONE unit-test candidate file from TEST-MAP.… |
+| `test-structure-setup` | — | all | Use when a repo has no test folder or no runnable test command — reads the Loop's TEST-STRUCTURE.md (status: missing) and creates the smalle… |
+
 ## process
 
 | skill | tools | stacks | description |
@@ -43,28 +61,15 @@
 | `brainstorming` | claude, cursor, codex, agents, gemini | all | Use when starting any creative work — creating features, building components, adding functionality, or changing behaviour — before implement… |
 | `controller-intake` | claude, cursor, codex, agents, gemini | all | Use when the owner talks through what they want before an LLM-IDE Controller run and the goal must be pinned down with them first — searches… |
 | `dispatching-parallel-agents` | claude, cursor, codex, agents, gemini | all | Use when facing 2+ independent tasks that can be worked on without shared state or sequential dependencies |
-| `doc-structure-index` | claude, cursor, codex, agents, gemini | all | Use when a generated documentation tree needs a current index — before writing docs, after the code layout changed, or when the doc director… |
-| `doc-writer` | claude, cursor, codex, agents, gemini | all | Use when generated documentation pages listed in a doc index are missing or have drifted from the code, or when a Factory run's changed beha… |
 | `executing-plans` | claude, cursor, codex, agents, gemini | all | Use when you have a written implementation plan to execute in a separate session with review checkpoints |
-| `factory-intake` | claude, cursor, codex, agents, gemini | all | Use when a Factory Loop run reaches its Intake stage and the work item in .factory/TASK.md must be checked against the code and any llm-doc/… |
-| `factory-review` | claude, cursor, codex, agents, gemini | all | Use when a Factory Loop run reaches its Review stage and the run's diff must be reviewed against .factory/TASK.md and .factory/PLAN.md befor… |
 | `finishing-a-development-branch` | claude, cursor, codex, agents, gemini | all | Use when implementation is complete, all tests pass, and you need to decide how to integrate the work - guides completion of development wor… |
 | `grilling` | claude, cursor, codex, agents, gemini | all | Use when the user wants a plan, decision, or idea stress-tested with relentless questions, or invokes "grill". |
-| `loop-authoring` | claude, cursor, codex, agents, gemini | all | Use when adding or changing a Loop stage, template, gate, verify step, or budget in LLM-IDE, or when a Loop run keeps failing, stalls, never… |
-| `plan-director` | claude, cursor, codex, agents, gemini | all | Use when plans have piled up unlinked in the plans directory, when a collected plan needs consolidating into the master plan, or when a proj… |
-| `plan-structure-index` | claude, cursor, codex, agents, gemini | all | Use when plans need a current structure index — before consolidating plans, after files or folders changed, or when the plans directory has … |
 | `receiving-code-review` | claude, cursor, codex, agents, gemini | all | Use when receiving code review feedback, before implementing suggestions, especially if feedback seems unclear or technically questionable -… |
-| `refactor-apply` | claude, cursor, codex, agents, gemini | all | Use when a refactor plan exists and the next batch should be applied — picks the first todo batch, applies it behaviour-preservingly, and ma… |
-| `refactor-conform` | claude, cursor, codex, agents, gemini | all | Use when a refactor batch has been applied and a second behaviour-preserving pass should fix any RULES.md violation that batch introduced. |
-| `refactor-planner` | claude, cursor, codex, agents, gemini | all | Use when a codebase needs a professional, AI-friendly restructuring plan — oversized files, duplicated logic, inconsistent naming, unclear m… |
 | `requesting-code-review` | claude, cursor, codex, agents, gemini | all | Use when completing tasks, implementing major features, or before merging to verify work meets requirements |
 | `skill-curation` | claude, cursor, codex, agents, gemini | all | Use when adding, changing, removing, or troubleshooting a skill, command, agent, runtime skill, agent tool, or global in the dnsmalla/agent-… |
-| `step-review` | claude, cursor, codex, agents, gemini | all | Use when a Loop run has just finished a code-writing step and that step's own diff must be reviewed before the next step runs — writes one r… |
 | `subagent-driven-development` | claude, cursor, codex, agents, gemini | all | Use when executing implementation plans with independent tasks in the current session |
 | `systematic-debugging` | claude, cursor, codex, agents, gemini | all | Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes |
 | `test-driven-development` | claude, cursor, codex, agents, gemini | all | Use when implementing any feature or bugfix, before writing implementation code |
-| `test-gap-writer` | claude, cursor, codex, agents, gemini | all | Use when a Test loop stage should add real tests for ONE step of the step plan (TEST-PLAN.md) or ONE unit-test candidate file from TEST-MAP.… |
-| `test-structure-setup` | claude, cursor, codex, agents, gemini | all | Use when a repo has no test folder or no runnable test command — reads the Loop's TEST-STRUCTURE.md (status: missing) and creates the smalle… |
 | `using-git-worktrees` | claude, cursor, codex, agents, gemini | all | Use when starting feature work that needs isolation from current workspace or before executing implementation plans - ensures an isolated wo… |
 | `using-superpowers` | claude, cursor, codex, agents, gemini | all | Use when starting any conversation - establishes how to find and use skills, requiring Skill tool invocation before ANY response including c… |
 | `verification-before-completion` | claude, cursor, codex, agents, gemini | all | Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires running verification commands and … |

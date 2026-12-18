@@ -121,7 +121,7 @@ skills:
     stacks: []
     version: 1.0.1
   - id: loop-authoring
-    family: process
+    family: loop
     path: skills/loop-authoring
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
@@ -199,35 +199,35 @@ skills:
     stacks: []
     version: 1.0.1
   - id: plan-director
-    family: process
+    family: loop
     path: skills/plan-director
-    tools: [claude, cursor, codex, agents, gemini]
+    tools: []
     stacks: []
-    version: 1.0.0
+    version: 1.1.0
   - id: plan-structure-index
-    family: process
+    family: loop
     path: skills/plan-structure-index
-    tools: [claude, cursor, codex, agents, gemini]
+    tools: []
     stacks: []
-    version: 1.0.0
+    version: 1.1.0
   - id: refactor-planner
-    family: process
+    family: loop
     path: skills/refactor-planner
-    tools: [claude, cursor, codex, agents, gemini]
+    tools: []
+    stacks: []
+    version: 1.4.0
+  - id: refactor-apply
+    family: loop
+    path: skills/refactor-apply
+    tools: []
     stacks: []
     version: 1.3.0
-  - id: refactor-apply
-    family: process
-    path: skills/refactor-apply
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.2.0
   - id: refactor-conform
-    family: process
+    family: loop
     path: skills/refactor-conform
-    tools: [claude, cursor, codex, agents, gemini]
+    tools: []
     stacks: []
-    version: 1.0.1
+    version: 1.1.0
   - id: controller-intake
     family: process
     path: skills/controller-intake
@@ -235,47 +235,47 @@ skills:
     stacks: []
     version: 1.0.0
   - id: factory-intake
-    family: process
+    family: loop
     path: skills/factory-intake
-    tools: [claude, cursor, codex, agents, gemini]
+    tools: []
     stacks: []
-    version: 1.0.0
+    version: 1.1.0
   - id: factory-review
-    family: process
+    family: loop
     path: skills/factory-review
-    tools: [claude, cursor, codex, agents, gemini]
+    tools: []
     stacks: []
-    version: 1.1.0
+    version: 1.2.0
   - id: step-review
-    family: process
+    family: loop
     path: skills/step-review
-    tools: [claude, cursor, codex, agents, gemini]
+    tools: []
     stacks: []
-    version: 1.1.0
+    version: 1.2.0
   - id: test-structure-setup
-    family: process
+    family: loop
     path: skills/test-structure-setup
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: test-gap-writer
-    family: process
-    path: skills/test-gap-writer
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.3.0
-  - id: doc-structure-index
-    family: process
-    path: skills/doc-structure-index
-    tools: [claude, cursor, codex, agents, gemini]
-    stacks: []
-    version: 1.0.0
-  - id: doc-writer
-    family: process
-    path: skills/doc-writer
-    tools: [claude, cursor, codex, agents, gemini]
+    tools: []
     stacks: []
     version: 1.1.0
+  - id: test-gap-writer
+    family: loop
+    path: skills/test-gap-writer
+    tools: []
+    stacks: []
+    version: 1.4.0
+  - id: doc-structure-index
+    family: loop
+    path: skills/doc-structure-index
+    tools: []
+    stacks: []
+    version: 1.1.0
+  - id: doc-writer
+    family: loop
+    path: skills/doc-writer
+    tools: []
+    stacks: []
+    version: 1.2.0
   - id: receiving-code-review
     family: process
     path: skills/receiving-code-review
@@ -323,7 +323,7 @@ skills:
     path: skills/test-driven-development
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
-    version: 1.0.0
+    version: 1.1.0
   - id: type-hints
     family: domain
     path: skills/type-hints
@@ -359,7 +359,7 @@ skills:
     path: skills/writing-plans
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
-    version: 1.0.0
+    version: 1.1.0
   - id: writing-skills
     family: process
     path: skills/writing-skills
