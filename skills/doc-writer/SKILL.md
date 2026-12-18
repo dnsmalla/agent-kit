@@ -10,8 +10,8 @@ Keep documentation true to the code. Read the code before you write about it; de
 ## Doc review mode: Input `.factory/PLAN.md`
 
 1. Read the plan and the files this run changed.
-2. Grep the docs and docstrings for the changed names and behaviour. Correct only what is now wrong. Never write under `.factory/`.
-3. If nothing describes the change, write nothing.
+2. Grep the docs and docstrings for the changed names and behaviour. Correct only what this run's change made wrong. Never write under `.factory/`.
+3. Leave docs about anything this run did not change, even when they are out of date: name them in your reply instead. If the run changed no code, or nothing describes its change, write nothing.
 4. End with `Docs: <paths>` or `Docs: none — <reason>`.
 
 ## Index mode: Input is a doc index
