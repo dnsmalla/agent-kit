@@ -155,7 +155,7 @@ Skills activate automatically when Claude detects a matching context. You can al
 | [plan-director](./skills/plan-director/) | Plans piling up unlinked | Consolidate collected plans (or bootstrap from code) into one indexed master plan |
 | [refactor-planner](./skills/refactor-planner/) | Code needs restructuring | Plan small, ordered, behaviour-preserving refactor batches plus an AI-friendly setup |
 | [refactor-apply](./skills/refactor-apply/) | Refactor plan has todo batches | Apply the first todo batch only, satisfying RULES.md, mark it done/skipped, never commit |
-| [refactor-conform](./skills/refactor-conform/) | A refactor batch was just applied | Second look that fixes any RULES.md violation the batch introduced, scoped to its own files; optional, skipped with a warning if not installed |
+| [refactor-conform](./skills/refactor-conform/) | A refactor batch was just applied | Second look that fixes any RULES.md violation the batch introduced, only on the lines it changed; optional, skipped with a warning if not installed |
 | [factory-intake](./skills/factory-intake/) | A Factory run starts its Intake stage | Check the work item against the code and llm-doc/ specs; write .factory/READINESS.md ending in `Verdict: ready` or `Verdict: needs-decision` |
 | [factory-review](./skills/factory-review/) | A Factory run reaches its Review stage | Review the run's diff against TASK.md and PLAN.md; write .factory/REVIEW.md ending in `Verdict: approve` or `Verdict: changes` |
 | [doc-structure-index](./skills/doc-structure-index/) | Doc tree needs an index | Map codebase areas to doc pages and the files/symbols each must cover |
