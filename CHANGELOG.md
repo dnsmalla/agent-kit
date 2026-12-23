@@ -15,6 +15,16 @@ commit the updated lock. Check this file first for `BREAKING` entries.
 
 ## [Unreleased]
 
+### Fixed
+- SessionStart memory hook (`load-memory.sh`) no longer waits for the graph refresh, which took about as long as
+  the hook's timeout and could lose the memory output. The refresh runs detached behind a lock, and is skipped when
+  `graph.json` is under 5 minutes old.
+
+### Changed
+- SessionStart memory hook prints less: the memory store's template text is dropped (a file with nothing else is
+  skipped), consecutive identical activity entries print once with a count, and `.graphkit/index.md` is only mentioned
+  when it is under 100 KB.
+
 ### Removed
 - **BREAKING:** `result-explanation` and its `/result-explanation` command. Its package could not be imported: an
   unanchored `.gitignore` pattern (`result_explanation/`) also matched `src/result_explanation/`, so modules added

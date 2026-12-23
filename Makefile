@@ -6,3 +6,4 @@ test:
 	bash tests/app_forge_contract.sh
 	bash tests/sync_agent_tools.sh
 	bash tests/visual_verify.sh
+	bash tests/load_memory_hook.sh
