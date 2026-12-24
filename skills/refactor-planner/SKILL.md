@@ -36,17 +36,16 @@ Frontmatter: `updated` (ISO date), `commit` (from GRAPH.md's `# Code graph (<ver
 
 ## Batch criteria
 
-- One concern, at most about 10 files and 250 changed lines.
+- One concern, at most about 10 files and 250 changed lines. Lines that only move do not count.
+- A batch for an oversized file splits that one file along its natural seams: one responsibility per new file. List each new file under `- Files:` marked `(new)`, and what moves to it under `- Symbols:`. Aim for 200 to 400 lines per file, and no new file over 500. When one batch cannot bring the original under 500, write the follow-up batch in the same plan. Never split a file at or under 500 lines for its size, or a generated, vendored or existing test file at all.
 - Behaviour and public API stay, unless the Intent says otherwise. Tests and build config change only in references a move needs, and those files are listed. No test is weakened, skipped or deleted.
 - Dead code goes only when a Grep of code, strings, configs and tests finds no use. In doubt, leave it.
 
 ## Updating a plan
 
 - Keep every batch, its ID and its order. IDs are unique across REFACTOR.md and REFACTOR-DONE.md; append new ones.
-- A `todo` batch with a file that no longer exists becomes `skipped`, with a `- Note:` line under its heading.
-- A `todo` batch whose Intent is to bring a file under the files-over-500-lines signal becomes `skipped` the same
-  way, with a `- Note:` giving the current count, when that file is already at or under 500 lines by the time the
-  plan updates — fixed already by an earlier batch or by someone else. Never re-split a file that is not oversized.
+- A `todo` batch with a file, not marked `(new)`, that no longer exists becomes `skipped`, with a `- Note:` line under its heading.
+- A `todo` batch for oversized files becomes `skipped` the same way, with a `- Note:` giving the counts, once every one of them is at or under 500 lines.
 - Never change a `done`, `skipped` or `blocked` batch, except to add a missing `- Rules: none found`. Never retry a `blocked` one: append smaller batches with `- Replaces: R<n>`.
 - Near 250 lines, move finished batches to `REFACTOR-DONE.md` beside the plan. Keep at most about 15 `todo` batches.
 

@@ -22,11 +22,11 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   complete source tree. `iis-summarization` and `optimization-advisor` no longer route to it.
 
 ### Fixed
-- `refactor-apply` (v1.3.1) re-checks an oversized-file batch's current line count before applying it: already at or
-  under 500 lines (fixed by an earlier batch or by someone else) skips the batch instead of re-splitting a file
-  that is not oversized any more.
-- `refactor-planner` (v1.4.1) retires a `todo` batch the same way at the next planning pass, when its target file
-  already dropped under 500 lines, not only when the file is gone.
+- `refactor-apply` (v1.3.2) counts an oversized-file batch's files again before applying it, and skips the batch when
+  every one is already at or under 500 lines.
+- `refactor-planner` (v1.5.0) says how to split an oversized file (natural seams, 200 to 400 lines per file, a
+  follow-up batch when one is not enough) and does not count moved lines toward the batch size. It retires a `todo`
+  batch once every file it targets is at or under 500 lines.
 - `refactor-conform` (v1.2.0) checks only the lines the batch added when its message holds the batch's diff, not the
   whole files.
 - Removed the dangling `config/tool/claude/commands/result-explanation.md` symlink the removal above left behind;

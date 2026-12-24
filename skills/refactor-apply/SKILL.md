@@ -12,9 +12,8 @@ Paths: `Input:` is the plan (default `llm-doc/loop/refactor/REFACTOR.md`), `Writ
 ## Work
 
 1. Take the first `(status: todo)` batch. With none, change nothing and end with `Applied: none`.
-2. When the batch's Intent is to bring an oversized file under the line-count signal, count that file now: already
-   at or under 500 lines (an earlier batch, or someone else, already fixed it) ends the batch here as
-   `(status: skipped)` with a `- Note:` giving the current count — apply nothing to an already-fixed file.
+2. When the batch's Intent is to bring oversized files under 500 lines, count them now. If every one is already at or
+   under 500, change no code: set `(status: skipped)` with a `- Note:` giving the counts, and end with `Applied: R<n>`.
 3. Read `RULES.md` beside the plan, the batch's files, and their dependants: `GRAPH.md` cycle and fan-in entries and the `calls` and `usedBy` lists in `graph/before.json` beside the plan when they exist, plus a Grep.
 4. Apply the batch's Intent.
 5. Check it against the criteria below.
