@@ -23,7 +23,7 @@ Frontmatter: `updated` (ISO date), `commit` (from GRAPH.md's `# Code graph (<ver
 ### R1 <title> (status: todo)
 - Area: <only with an area roadmap>
 - Files: `path/a.ext`, `path/b.ext`
-- Symbols: <types and functions moved or split>
+- Symbols: <types, functions and constants moved or split; which public ones the old file imports back>
 - Tests: present | missing `src/a.ext` `src/b.ext`
 - Intent: <what changes and why>
 - Risk: low | medium | high — <what could break, how to check>
@@ -37,10 +37,29 @@ Frontmatter: `updated` (ISO date), `commit` (from GRAPH.md's `# Code graph (<ver
 ## Batch criteria
 
 - One concern, at most about 10 files and 250 changed lines. Lines that only move do not count.
-- A batch for an oversized file splits that one file along its natural seams: one responsibility per new file. List each new file under `- Files:` marked `(new)`, and what moves to it under `- Symbols:`. Aim for 200 to 400 lines per file, and no new file over 500. When one batch cannot bring the original under 500, write the follow-up batch in the same plan. Never split a file at or under 500 lines for its size, or a generated, vendored or existing test file at all.
+- A batch for an oversized file splits that one file along its natural seams: one responsibility per new file. List each new file under `- Files:` marked `(new)`, and what moves to it under `- Symbols:`. Aim for 200 to 400 lines per file, and no new file over 500. When one batch cannot bring the original under 500, write follow-up batches in the same plan until one expects it under 500. Never split a file at or under 500 lines for its size, or a generated, vendored or existing test file at all.
 - Behaviour and public API stay, unless the Intent says otherwise. No test is weakened, skipped or deleted.
 - The graph counts every import, also one inside a function or only for types. So a new file whose names the old file imports back never imports the old file: move what both need into a lower file, or leave the part that needs the old file where it is. Never plan a lazy import against a cycle.
-- The loop undoes a batch that edits a protected file: a test or anything in a test folder, `conftest.py`, `package.json`, `pyproject.toml`, `setup.cfg`, `pytest.ini`, `Package.swift`, a `Makefile`, or hook, test-runner and CI config. The one edit it keeps is a test's plain one-line import (or Python `from x import (…)` block, never `import type`) that takes the same names from a module in the batch's Files, by its full Python name or a `./` or `../` path. Plan moves that need no other edit there: a name such a file uses stays importable from its old place, and a name a test patches stays in the old module with the code that calls it.
+- Code that must stay in the old file, such as a function or value a test patches there, does not block moving the code that calls it or constructs it. Pass it in, a value as a function that reads it, and keep the public name and signature in the old file as a thin subclass or wrapper. In Python:
+
+  ```python
+  # report.py, the new file: never imports the old one
+  class Report:
+      def __init__(self, style, fetch): ...
+
+  # the old file: callers still write Report(style)
+  from pkg import report
+
+  def _read(key):  # looks _fetch up at each call, so a patched _fetch still works
+      return _fetch(key)
+
+  class Report(report.Report):
+      def __init__(self, style):
+          super().__init__(style, _read)
+  ```
+
+  Moved code builds another one only as `type(self)(style)`. This changes no public API. Block a batch only when this cannot work either, and say why. An older `blocked` batch or note that calls a move impossible is a claim to check against this once, not a fact: append smaller batches that `Replaces` it, unless it replaces another batch itself.
+- The loop undoes a batch that edits a protected file: a test or anything in a test folder, `conftest.py`, `package.json`, `pyproject.toml`, `setup.cfg`, `pytest.ini`, `Package.swift`, a `Makefile`, or hook, test-runner and CI config. The one edit it keeps is a test's plain one-line import (or Python `from x import (…)` block, never `import type`) that takes the same names from a module in the batch's Files, by its full Python name or a `./` or `../` path. Plan moves that need no other edit there: a name such a file uses stays importable from its old place, and a name a test patches stays in the old module with the code that calls it, or with the thin wrapper above.
 - Dead code goes only when a Grep of code, strings, configs and tests finds no use. In doubt, leave it.
 
 ## Updating a plan

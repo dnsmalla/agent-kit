@@ -22,6 +22,11 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   complete source tree. `iis-summarization` and `optimization-advisor` no longer route to it.
 
 ### Fixed
+- `refactor-planner` (v1.5.3) no longer gives up on a file whose core must stay near a name that tests patch. In a real
+  run it blocked the last batch and left 1,019 of 1,378 lines in one file; it now plans to pass the pinned part in as a
+  parameter from a thin wrapper, which `refactor-apply` (v1.3.5) accepts too, and plans on until the file is under 500
+  lines. It checks an older `blocked` batch against this once, and each batch names the public constants the old file
+  imports back.
 - The refactor skills keep public names. In a real run that split a 1,378-line file, `refactor-apply` dropped re-exported
   constants as unused imports, and neither `refactor-conform` nor `step-review` noticed. `refactor-apply` (v1.3.4) keeps
   every public name importable from its file, `refactor-conform` (v1.2.1) reads the removed lines too, and `step-review`
