@@ -32,13 +32,14 @@ Frontmatter: `updated` (ISO date), `commit` (from GRAPH.md's `# Code graph (<ver
 ```
 
 - `Tests: missing` lists the batch's files under "Unit-test candidates" or "Integration-test candidates" in TEST-MAP.md. Files under "Refactor first" or "Not tested by policy" are not missing.
-- `Expect` uses a GRAPH.md counter by name (`filesOver500Count`, `cycleCount`, `filesInCycles`, `maxFanIn`, `boundaryWarnings`); only `filesOver500Count` with `graph: none`; `none` only for docs or setup.
+- `Expect` uses a GRAPH.md counter by name (`filesOver500Count`, `cycleCount`, `filesInCycles`, `maxFanIn`); only `filesOver500Count` with `graph: none`; `none` only for docs or setup.
 
 ## Batch criteria
 
 - One concern, at most about 10 files and 250 changed lines. Lines that only move do not count.
 - A batch for an oversized file splits that one file along its natural seams: one responsibility per new file. List each new file under `- Files:` marked `(new)`, and what moves to it under `- Symbols:`. Aim for 200 to 400 lines per file, and no new file over 500. When one batch cannot bring the original under 500, write the follow-up batch in the same plan. Never split a file at or under 500 lines for its size, or a generated, vendored or existing test file at all.
-- Behaviour and public API stay, unless the Intent says otherwise. Tests and build config change only in references a move needs, and those files are listed. No test is weakened, skipped or deleted.
+- Behaviour and public API stay, unless the Intent says otherwise. No test is weakened, skipped or deleted.
+- The loop undoes a batch that edits a protected file: a test or anything in a test folder, `conftest.py`, `package.json`, `pyproject.toml`, `setup.cfg`, `pytest.ini`, `Package.swift`, a `Makefile`, or hook, test-runner and CI config. The one edit it keeps is a test's plain one-line import (or Python `from x import (…)` block, never `import type`) that takes the same names from a module in the batch's Files, by its full Python name or a `./` or `../` path. Plan moves that need no other edit there: a name such a file uses stays importable from its old place, and a name a test patches stays in the old module with the code that calls it.
 - Dead code goes only when a Grep of code, strings, configs and tests finds no use. In doubt, leave it.
 
 ## Updating a plan

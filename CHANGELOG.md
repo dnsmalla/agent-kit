@@ -22,6 +22,9 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   complete source tree. `iis-summarization` and `optimization-advisor` no longer route to it.
 
 ### Fixed
+- `refactor-planner` (v1.5.1) and `refactor-apply` (v1.3.3) name the protected files whose edits the Refactoring
+  loop undoes, and keep a name those files use at its old place instead. A batch that renamed calls in a test was planned,
+  applied and then rolled back. The planner no longer names `boundaryWarnings`, a counter nothing computes.
 - `refactor-apply` (v1.3.2) counts an oversized-file batch's files again before applying it, and skips the batch when
   every one is already at or under 500 lines.
 - `refactor-planner` (v1.5.0) says how to split an oversized file (natural seams, 200 to 400 lines per file, a

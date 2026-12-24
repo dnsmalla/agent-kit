@@ -22,8 +22,8 @@ Paths: `Input:` is the plan (default `llm-doc/loop/refactor/REFACTOR.md`), `Writ
 ## Criteria
 
 - Behaviour and public API are unchanged, unless the Intent says otherwise. Every name under `- Symbols:` still exists.
-- A Grep of each old name or path finds nothing: imports, config, scripts, build files and doc links included. Add the build files you touch to the batch's Files.
+- A Grep of each old name or path finds only what a protected file still needs: check imports, config, scripts, build files and doc links. Add the build files you touch to the batch's Files.
 - Every touched file follows RULES.md.
-- Tests and build config change only in import and path references. No test is weakened, skipped or deleted.
+- Edit no protected file, or the loop undoes the whole batch: a test or anything in a test folder, `conftest.py`, `package.json`, `pyproject.toml`, `setup.cfg`, `pytest.ini`, `Package.swift`, a `Makefile`, or hook, test-runner and CI config. The one edit it keeps is a test's plain one-line import (or Python `from x import (…)` block, never `import type`) that takes the same names from a module in the batch's Files, by its full Python name or a `./` or `../` path. A name such a file uses stays importable from its old place, and a name a test patches stays in the old module with the code that calls it; when that cannot work, skip the batch. No test is weakened, skipped or deleted.
 - Dead code goes only when a fresh Grep finds no use.
 - Only this batch: no second one, no wider scope, no renumbering. Never commit. The code still builds.
