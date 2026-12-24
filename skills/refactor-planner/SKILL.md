@@ -44,6 +44,9 @@ Frontmatter: `updated` (ISO date), `commit` (from GRAPH.md's `# Code graph (<ver
 
 - Keep every batch, its ID and its order. IDs are unique across REFACTOR.md and REFACTOR-DONE.md; append new ones.
 - A `todo` batch with a file that no longer exists becomes `skipped`, with a `- Note:` line under its heading.
+- A `todo` batch whose Intent is to bring a file under the files-over-500-lines signal becomes `skipped` the same
+  way, with a `- Note:` giving the current count, when that file is already at or under 500 lines by the time the
+  plan updates — fixed already by an earlier batch or by someone else. Never re-split a file that is not oversized.
 - Never change a `done`, `skipped` or `blocked` batch, except to add a missing `- Rules: none found`. Never retry a `blocked` one: append smaller batches with `- Replaces: R<n>`.
 - Near 250 lines, move finished batches to `REFACTOR-DONE.md` beside the plan. Keep at most about 15 `todo` batches.
 

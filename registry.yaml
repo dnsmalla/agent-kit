@@ -215,13 +215,13 @@ skills:
     path: skills/refactor-planner
     tools: []
     stacks: []
-    version: 1.4.0
+    version: 1.4.1
   - id: refactor-apply
     family: loop
     path: skills/refactor-apply
     tools: []
     stacks: []
-    version: 1.3.0
+    version: 1.3.1
   - id: refactor-conform
     family: loop
     path: skills/refactor-conform
