@@ -22,6 +22,10 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   complete source tree. `iis-summarization` and `optimization-advisor` no longer route to it.
 
 ### Fixed
+- A refactor plan can no longer allow itself to change the public API. In a real run the planner wrote into a batch's
+  Intent that two public methods go, and every later check accepted it because the Intent said so. `refactor-planner`
+  (v1.5.3), `refactor-apply` (v1.3.5) and `step-review` (v1.2.2) now accept such a change only when the Intent quotes
+  the loop's goal or a project rule that asks for it.
 - `refactor-planner` (v1.5.3) no longer gives up on a file whose core must stay near a name that tests patch. In a real
   run it blocked the last batch and left 1,019 of 1,378 lines in one file; it now plans to pass the pinned part in as a
   parameter from a thin wrapper, which `refactor-apply` (v1.3.5) accepts too, and plans on until the file is under 500

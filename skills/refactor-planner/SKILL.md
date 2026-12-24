@@ -38,7 +38,7 @@ Frontmatter: `updated` (ISO date), `commit` (from GRAPH.md's `# Code graph (<ver
 
 - One concern, at most about 10 files and 250 changed lines. Lines that only move do not count.
 - A batch for an oversized file splits that one file along its natural seams: one responsibility per new file. List each new file under `- Files:` marked `(new)`, and what moves to it under `- Symbols:`. Aim for 200 to 400 lines per file, and no new file over 500. When one batch cannot bring the original under 500, write follow-up batches in the same plan until one expects it under 500. Never split a file at or under 500 lines for its size, or a generated, vendored or existing test file at all.
-- Behaviour and public API stay, unless the Intent says otherwise. No test is weakened, skipped or deleted.
+- Behaviour and public API stay, also where no test uses them: every public name, method, constructor, signature and return type works from its old place as before. Plan a change to one only when the loop's goal or a rule in RULES.md asks for it, and quote that in the Intent. No test is weakened, skipped or deleted.
 - The graph counts every import, also one inside a function or only for types. So a new file whose names the old file imports back never imports the old file: move what both need into a lower file, or leave the part that needs the old file where it is. Never plan a lazy import against a cycle.
 - Code that must stay in the old file, such as a function or value a test patches there, does not block moving the code that calls it or constructs it. Pass it in, a value as a function that reads it, and keep the public name and signature in the old file as a thin subclass or wrapper. In Python:
 

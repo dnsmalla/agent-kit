@@ -251,7 +251,7 @@ skills:
     path: skills/step-review
     tools: []
     stacks: []
-    version: 1.2.1
+    version: 1.2.2
   - id: test-structure-setup
     family: loop
     path: skills/test-structure-setup

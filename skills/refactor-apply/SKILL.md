@@ -21,7 +21,7 @@ Paths: `Input:` is the plan (default `llm-doc/loop/refactor/REFACTOR.md`), `Writ
 
 ## Criteria
 
-- Behaviour and public API are unchanged, unless the Intent says otherwise: signatures and return types stay, and every name under `- Symbols:` still exists.
+- Behaviour and public API are unchanged: methods, constructors, signatures and return types stay, and every name under `- Symbols:` still exists. The plan alone cannot change one: only an Intent that quotes the loop's goal or a rule can. Otherwise keep the old form with a thin wrapper, or skip the batch.
 - A public name, constants included, that a touched file defines or re-exports on purpose, or that an earlier batch moved out of it (see the plan's done batches), stays importable from it, even when the file no longer uses it. Drop one only when this batch moves every importer and no rule in RULES.md promises the old path. An ordinary import that only the file's own code used may go.
 - No new import cycle; an import inside a function or only for types counts too.
 - A Grep of each old name or path finds only what a protected file or the rule above keeps: check imports, config, scripts, build files and doc links. Add the build files you touch to the batch's Files.

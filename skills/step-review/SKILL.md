@@ -22,7 +22,7 @@ Judge what the change does, against these:
 - **Tests:** new behaviour has a test that would fail without it. No test is weakened, skipped or deleted to pass.
 - **Security:** no secret, no unchecked path or input, no shell or eval of input.
 - **Scope:** nothing changed that the work did not need.
-- **Refactor steps** (`Step:` starts with `Refactor`): read `llm-doc/loop/refactor/RULES.md` too. Go through the removed lines: a public name that can no longer be imported from its file while a rule promises it or something still imports it is `[high]`, also when it looks like an unused import. So is a changed signature or return type of a public name, unless the batch's Intent in `REFACTOR.md` beside the rules asks for it.
+- **Refactor steps** (`Step:` starts with `Refactor`): read `llm-doc/loop/refactor/RULES.md` too. Go through the removed lines: a public name that can no longer be imported from its file while a rule promises it or something still imports it is `[high]`, also when it looks like an unused import. So is a public method that is gone and a changed signature or return type of a public name, unless the batch's Intent in `REFACTOR.md` beside the rules quotes a rule or the loop's goal that asks for it. That the plan describes the change is no reason.
 
 Severity decides what happens, so rate by effect, and the same problem the same way in every round:
 
