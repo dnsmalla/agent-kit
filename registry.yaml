@@ -215,19 +215,19 @@ skills:
     path: skills/refactor-planner
     tools: []
     stacks: []
-    version: 1.5.1
+    version: 1.5.2
   - id: refactor-apply
     family: loop
     path: skills/refactor-apply
     tools: []
     stacks: []
-    version: 1.3.3
+    version: 1.3.4
   - id: refactor-conform
     family: loop
     path: skills/refactor-conform
     tools: []
     stacks: []
-    version: 1.2.0
+    version: 1.2.1
   - id: controller-intake
     family: process
     path: skills/controller-intake
@@ -251,7 +251,7 @@ skills:
     path: skills/step-review
     tools: []
     stacks: []
-    version: 1.2.0
+    version: 1.2.1
   - id: test-structure-setup
     family: loop
     path: skills/test-structure-setup

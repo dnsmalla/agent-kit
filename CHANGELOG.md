@@ -22,6 +22,11 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   complete source tree. `iis-summarization` and `optimization-advisor` no longer route to it.
 
 ### Fixed
+- The refactor skills keep public names. In a real run that split a 1,378-line file, `refactor-apply` dropped re-exported
+  constants as unused imports, and neither `refactor-conform` nor `step-review` noticed. `refactor-apply` (v1.3.4) keeps
+  every public name importable from its file, `refactor-conform` (v1.2.1) reads the removed lines too, and `step-review`
+  (v1.2.1) reads the project's rules for a refactor step. `refactor-planner` (v1.5.2) no longer plans a lazy import
+  against a cycle: the graph counts it, so each such batch failed its check and needed a paid repair.
 - `refactor-planner` (v1.5.1) and `refactor-apply` (v1.3.3) name the protected files whose edits the Refactoring
   loop undoes, and keep a name those files use at its old place instead. A batch that renamed calls in a test was planned,
   applied and then rolled back. The planner no longer names `boundaryWarnings`, a counter nothing computes.
