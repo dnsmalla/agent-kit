@@ -39,6 +39,8 @@ jobs:
         run: bash tests/sync_agent_tools.sh
       - name: visual-verify argument parsing, Playwright pin, install-failure reporting
         run: bash tests/visual_verify.sh
+      - name: SessionStart memory hook (returns at once, locked background refresh, no template text)
+        run: bash tests/load_memory_hook.sh
 
   skill-tests:
     # Python test suites bundled with the engine-backed skills. The fixtures
