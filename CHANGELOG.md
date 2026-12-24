@@ -22,6 +22,10 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   complete source tree. `iis-summarization` and `optimization-advisor` no longer route to it.
 
 ### Fixed
+- The refactor skills use the file size limit that `GRAPH.md` names, and 500 lines only without one, so a project can
+  set its own. `refactor-planner` (v1.5.3) no longer plans a batch that only measures or checks: in a real run such a
+  batch changed no file, failed, and its paid repairs were rolled back. `refactor-apply` (v1.3.5) sets a batch that
+  needs no change to `skipped`, and `refactor-conform` (v1.2.1) puts back the names and signatures the loop lists as lost.
 - A refactor plan can no longer allow itself to change the public API. In a real run the planner wrote into a batch's
   Intent that two public methods go, and every later check accepted it because the Intent said so. `refactor-planner`
   (v1.5.3), `refactor-apply` (v1.3.5) and `step-review` (v1.2.2) now accept such a change only when the Intent quotes
