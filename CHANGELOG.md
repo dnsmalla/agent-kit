@@ -20,6 +20,7 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   unanchored `.gitignore` pattern (`result_explanation/`) also matched `src/result_explanation/`, so modules added
   after June (`safe_io.py`, `i18n.py`) were never committed, and its CI tests failed on every push. Re-add it from a
   complete source tree. `iis-summarization` and `optimization-advisor` no longer route to it.
+- `docs/visualization-system-findings.md`: an unreferenced, stale findings doc. Not a skill or command; no consumer impact.
 
 ### Fixed
 - Removed the dangling `config/tool/claude/commands/result-explanation.md` symlink the removal above left behind;
