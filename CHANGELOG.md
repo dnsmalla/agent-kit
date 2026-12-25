@@ -16,6 +16,9 @@ commit the updated lock. Check this file first for `BREAKING` entries.
 ## [Unreleased]
 
 ### Removed
+- `skills/lp-compare/references/lp-format.md` — unused: no code, config, test or registry references (#9).
+- `skills/math-olympiad/references/attempt_agent.md` — unused: no code, config, test or registry references (#9).
+- `skills/math-olympiad/references/known_constructions.md` — unused: no code, config, test or registry references (#9).
 - **BREAKING:** `result-explanation` and its `/result-explanation` command. Its package could not be imported: an
   unanchored `.gitignore` pattern (`result_explanation/`) also matched `src/result_explanation/`, so modules added
   after June (`safe_io.py`, `i18n.py`) were never committed, and its CI tests failed on every push. Re-add it from a
