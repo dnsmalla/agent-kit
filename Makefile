@@ -7,3 +7,5 @@ test:
 	bash tests/sync_agent_tools.sh
 	bash tests/visual_verify.sh
 	bash tests/load_memory_hook.sh
+	bash tests/dead_code_refs.sh
+	bash tests/dead_code_refs_cases.sh

@@ -30,6 +30,7 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   unanchored `.gitignore` pattern (`result_explanation/`) also matched `src/result_explanation/`, so modules added
   after June (`safe_io.py`, `i18n.py`) were never committed, and its CI tests failed on every push. Re-add it from a
   complete source tree. `iis-summarization` and `optimization-advisor` no longer route to it.
+- Unused scripts removed: render.sh. No file in this repo referenced them.
 
 ### Fixed
 - The refactor skills use the file size limit that `GRAPH.md` names, and 500 lines only without one, so a project can

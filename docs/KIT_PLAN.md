@@ -7,7 +7,7 @@
 >
 > **Outcome:** all phases executed + verified. `skills` carries config/ (per-tool
 > rules — claude/codex `.md`, cursor `.mdc` incl agent-routing — + commands/agents/
-> prompts/settings) + render/ (render.py + render.sh + wizard). System Controller
+> prompts/settings) + render/ (render.py + wizard). System Controller
 > repointed to the kit and the `.env_setting` submodule removed (3 subs: `.skills`,
 > `.auto_system_engine`, `.doc`); 215 committed env_setting dogfood symlinks deleted.
 > affilite adopted the cutover on main (`f6ecad21`) — 0 dangling / 0 env_setting refs,
@@ -39,7 +39,6 @@ skills/
   registry.yaml      EXTENDED — also lists config items (family: rule|command|agent|tool-config) with tools + stacks
   scripts/
     install.sh       EXTENDED — wires skills + config (rules/commands/agents/tool-config), stack-filtered
-    render.sh        thin wrapper → render/render.py <system.yaml>
     validate.sh sync.sh test-install.sh   ── existing
 ```
 
@@ -68,7 +67,7 @@ the `config/` families using the **same** filter:
 
 ## The MASTER render (the one non-static piece)
 
-Keep `render.py` in `skills/render/`. `install.sh --render <system.yaml>` (or `render.sh`)
+Keep `render.py` in `skills/render/`. `install.sh --render <system.yaml>`
 produces `MASTER.md` from the project blueprint. Skills already depends on python3, so this
 adds **no new dependency**. (Alternative, if you ever want zero per-project logic: ship a
 static generic instruction file and drop the project-name/domain/stack baking — not recommended;
@@ -78,8 +77,8 @@ you lose the auto-tailored master file.)
 
 | Today (env_setting) | After |
 |---|---|
-| `post-env-settings.sh`: `python3 env_setting/setup.py --module claude_code --module codex` + `install.sh` for cursor/agents/gemini | single `skills/scripts/install.sh <host> --tool … --stacks …` (skills + config, all tools) + `skills/render.sh <system.yaml>` for MASTER |
-| `sc.sh sync`: `env_setting/ai/render.py` | `skills/render.sh` |
+| `post-env-settings.sh`: `python3 env_setting/setup.py --module claude_code --module codex` + `install.sh` for cursor/agents/gemini | single `skills/scripts/install.sh <host> --tool … --stacks …` (skills + config, all tools) + `skills/render/render.py <system.yaml>` for MASTER |
+| `sc.sh sync`: `env_setting/ai/render.py` | `skills/render/render.py` |
 | `sc.sh status`: `env_setting/scripts/check_status.py` | drop (— `doctor` already covers deps); add a skills-wiring health check |
 | `sc.sh wizard`: `env_setting/ai/wizard.py` | `skills/render/wizard.py` |
 | `.gitmodules`: 4 submodules | **remove `.env_setting`** → 3 (`.skills`, `.auto_system_engine`, optional `.doc`) |
@@ -90,8 +89,8 @@ you lose the auto-tailored master file.)
    registry entries, extend `install.sh` to wire rules/commands/agents/tool-config (stack-filtered).
    *Verify:* on a scratch host, the generated `.claude/.codex/.gemini` rules+commands+agents+settings
    are **byte-identical** to what env_setting's `setup_*.py` produced.
-2. **Fold render + wizard.** Move `render.py`/`MASTER.md.tmpl`/`wizard.py` → `skills/render/`;
-   add `render.sh`. *Verify:* `render.sh system.yaml` produces a `MASTER.md` byte-identical
+2. **Fold render + wizard.** Move `render.py`/`MASTER.md.tmpl`/`wizard.py` → `skills/render/`.
+   *Verify:* `render/render.py system.yaml` produces a `MASTER.md` byte-identical
    (modulo timestamp) to env_setting's render for the same `system.yaml`.
 3. **Repoint System Controller.** Rewrite `post-env-settings.sh` + `sc.sh` (sync/status/wizard)
    to call skills' installer + render; remove `.env_setting` from `.gitmodules`; bump `.skills` pin.
@@ -117,6 +116,6 @@ revert. Hosts stay on their pinned bundle until they upgrade.
 1. `.env_setting` no longer in the bundle; `skills` carries content + render + wizard.
 2. `install.sh` wires skills **and** config (rules/commands/agents/tool-config), stack-filtered,
    byte-identical to the old env_setting output on a scratch host.
-3. `render.sh system.yaml` reproduces `MASTER.md`.
+3. `render/render.py system.yaml` reproduces `MASTER.md`.
 4. `sc.sh init`/`sync`/`doctor` + bats + bundle CI all green; no editor/VS Code settings remain.
 5. A project pulls ONE kit (`.skills`) + the scaffold engine — compact, pinned, drift-proof.
