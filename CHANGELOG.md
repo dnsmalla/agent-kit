@@ -20,6 +20,10 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   unanchored `.gitignore` pattern (`result_explanation/`) also matched `src/result_explanation/`, so modules added
   after June (`safe_io.py`, `i18n.py`) were never committed, and its CI tests failed on every push. Re-add it from a
   complete source tree. `iis-summarization` and `optimization-advisor` no longer route to it.
+- `iis-summarization` `license_resolver.py` and its `tests/test_license_resolver.py`: nothing imported the module, its
+  `resolve_license` or its `LicenseInfo`, and only its own test exercised it.
+- `trace_iis` in `iis-summarization` `propagation.py`: an unused functional wrapper; nothing called it
+  (`Propagator.trace` is unchanged).
 
 ### Fixed
 - Removed the dangling `config/tool/claude/commands/result-explanation.md` symlink the removal above left behind;
@@ -34,6 +38,7 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   understanding, asks one round of decisions with recommendations (grilling, MIT), lists
   every reading instead of picking one (karpathy-guidelines, MIT), and ends with one fenced
   `goal` brief of at most 4000 characters. Changes nothing itself.
+- `tests/dead_code.sh`, run by `make test`: fails while a listed dead file or symbol is still present in the repo.
 
 ### Changed
 - `factory-review` and `step-review` (v1.1.0) gain a non-blocking `[decision]` severity for what only the person

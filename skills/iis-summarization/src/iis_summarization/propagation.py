@@ -93,19 +93,6 @@ class Propagator(IPropagator):
         return _trace_impl(lp_file, iis_constraint_names, model, language)
 
 
-def trace_iis(
-    lp_file: str | Path,
-    iis_constraint_names: list[str],
-    language: str = DEFAULT_LANGUAGE,
-) -> PropagationTrace:
-    """Functional convenience wrapper around :class:`Propagator`."""
-    return Propagator.create().trace(
-        lp_file=Path(lp_file),
-        iis_constraint_names=list(iis_constraint_names),
-        language=language,
-    )
-
-
 # ─────────────────────────────────────────────────────────────
 # Gurobi extraction (thin shim)
 # ─────────────────────────────────────────────────────────────
