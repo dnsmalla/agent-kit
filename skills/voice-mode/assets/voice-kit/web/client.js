@@ -5,12 +5,14 @@ import { isJapanese } from "./spoken-text.js";
 const RATE = 24_000;
 /** Without any sound for this long a line is given up. The first one also loads the model. */
 const STALL_MS = 45_000;
+/** The first recognition loads the model. */
+const HEAR_MS = 60_000;
 
 export function createVoiceClient({ base = "/voice", fetch = globalThis.fetch.bind(globalThis) } = {}) {
   const call = async (path, method = "GET", body, signal) => {
     let res;
     try { res = await fetch(base + path, { method, signal, headers: body ? { "content-type": "application/json" } : {}, body: body && JSON.stringify(body) }); }
-    catch (e) { throw signal?.aborted ? e : new Error("The voice server did not answer."); }
+    catch (e) { throw signal?.aborted && signal.reason?.name !== "TimeoutError" ? e : new Error("The voice server did not answer."); }
     if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? `The voice server answered ${res.status}.`);
     return res;
   };
@@ -20,7 +22,7 @@ export function createVoiceClient({ base = "/voice", fetch = globalThis.fetch.bi
     status: () => json(""),
     install: () => json("/install", "POST"),
     remove: () => json("", "DELETE"),
-    hear: async (sound, language, signal) => (await json("/hear", "POST", { pcm: pcmOf(sound), language }, signal)).text,
+    hear: async (sound, language, signal) => (await json("/hear", "POST", { pcm: pcmOf(sound), language }, AbortSignal.any([AbortSignal.timeout(HEAR_MS), ...(signal ? [signal] : [])]))).text,
     /** The sound of `text`, piece by piece, in base64. */
     async *speak(text, voice, signal) {
       const reader = (await call("/speak", "POST", { text, voice }, signal)).body.pipeThrough(new TextDecoderStream()).getReader();
@@ -89,11 +91,12 @@ const systemVoice = {
     const synth = globalThis.speechSynthesis;
     const lang = isJapanese(text) ? "ja" : "en";
     const voice = synth?.getVoices().find((v) => v.localService && v.lang.startsWith(lang));
-    if (!voice) { resolve(); return; }
+    if (!voice) { resolve(false); return; }
     const line = new SpeechSynthesisUtterance(text);
     line.voice = voice;
     line.lang = voice.lang;
-    line.onend = line.onerror = () => resolve();
+    line.onend = () => resolve(true);
+    line.onerror = () => resolve(false);
     synth.speak(line);
   }),
   cancel: () => globalThis.speechSynthesis?.cancel(),
@@ -105,23 +108,24 @@ export function createSpeech({ client, voice, speaker = webSpeaker(), system = s
   return {
     unlock: () => speaker.unlock(),
     cancel() { stopLine?.(); system.cancel(); },
-    /** Resolves when the line has been heard, or was cancelled. Never rejects. */
+    /** Resolves at the line's end: true when all of it was heard. Never rejects. */
     speak: (text) => new Promise((resolve) => {
       const ctl = new AbortController();
       let sound = null, timer, ended = false;
-      const end = () => {
+      const end = (all) => {
         if (ended) return;
         ended = true;
         clearTimeout(timer);
-        if (stopLine === end) stopLine = null;
+        if (stopLine === cut) stopLine = null;
         ctl.abort();
         sound?.stop();
-        resolve();
+        resolve(all);
       };
-      stopLine = end;
+      const cut = () => end(false);
+      stopLine = cut;
       const watch = () => { clearTimeout(timer); timer = setTimeout(() => ctl.abort(), stallMs); };
       void (async () => {
-        let heard = false;
+        let heard = false, whole = false;
         try {
           sound = speaker.open();
           watch();
@@ -131,10 +135,11 @@ export function createSpeech({ client, voice, speaker = webSpeaker(), system = s
             sound.add(samplesOf(pcm));
             heard = true;
           }
+          whole = heard;
         } catch { /* what was already heard is not said twice */ }
         clearTimeout(timer);
         if (ended) return;
-        if (heard) timer = setTimeout(end, sound.left());
+        if (heard) timer = setTimeout(() => end(whole), sound.left());
         else void system.say(text).then(end);
       })();
     }),

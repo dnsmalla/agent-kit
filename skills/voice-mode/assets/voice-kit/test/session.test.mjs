@@ -15,7 +15,7 @@ async function room(over = {}) {
     hear: async (_sound, language) => { r.language = language; return r.next.shift() ?? ''; },
     voice: {
       unlock() {},
-      speak: (text) => { r.said.push(text); return r.auto ? Promise.resolve() : new Promise((done) => { r.talking = done; }); },
+      speak: (text) => { r.said.push(text); return r.auto ? Promise.resolve(r.speaks ? r.speaks() : true) : new Promise((done) => { r.talking = done; }); },
       cancel() { const done = r.talking; r.talking = null; done?.(); },
     },
     onText: (text, info) => { r.texts.push(text); r.signal = info.signal; return 'All right.'; },
@@ -173,4 +173,84 @@ test('without a listener it says why and closes the microphone', async () => {
   await session.start();
   await settle();
   assert.deepEqual([session.get().phase, session.get().error, open], ['off', 'The voice is not installed.', 0]);
+});
+
+test('a question that could not be read aloud cannot be approved', async () => {
+  const r = await room();
+  let works = false;
+  const session = r.session;
+  let answer;
+  r.speaks = () => works;
+  void session.ask('Shall it write the file?').then((a) => { answer = a; });
+  await settle();
+  await r.user('Yes.');
+  assert.equal(answer, undefined);
+  assert.match(session.get().error, /read aloud/);
+  works = true;
+  await r.user('Hello there my friend.'); // any words: it is read again
+  await r.user('Yes.');
+  assert.equal(answer, true);
+  session.stop();
+});
+
+test('the echo of its own question is no yes', async () => {
+  const r = await room();
+  let answer;
+  void r.session.ask('Shall I wait, or go ahead?').then((a) => { answer = a; });
+  await settle();
+  r.next.push('Go ahead.');
+  r.push(0.2, 8); // at once, the tail of the voice in the room
+  r.push(0.2, 30);
+  r.push(0.001, 40);
+  await settle();
+  assert.equal(answer, undefined);
+  await r.user('Yes.');
+  assert.equal(answer, true);
+  r.session.stop();
+});
+
+test('"stop" refuses what waits; a later okay means nothing', async () => {
+  const r = await room();
+  let answer;
+  void r.session.ask('Delete all of it?').then((a) => { answer = a; });
+  await settle();
+  await r.user('Cancel.');
+  assert.equal(answer, false);
+  r.session.stop();
+});
+
+test('"repeat" reads the question again and keeps it', async () => {
+  const ran = [];
+  const r = await room({ command: (t) => (t === 'Clear it.' ? { ask: 'All goes. Shall I?', run: () => { ran.push('clear'); } } : null) });
+  await r.user('Clear it.');
+  await r.user('Repeat.');
+  assert.deepEqual(r.said, ['All goes. Shall I?', 'All goes. Shall I?']);
+  await r.user('Yes.');
+  assert.deepEqual(ran, ['clear']);
+  r.session.stop();
+});
+
+test('nothing runs any more after voice mode was turned off', async () => {
+  const ran = [];
+  let give;
+  const r = await room({ command: () => new Promise((done) => { give = done; }) });
+  await r.user('Add milk.');
+  r.session.stop();
+  give({ run: () => { ran.push('add'); } });
+  await settle();
+  assert.deepEqual([ran, r.texts], [[], []]);
+});
+
+test('a microphone that fails late does not end the next session', async () => {
+  const opens = [];
+  const r = await room({ openMic: () => new Promise((done, fail) => { opens.push({ done: () => done(() => {}), fail }); if (opens.length !== 2) opens.at(-1).done(); }) });
+  await r.session.mute(true);
+  void r.session.mute(false);
+  r.session.stop();
+  void r.session.start();
+  await settle();
+  opens[1].fail(new Error('gone'));
+  await settle();
+  assert.deepEqual([r.session.get().phase, r.session.get().error], ['listening', null]);
+  r.session.stop();
 });

@@ -2,6 +2,9 @@
 // (VOICE_DIR) and about 5 GB of free memory. It cannot tell how a person, a room or a loudspeaker sounds.
 //   node test/real-voice.mjs            the commands, in English and Japanese
 //   node test/real-voice.mjs --chrome   the example app in a real, muted Chrome window without a screen, used by voice only
+//   node test/real-voice.mjs --app http://127.0.0.1:4100/ '#voice' "How many are there? => three" "Press delete. => by hand"
+//       your own running app: its address, its voice button, then what to say; after "=>" what must be said back or shown in
+//       the panel. It prints both for every phrase, turns voice mode off by voice, and looks whether the microphone closed.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -46,17 +49,18 @@ async function models() {
   }
 }
 
-async function chrome() {
+/** `own`: { url, button, phrases } of a running app; else the kit's example is started and used. */
+async function chrome(own) {
   const sounds = {};
-  for (const [text, speaker] of [['Add milk.', 'claire'], ['Press sort.', 'daniel'], ['Clear the list.', 'claire'], ['No.', 'daniel'], ['Yes.', 'claire'], ['Type blue shoes into the search box.', 'daniel'], ['What is on the list?', 'claire'], ['Switch to Japanese.', 'daniel'], ['音声モードを終了して。', 'maya']]) sounds[text] = await spoken(text, speaker);
-  voice.stop(); // the example runs its own
+  for (const [text, speaker] of own ? [...own.phrases.map((p, i) => [p.text, /[\u3040-\u30ff\u4e00-\u9fff]/.test(p.text) ? 'maya' : ['claire', 'daniel'][i % 2]]), ['Voice off.', 'claire']] : [['Add milk.', 'claire'], ['Press sort.', 'daniel'], ['Clear the list.', 'claire'], ['No.', 'daniel'], ['Yes.', 'claire'], ['Type blue shoes into the search box.', 'daniel'], ['What is on the list?', 'claire'], ['Press delete everything.', 'claire'], ['Switch to Japanese.', 'daniel'], ['音声モードを終了して。', 'maya']]) sounds[text] = await spoken(text, speaker);
+  voice.stop(); // the app runs its own
   const profile = mkdtempSync(join(tmpdir(), 'voice-chrome-'));
-  const app = spawn(process.execPath, [join(kit, 'example/server.mjs')], { env: { ...process.env, VOICE_DIR: dir }, stdio: ['ignore', 'pipe', 'inherit'] });
+  const app = own ? null : spawn(process.execPath, [join(kit, 'example/server.mjs')], { env: { ...process.env, VOICE_DIR: dir }, stdio: ['ignore', 'pipe', 'inherit'] });
   let browser, ws;
-  const interrupted = () => { browser?.kill(); app.kill(); process.exit(1); };
+  const interrupted = () => { browser?.kill(); app?.kill(); process.exit(1); };
   process.once('SIGINT', interrupted).once('SIGTERM', interrupted);
   try {
-    const url = await new Promise((done, fail) => { app.stdout.once('data', (d) => done(String(d).trim())); app.once('exit', () => fail(new Error('the example did not start'))); });
+    const url = own?.url ?? await new Promise((done, fail) => { app.stdout.once('data', (d) => done(String(d).trim())); app.once('exit', () => fail(new Error('the example did not start'))); });
     // The page's microphone is a sound source this check fills; the fake device proves that the real call is made and ended.
     browser = spawn(process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--mute-audio', '--no-first-run', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
     const wait = async (what, look, ms = 90_000) => { for (const end = Date.now() + ms; ;) { const v = await look(); if (v) return v; if (Date.now() > end) throw new Error(`waited in vain for: ${what}`); await new Promise((r) => setTimeout(r, 100)); } };
@@ -88,6 +92,9 @@ async function chrome() {
     await send('Page.addScriptToEvaluateOnNewDocument', { source: `
       const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
       window.mics = [];
+      window.said = [];
+      const send = window.fetch.bind(window);
+      window.fetch = (to, init) => { if (/\\/speak$/.test(String(to?.url ?? to)) && typeof init?.body === 'string') { try { said.push(JSON.parse(init.body).text); } catch {} } return send(to, init); };
       navigator.mediaDevices.getUserMedia = async (want) => {
         const device = await real(want); window.mics.push(device.getTracks()[0]);
         const ctx = window.room ??= new AudioContext(); await ctx.resume();
@@ -103,7 +110,7 @@ async function chrome() {
         await new Promise((r) => { n.onended = r; });
       };` });
     await send('Page.navigate', { url });
-    await wait('the example', () => js('!!window.app'), 10_000);
+    if (!own) await wait('the example', () => js('!!window.app'), 10_000);
     const state = () => js('app.session.get()');
     const quiet = () => wait('voice mode to listen', async () => { const s = await state(); if (s.error) throw new Error(s.error); return s.phase === 'listening'; });
     const list = () => js(`[...document.querySelectorAll('#tasks li')].map((l) => l.textContent).join(',')`);
@@ -117,6 +124,29 @@ async function chrome() {
       if ((await state()).phase !== 'off') await quiet();
     };
 
+    async function ownApp() {
+      const phase = () => js(`document.querySelector('.vm-circle')?.dataset.phase`);
+      const shown = () => js(`['.vm-heard', '.vm-state'].map((c) => document.querySelector(c)?.textContent).filter(Boolean).join(' ')`);
+      const rest = () => wait('voice mode to listen', async () => { if (await js(`/Download/.test(document.querySelector('.vm-panel:not([hidden])')?.innerText ?? '')`)) throw new Error('This app has no voices yet: press Download in it, or start it with the folder that has them'); const p = await js(`document.querySelector('.vm-problem')?.textContent`); if (p) throw new Error(p); return await phase() === 'listening'; });
+      await clickOn(own.button);
+      await rest().catch(async (e) => { throw new Error(`${e.message}. The page shows: ${await js(`document.querySelector('.vm-float')?.outerHTML.replace(/<svg.*?<\\/svg>/s, '').slice(0, 600) ?? 'no circle'`)}`); });
+      report(await js('mics.at(-1)?.readyState === "live"'), `a click on ${own.button}`, 'the microphone is open');
+      for (const { text, want } of own.phrases) {
+        await js('said.length = 0');
+        await say(text);
+        await new Promise((r) => setTimeout(r, 1200)); // the silence that ends an utterance
+        await wait('an answer', async () => await phase() === 'listening' && (await js('said.length') > 0 || !/Understanding|Hearing/.test(await shown())), 45_000);
+        await rest();
+        const got = `${(await js('said')).join(' ')} [${await shown()}]`;
+        report(!want || got.toLowerCase().includes(want.toLowerCase()), text, got);
+      }
+      await say('Voice off.');
+      await wait('voice mode to end', async () => await phase() === 'off', 30_000);
+      report(await js('mics.every((m) => m.readyState === "ended")'), 'Voice off.', 'the microphone is closed');
+    }
+
+    if (own) { await wait(`the button ${own.button} and voice mode in the page (mountVoice)`, () => js(`!!document.querySelector('.vm-float') && !!document.querySelector(${JSON.stringify(own.button)})`), 10_000); await ownApp(); return; }
+
     await clickOn('#voice');
     await quiet();
     report(await js('mics.length === 1 && mics[0].readyState === "live"'), 'a click on the button', 'the microphone is open');
@@ -125,6 +155,7 @@ async function chrome() {
     await step('Yes.', 'the list is sorted', async () => (await list()) === 'apples,bread,milk');
     await step('Type blue shoes into the search box.', 'the search has the words', () => js(`/^blue shoes$/i.test(document.getElementById('search').value)`));
     await step('What is on the list?', 'the agent got the question', () => js(`/what is on the list/i.test(document.getElementById('log').textContent)`));
+    await step('Press delete everything.', 'it is only named', async () => /delete everything is one to press by hand/i.test(await js('said.at(-1)')) && (await list()) === 'apples,bread,milk');
     await step('Clear the list.', 'it asks first', async () => (await state()).waits === 'yes-no' && (await list()) !== '');
     await step('No.', 'nothing was cleared', async () => (await state()).waits === null && (await list()) === 'apples,bread,milk');
     await step('Clear the list.', 'it asks again', async () => (await state()).waits === 'yes-no');
@@ -157,7 +188,13 @@ async function chrome() {
   }
 }
 
-try { await (process.argv.includes('--chrome') ? chrome() : models()); }
+const at = process.argv.indexOf('--app');
+const [url, button, ...phrases] = at < 0 ? [] : process.argv.slice(at + 1);
+if (at >= 0 && (!URL.canParse(url) || !button)) { console.error('--app needs the address, the button (a CSS selector) and what to say.'); process.exit(2); }
+try {
+  if (url) await chrome({ url, button, phrases: phrases.map((p) => { const [text, want] = p.split('=>').map((s) => s.trim()); return { text, want }; }) });
+  else await (process.argv.includes('--chrome') ? chrome() : models());
+}
 catch (e) { report(false, 'the check itself', e.message); }
 finally { voice.stop(); }
 console.log(bad === 0 ? '\nEverything was understood.' : `\n${bad} went wrong.`);

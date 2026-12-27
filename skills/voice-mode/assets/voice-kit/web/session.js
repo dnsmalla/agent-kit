@@ -24,12 +24,12 @@ const ECHO_ENDS_MS = 450;
  * @param {{
  *   openMic: (on: { onFrame(f: Float32Array): void, onLost(): void }) => Promise<() => void>,
  *   hear: (sound: Float32Array, language: string, signal: AbortSignal) => Promise<string>,
- *   voice: { unlock(): void, speak(text: string): Promise<void>, cancel(): void },
+ *   voice: { unlock(): void, speak(text: string): Promise<boolean | void>, cancel(): void },
  *   onText: (text: string, info: { language: string, signal: AbortSignal }) => string | AsyncIterable<string> | Promise<string | AsyncIterable<string>>,
  *   command?: (text: string, info: { language: string }) => Action | null | Promise<Action | null>,
  *   control?: (want: { kind: "press" | "type", name: string, text?: string }) => any,
  *   names?: string[], language?: string, saveLanguage?: (language: string) => void, now?: () => number,
- * }} d `onText` is your agent: everything that is no command. `command` has your app's own commands; it goes before pressing
+ * }} d `voice.speak` answers false when the line was not heard to its end. `onText` is your agent: everything that is no command. `command` has your app's own commands; it goes before pressing
  *   buttons. `control` is findControl of controls.js.
  */
 export function createVoiceSession(d) {
@@ -96,11 +96,15 @@ export function createVoiceSession(d) {
       recent = `${recent} ${plainWords(line.text)}`.slice(-4000);
       said.push(line.text);
       changed();
-      await d.voice.speak(line.text);
+      const heardAll = await d.voice.speak(line.text) !== false;
       lastSpokeAt = now();
       if (current !== line) continue; // cut off
       current = null;
-      if (line.ask) { line.ask.queued = false; line.ask.armedAt = now(); }
+      if (!line.ask) continue;
+      line.ask.queued = false;
+      // A question nobody heard is not answered by voice; the next words bring it up again.
+      if (heardAll) line.ask.armedAt = now();
+      else error = "The question could not be read aloud. Please answer it on the screen.";
     }
     pumping = false;
     changed();
@@ -156,6 +160,8 @@ export function createVoiceSession(d) {
     if (!a) return false;
     // An answer begun before the question had been heard to its end is not one.
     const heardFirst = a.armedAt !== null && startedAt >= a.armedAt;
+    if (cmd === "repeat") { a.armedAt = null; return true; } // read again
+    if (cmd === "stop" && !a.own) { settle(a, false); return false; } // and it ends the answer
     if (cmd !== "yes" && cmd !== "no") {
       if (a.own) { settle(a, null); return false; } // moved on
       if (cmd) return false;
@@ -198,6 +204,7 @@ export function createVoiceSession(d) {
   }
 
   async function understood(text, startedAt) {
+    const { signal } = life;
     heard = text;
     const cmd = parseCommand(text, language);
     if (cmd?.kind === "off") { stop(); return; }
@@ -212,6 +219,7 @@ export function createVoiceSession(d) {
       case "language": setLanguage(cmd.language); return;
     }
     const own = await d.command?.(text, { language });
+    if (signal.aborted) return;
     const action = own ?? (cmd?.kind === "press" || cmd?.kind === "type" ? press(cmd) : null);
     if (action) act(action); else void toAgent(text);
   }
@@ -307,7 +315,7 @@ export function createVoiceSession(d) {
       if (signal.aborted) return;
       try {
         if ((cut !== null && isScrap(text, cut, after, level)) || !text || isFiller(text) || (over && isEcho(text))) { queue = [...held, ...queue]; held = []; }
-        else { lastEcho = 0; await understood(text, at); }
+        else { lastEcho = 0; await understood(text, over ? -Infinity : at); } // over its own voice: that may be the echo, so no answer to a question
       } catch (e) { if (!signal.aborted) say(errorText(e)); }
       if (signal.aborted) return;
       understanding -= 1;
@@ -397,7 +405,8 @@ export function createVoiceSession(d) {
       segments.reset();
       if (talk) { talk = null; queue = [...held, ...queue]; held = []; void pump(); }
     } else {
-      try { await listen(life.signal); } catch (e) { fail(e); }
+      const { signal } = life;
+      try { await listen(signal); } catch (e) { if (!signal.aborted && !muted) fail(e); }
     }
     changed();
   }

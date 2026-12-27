@@ -84,7 +84,7 @@ export function mountVoice({ button, name = "Voice", names = [], onText, command
     button.setAttribute("aria-pressed", String(on));
     float.hidden = !on && !(open && needs !== null);
     circle.dataset.phase = s.phase;
-    circle.toggleAttribute("data-open", on && s.phase !== "starting" && !s.muted);
+    circle.toggleAttribute("data-open", on && !s.muted);
     circle.toggleAttribute("data-muted", s.muted);
     circle.setAttribute("aria-expanded", String(open));
     circle.setAttribute("aria-label", `${name} settings. ${text}`);
@@ -117,6 +117,7 @@ export function mountVoice({ button, name = "Voice", names = [], onText, command
     loading = true;
     notice = null;
     step = null;
+    needed = null; // the same trouble again opens the panel again
     speech.unlock(); // in the click itself: the window may start sound only there
     try {
       const status = await client.status();

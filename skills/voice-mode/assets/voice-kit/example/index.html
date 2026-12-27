@@ -8,7 +8,7 @@
 <h1>Shopping list</h1>
 <p><button id="voice" type="button">Voice</button> Then say “add milk”, “what is on the list?”, “press sort” or “clear the list”.</p>
 <label>Search <input id="search" type="search"></label>
-<button id="sort" type="button">Sort</button>
+<button id="sort" type="button">Sort</button> <button id="wipe" type="button" title="Delete everything">✕</button>
 <ul id="tasks"></ul>
 <p id="log" role="log"></p>
 <script type="module">
@@ -17,6 +17,7 @@
   let items = ["bread", "apples"];
   const show = () => { $("tasks").replaceChildren(...items.map((text) => Object.assign(document.createElement("li"), { textContent: text }))); };
   $("sort").onclick = () => { items.sort(); show(); };
+  $("wipe").onclick = () => { items = []; show(); };
   show();
 
   window.app = mountVoice({

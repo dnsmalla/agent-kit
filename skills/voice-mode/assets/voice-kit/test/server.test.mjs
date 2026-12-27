@@ -63,16 +63,20 @@ test('speaking: the pieces arrive, and a failure is an error before the first so
 });
 
 test('a line the voice cannot say is said by the system; a cancelled one ends', async () => {
-  const system = { said: [], say: async (t) => { system.said.push(t); }, cancel() {} };
+  const system = { said: [], say: async (t) => { system.said.push(t); return true; }, cancel() {} };
   const sound = { add() {}, left: () => 0, stop() {} };
   const speaker = { unlock() {}, open: () => sound };
   const broken = createSpeech({ client: { async *speak() { throw new Error('no'); } }, voice: () => 'claire', speaker, system });
-  await broken.speak('One.');
+  assert.equal(await broken.speak('One.'), true);
   assert.deepEqual(system.said, ['One.']);
   const endless = createSpeech({ client: { async *speak(_t, _v, signal) { yield 'AAAA'; await once(signal, 'abort'); } }, voice: () => 'claire', speaker, system });
   const line = endless.speak('Two.');
   endless.cancel();
-  await line;
+  assert.equal(await line, false);
+  const half = createSpeech({ client: { async *speak() { yield 'AAAA'; throw new Error('it broke'); } }, voice: () => 'claire', speaker, system });
+  assert.equal(await half.speak('Three.'), false); // only a part was heard
+  const whole = createSpeech({ client: { async *speak() { yield 'AAAA'; } }, voice: () => 'claire', speaker, system });
+  assert.equal(await whole.speak('Four.'), true);
   assert.deepEqual(system.said, ['One.']);
 });
 

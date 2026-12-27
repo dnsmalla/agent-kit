@@ -8,7 +8,7 @@ const FIELD = 'textarea, select, input:not([type]), input[type="text"], input[ty
 const NEVER = ".vm-float, .xterm, .monaco-editor, .cm-editor";
 const SECRET = /\b(?:key|token|secret|password|passphrase|pin|code)\b/i;
 /** What cannot be undone, leaves this computer or grants a right. Add your app's own words; `data-voice="click"` around a part does the same. */
-const NEEDS_HAND = /\b(?:delete|remove|trash|discard|drop|reset|revert|replace|overwrite|clear|forget|revoke|install|uninstall|sign (?:in|out|up)|log ?(?:in|out)|disconnect|push|ship|publish|merge|deploy|release|send|share|invite|upload|submit|apply|approve|allow|trust|bypass|accept|confirm|deny|reject|quit|restart|leave|anyway|buy|pay|order|checkout|subscribe|transfer|post|roll back|restore|rotate)\b|削除|消去|破棄|リセット|送信|送る|公開|共有|招待|アップロード|投稿|承認|許可|同意|確定|購入|支払|注文|ログアウト|サインアウト|ログイン|サインイン|インストール|終了/i;
+const NEEDS_HAND = /\b(?:delete|remove|erase|bin|trash|discard|drop|reset|revert|replace|overwrite|clear|forget|revoke|install|uninstall|sign (?:in|out|up)|log ?(?:in|out)|disconnect|push|ship|publish|merge|deploy|release|send|share|invite|upload|submit|apply|approve|allow|trust|bypass|accept|confirm|deny|reject|quit|restart|leave|anyway|buy|pay|order|checkout|subscribe|transfer|post|roll back|restore|rotate)\b|削除|消去|破棄|リセット|送信|送る|公開|共有|招待|アップロード|投稿|承認|許可|同意|確定|購入|支払|注文|ログアウト|サインアウト|ログイン|サインイン|インストール|終了/i;
 const ONLY_SHOWS = /^(?:reload|refresh|close|close tab|cancel|back|previous|next|up|down|fit|collapse|expand|home|help|history|dismiss|skip|copy|preview|result|raw|done|stop|mute|zoom (?:in|out)|jump to .*|(?:open|show|hide|view|browse|edit|search|filter|find)\b.*)$/i;
 const visible = (el) => !el.closest('[hidden], [inert], [aria-hidden="true"]') && !el.closest(NEVER) && !el.matches(':disabled, [aria-disabled="true"]')
   && (el.checkVisibility ? el.checkVisibility({ visibilityProperty: true }) : el.getClientRects().length > 0);
@@ -16,7 +16,7 @@ function labelOf(el) {
   const by = el.getAttribute("aria-labelledby")?.split(/\s+/).map((id) => document.getElementById(id)?.textContent ?? "").join(" ");
   const own = "labels" in el ? el.labels?.[0]?.textContent : null;
   const text = el.matches("input, textarea, select") ? el.getAttribute("placeholder") : el.innerText ?? el.textContent;
-  const name = [el.getAttribute("aria-label"), by, own, text, el.title].find((s) => s?.trim()) ?? "";
+  const name = [el.getAttribute("aria-label"), by, own, text, el.title].find((s) => /[\p{L}\p{N}]/u.test(s ?? "")) ?? ""; // "✕" is no name, its title is
   return name.trim().split("\n")[0].replace(/\s+/g, " ").replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N})?!.]+$/gu, "").slice(0, 60);
 }
 function isOn(el) {
@@ -28,10 +28,12 @@ function isOn(el) {
 function howFar(el, label) {
   if (el.closest('[data-voice="click"]'))
     return "click";
-  if (el.matches('[role="tab"], [role="treeitem"], summary, [aria-expanded], [aria-haspopup]'))
+  if (el.matches('[role="tab"], [role="treeitem"], summary'))
     return "now";
   if (NEEDS_HAND.test(label))
-    return "click";
+    return "click"; // also when it has a menu: "Delete" with an arrow deletes
+  if (el.matches("[aria-expanded], [aria-haspopup]"))
+    return "now";
   return isOn(el) === null && !el.matches('a[href^="http"]') && ONLY_SHOWS.test(label) ? "now" : "ask";
 }
 /** An open dialog is all there is while it is open. */

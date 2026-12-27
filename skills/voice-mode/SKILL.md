@@ -8,9 +8,8 @@ description: >-
 
 # Voice mode
 
-LLM-IDE's voice mode ("Vive"), as a kit for any app with a web page and a Node server on the user's own Mac: a button, a circle the user
-can drag, listening and speaking in English and Japanese with models that run on the Mac, spoken commands, buttons pressed by name, and
-questions answered by voice. **Copy the kit, do not write voice code from scratch**: every odd-looking line in it is a fault that was
+LLM-IDE's voice mode ("Vive") as a kit for any app with a web page and a Node server on the user's own Mac: a button, a draggable circle,
+listening and speaking in English and Japanese on the Mac, spoken commands, buttons pressed by name, questions answered by voice. **Copy the kit, do not write voice code from scratch**: every odd-looking line in it is a fault that was
 found by use.
 
 ## When not to use it
@@ -22,7 +21,7 @@ found by use.
 ## What the user must know first
 
 Tell them before you start: a 4.1 GB download (asked for in the app, never started by you), 6 GB of disk, about 5 GB of memory while in
-use. Ask only what you cannot find out: **what the app calls it** (default "Voice"; HTC owns the name VIVE, so "Vive" needs a check
+use, and **one click (or Enter) on the button each time the page loads**: a browser opens the microphone only then. Ask only what you cannot find out: **what the app calls it** (default "Voice"; HTC owns the name VIVE, so "Vive" needs a check
 before a public release), and **which actions must stay a click**.
 
 ## Procedure
@@ -31,27 +30,33 @@ before a public release), and **which actions must stay a click**.
    sends the user's text to its agent (or answers it). No agent: `onText` returns a sentence that says what can be said.
 2. **Copy** `assets/voice-kit/server` and `assets/voice-kit/web` into the app, whole. Plain ES modules with no dependencies. The
    `web` files must be served as files (the microphone's worklet loads by address); with a bundler, copy them to its public folder.
-   They need `.mjs`, or `"type": "module"`, only where Node reads them.
+   They need `.mjs`, or `"type": "module"`, only where Node reads them. Not under `/voice/`: the routes own every path there (change
+   it with `base`).
 3. **Server**: before the app's own routes, on a server bound to `127.0.0.1`:
    ```js
    const voice = createVoice({ dir: join(dataDir, 'voice') });
    const handleVoice = createVoiceRoutes(voice, { origins: [] }); // the page's origin, when another server or a desktop shell serves it
    if (await handleVoice(req, res)) return;
    ```
-   Call `voice.stop()` when the server ends. Keep the app's own sign-in in front of it if it has one.
-4. **Page**: load `circle.css`, set its `--vm-*` colours to the app's, and mount it once:
+   Call `voice.stop()` when the server ends. Keep the app's own sign-in in front of it if it has one. Give each app its own folder:
+   sharing one saves the download, but "remove" in one app then removes it for both, so only when the user asks for it.
+4. **Page**: load `circle.css`, set its `--vm-*` colours to the app's on `.vm-float` (it is a child of `body`, so a theme class on `body` or
+   `html` reaches it), and mount it once:
    ```js
    const vive = mountVoice({ button, name: 'Voice', onText, command });
    ```
    - `onText(text, { signal, language })` → a string or an async iterable of pieces. Pass `signal` on: "stop" aborts it. Tell the
      agent that its answer is read aloud: short sentences, no tables, no code.
    - `command(text, { language })` → `null`, or `{ say, run }` (at once), `{ ask, run }` (after a "yes"), `{ byHand: label }` (named
-     only). Whole utterances only; match with `parseCommand`-like exact words, never with a model.
+     only). Whole utterances only; match exact words, never with a model.
+     Only "press X" is looked for on the screen. "Delete the pancakes" goes to your agent: if that has a tool which deletes, sends or
+     pays, catch those words here with `byHand`, or let the tool ask through `session.ask` with `needsClick`.
    - `await vive.session.ask(question, { needsClick, signal })` → `true`, `false` or `null` (no answer: treat it as **not allowed**).
      Use it for the agent's own questions and approvals. Abort `signal` when the user clicks on the screen.
    - `vive.destroy()` when the page or the signed-in user goes away.
 5. **Mark what is risky**: `data-voice="click"` on every control that deletes, sends, pays, publishes or grants a right and whose label does
-   not say so. Read the list in `web/controls.js` (`NEEDS_HAND`) and add the app's own words.
+   not say so. Read the list in `web/controls.js` (`NEEDS_HAND`) and add the app's own words. A control that shows only a sign (✕, 🗑)
+   needs an `aria-label` or `title`: without a name voice cannot find it.
 6. **Desktop shell** (Tauri, Electron): read `references/desktop-shell.md` first; without its entries macOS denies the microphone silently.
 7. **Check** (below), then let the user try it with their own voice. Say that this part is theirs.
 
@@ -75,11 +80,13 @@ From a copy of the whole kit (`assets/voice-kit`):
 | `npm test` | words, turns, questions, routes; no download |
 | `VOICE_DIR=<dir> node test/real-voice.mjs` | the models understand the commands |
 | `VOICE_DIR=<dir> node test/real-voice.mjs --chrome` | the example app, by voice, in a real browser |
+| `… node test/real-voice.mjs --app <address> '<button>' "<say> => <must come back>" …` | **your app**, the same way |
 
 `VOICE_DIR` is the folder given to `createVoice`. A Mac with LLM-IDE's voices has it already:
 `~/Library/Application Support/llm-ide-desktop/core/natural-voice` (use it for checks; never install or delete there). Local listening is
-refused in some agents' sandboxes: `EPERM` is that, not a fault. Then check the app itself: the button, one question, one command, one
-risky control ("press delete" must only be named), "voice off", and that the microphone sign of macOS is gone.
+refused in some agents' sandboxes: `EPERM` is that, not a fault. Use `--app` on the running app with one question, one command,
+one harmless button and one risky one (`"Press delete pancakes. => by hand"`); it ends with "voice off" and looks whether the microphone
+closed.
 
 ## Common mistakes
 
@@ -87,8 +94,6 @@ risky control ("press delete" must only be named), "voice off", and that the mic
 |---|---|
 | The browser's `SpeechRecognition` | It sends the sound away, and a desktop window has none |
 | Waiting for the agent before listening again | `onText` returns at once or streams; "stop" must always be heard |
-| Showing the circle only | Keep the button too: the circle exists only while voice mode is on |
-| Starting the download for the user | The panel asks; the user presses Download |
 | Reporting "works" from fakes | Run the real checks, and say what only the user's voice can show |
 
 ## Limits
