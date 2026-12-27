@@ -1,0 +1,29 @@
+/* Set the --vm-* colours to your app's own; these follow the system's light and dark. */
+:root { --vm-surface: light-dark(#fff, #202124); --vm-text: light-dark(#1b1c1e, #eceef0); --vm-muted: light-dark(#5b6067, #a5abb3); --vm-border: light-dark(#d5d8dc, #44484e); --vm-accent: light-dark(#1a63d8, #7db0ff); --vm-danger: light-dark(#c5221f, #ff8078); }
+.vm-float { position: fixed; z-index: 60; width: 44px; height: 44px; font: 14px/1.4 system-ui, sans-serif; }
+.vm-float[hidden], .vm-float [hidden] { display: none; }
+/* Red means one thing: the microphone is open. */
+.vm-circle { --vm-tone: var(--vm-muted); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 2px solid var(--vm-tone); border-radius: 50%; background: var(--vm-surface); color: var(--vm-tone); box-shadow: 0 4px 16px rgb(0 0 0 / 30%); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.vm-circle:active { cursor: grabbing; }
+.vm-circle:focus-visible, .vm-btn:focus-visible { outline: 2px solid var(--vm-accent); outline-offset: 2px; }
+.vm-circle[data-open] { --vm-tone: var(--vm-danger); }
+.vm-circle:not([data-muted]) .vm-slash { display: none; }
+.vm-circle[data-phase="hearing"] { box-shadow: 0 0 0 5px color-mix(in srgb, var(--vm-danger) 30%, transparent); }
+.vm-circle[data-phase="speaking"] { box-shadow: 0 0 0 5px color-mix(in srgb, var(--vm-accent) 40%, transparent); }
+.vm-circle:is([data-phase="understanding"], [data-phase="working"], [data-phase="starting"]) { animation: vm-busy 1.2s ease-in-out infinite; }
+@keyframes vm-busy { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--vm-muted) 40%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .vm-circle { animation: none !important; } }
+/* The panel opens to the middle of the window, so it fits wherever the circle is. */
+.vm-panel { position: absolute; display: flex; flex-direction: column; gap: 8px; width: max-content; min-width: 210px; max-width: min(320px, calc(50vw - 72px)); box-sizing: border-box; padding: 8px 12px; border: 1px solid var(--vm-border); border-radius: 12px; background: var(--vm-surface); color: var(--vm-text); box-shadow: 0 6px 24px rgb(0 0 0 / 25%); }
+.vm-float[data-x="right"] .vm-panel { right: calc(100% + 8px); }
+.vm-float[data-x="left"] .vm-panel { left: calc(100% + 8px); }
+.vm-float[data-y="bottom"] .vm-panel { bottom: 0; }
+.vm-float[data-y="top"] .vm-panel { top: 0; }
+.vm-text { display: flex; flex-direction: column; min-width: 0; }
+.vm-text progress { width: 100%; }
+.vm-state { font-weight: 600; }
+.vm-heard { color: var(--vm-muted); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.vm-problem { color: var(--vm-danger); }
+.vm-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.vm-btn { flex: none; padding: 3px 10px; border: 1px solid var(--vm-border); border-radius: 6px; background: var(--vm-surface); color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
+.vm-btn:hover { background: color-mix(in srgb, var(--vm-text) 8%, var(--vm-surface)); }

@@ -15,6 +15,11 @@ commit the updated lock. Check this file first for `BREAKING` entries.
 
 ## [Unreleased]
 
+### Added
+- `voice-mode`: LLM-IDE's voice mode ("Vive") as a kit for other apps on a Mac with Apple silicon. Listening and speaking
+  on the computer in English and Japanese, the draggable circle, spoken commands, the safety rules, an example app and
+  its tests. About 2 MB, most of it the twelve voice samples.
+
 ### Fixed
 - SessionStart memory hook (`load-memory.sh`) no longer waits for the graph refresh, which took about as long as
   the hook's timeout and could lose the memory output. The refresh runs detached behind a lock, and is skipped when

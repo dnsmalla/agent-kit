@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Voice mode example</title>
+<link rel="stylesheet" href="/web/circle.css">
+<style>:root { color-scheme: light dark; } body { font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1rem; } #tasks li button { margin-left: .5rem; }</style>
+<h1>Shopping list</h1>
+<p><button id="voice" type="button">Voice</button> Then say “add milk”, “what is on the list?”, “press sort” or “clear the list”.</p>
+<label>Search <input id="search" type="search"></label>
+<button id="sort" type="button">Sort</button>
+<ul id="tasks"></ul>
+<p id="log" role="log"></p>
+<script type="module">
+  import { mountVoice } from "/web/circle.js";
+  const $ = (id) => document.getElementById(id);
+  let items = ["bread", "apples"];
+  const show = () => { $("tasks").replaceChildren(...items.map((text) => Object.assign(document.createElement("li"), { textContent: text }))); };
+  $("sort").onclick = () => { items.sort(); show(); };
+  show();
+
+  window.app = mountVoice({
+    button: $("voice"),
+    // Your app's own commands: exact words, no model. Return null for everything else.
+    command(text) {
+      const words = text.toLowerCase().replace(/[.,!?]/g, "").trim();
+      const add = /^add (.+)$/.exec(words);
+      if (add) return { say: `${add[1]} is on the list.`, run: () => { items.push(add[1]); show(); } };
+      if (words === "clear the list") return { ask: "The whole list will be emptied. Shall I?", say: "The list is empty.", run: () => { items = []; show(); } };
+      return null;
+    },
+    // Everything else goes to your agent. It may answer in pieces (an async iterable), and `signal` stops it.
+    async *onText(text, { signal }) {
+      $("log").textContent = text;
+      yield `There are ${items.length} things on the list: `;
+      yield `${items.join(", ")}.`;
+    },
+  });
+</script>
+</html>

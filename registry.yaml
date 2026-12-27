@@ -348,6 +348,12 @@ skills:
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
     version: 1.0.0
+  - id: voice-mode
+    family: domain
+    path: skills/voice-mode
+    tools: [claude, cursor, codex, agents, gemini]
+    stacks: []
+    version: 1.0.0
   - id: where-to-add
     family: domain
     path: skills/where-to-add
