@@ -94,7 +94,7 @@ async function chrome(own) {
       window.mics = [];
       window.said = [];
       const send = window.fetch.bind(window);
-      window.fetch = (to, init) => { if (/\\/speak$/.test(String(to?.url ?? to)) && typeof init?.body === 'string') { try { said.push(JSON.parse(init.body).text); } catch {} } return send(to, init); };
+      window.fetch = (to, init) => { if (window.pretend && /\\/voice$/.test(String(to))) return Promise.resolve(Response.json(window.pretend)); if (/\\/speak$/.test(String(to?.url ?? to)) && typeof init?.body === 'string') { try { said.push(JSON.parse(init.body).text); } catch {} } return send(to, init); };
       navigator.mediaDevices.getUserMedia = async (want) => {
         const device = await real(want); window.mics.push(device.getTracks()[0]);
         const ctx = window.room ??= new AudioContext(); await ctx.resume();
@@ -147,8 +147,20 @@ async function chrome(own) {
 
     if (own) { await wait(`the button ${own.button} and voice mode in the page (mountVoice)`, () => js(`!!document.querySelector('.vm-float') && !!document.querySelector(${JSON.stringify(own.button)})`), 10_000); await ownApp(); return; }
 
+    // Without the voices: the panel offers them, also after Escape, and is gone once voice mode starts.
+    const panelText = () => js(`document.querySelector('.vm-float').hidden || document.querySelector('.vm-panel').hidden ? '' : document.querySelector('.vm-panel').innerText`);
+    await js(`window.pretend = { state: 'off', error: null, doneBytes: 0, totalBytes: 4.1e9, voices: [] }`);
+    await clickOn('#voice');
+    const offered = await wait('the offer', panelText, 5_000);
+    await js(`document.querySelector('.vm-panel').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
+    const closed = await panelText();
+    await clickOn('#voice');
+    report(/4\.1 GB/.test(offered) && closed === '' && /4\.1 GB/.test(await wait('the offer again', panelText, 5_000)), 'without the voices', 'the panel offers the download, and again after Escape');
+    await js('window.pretend = null');
+
     await clickOn('#voice');
     await quiet();
+    report(await panelText() === '', 'voice mode starts', 'the panel is closed');
     report(await js('mics.length === 1 && mics[0].readyState === "live"'), 'a click on the button', 'the microphone is open');
     await step('Add milk.', 'milk is on the list', async () => (await list()) === 'bread,apples,milk');
     await step('Press sort.', 'it asks first', async () => (await state()).waits === 'yes-no' && (await list()) === 'bread,apples,milk');

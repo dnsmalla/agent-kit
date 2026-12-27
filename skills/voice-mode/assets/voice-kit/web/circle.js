@@ -117,6 +117,7 @@ export function mountVoice({ button, name = "Voice", names = [], onText, command
     loading = true;
     notice = null;
     step = null;
+    if (byItself) { byItself = false; open = false; }
     needed = null; // the same trouble again opens the panel again
     speech.unlock(); // in the click itself: the window may start sound only there
     try {

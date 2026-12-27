@@ -18,7 +18,8 @@ commit the updated lock. Check this file first for `BREAKING` entries.
 ### Added
 - `voice-mode`: LLM-IDE's voice mode ("Vive") as a kit for other apps on a Mac with Apple silicon. Listening and speaking
   on the computer in English and Japanese, the draggable circle, spoken commands, the safety rules, an example app and
-  its tests. About 2 MB, most of it the twelve voice samples.
+  its tests. About 2 MB, most of it the twelve voice samples. Free for private use only, see its `LICENSE`; also at
+  https://github.com/dnsmalla/voice-mode.
 
 ### Fixed
 - SessionStart memory hook (`load-memory.sh`) no longer waits for the graph refresh, which took about as long as
