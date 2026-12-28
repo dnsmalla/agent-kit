@@ -250,7 +250,8 @@ def _relink(src, link):
     return True
 
 def _stem(name):
-    return name[:-3] if name.endswith(".md") else name
+    root, ext = os.path.splitext(name)
+    return root if ext in (".md", ".toml") else name  # Codex agents are .toml
 
 def _kit_managed_dir(path):
     # A real directory holding nothing but links back into this kit — i.e.

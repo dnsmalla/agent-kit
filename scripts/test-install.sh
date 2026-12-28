@@ -16,6 +16,7 @@
 #   9. un-exclude    — clearing the exclude restores the whole-dir link
 #  10. kinds         — excluding a command never drops the same-named skill
 #  11. user dir      — a user's own commands/ dir is never written into
+#  12. codex agent   — an --exclude'd agent has no .toml in .codex/agents
 #
 # Dependency-light: bash + python3 (already required by install.sh). Run from CI.
 set -uo pipefail
@@ -154,6 +155,13 @@ n5=$(ls -A "$H5/.claude/commands" | wc -l | tr -d ' ')
 if [ "$n5" = "1" ] && [ -f "$H5/.claude/commands/mine.md" ]; then
   note "✓ a user's own commands/ dir was not written into"
 else fail "user's commands/ dir now holds $n5 entries (expected only mine.md)"; fi
+
+# --- 12: an excluded agent is gone from Codex too (its agents are .toml) --------
+H6="$TMP/h6"; mkdir -p "$H6"
+bash "$REPO/scripts/install.sh" "$H6" --tool codex --exclude "agent:planner" >/dev/null 2>&1
+if [ ! -e "$H6/.codex/agents/planner.toml" ] && [ -e "$H6/.codex/agents/architect.toml" ]; then
+  note "✓ an excluded agent is absent from .codex/agents while its siblings stay linked"
+else fail "agent:planner is still in .codex/agents (or its siblings are gone)"; fi
 
 echo
 if [ "$fails" -eq 0 ]; then echo "✓ install.sh behavioural tests passed"; exit 0

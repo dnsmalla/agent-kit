@@ -26,6 +26,8 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   since June.
 
 ### Fixed
+- `install.sh --exclude agent:<name>` now also leaves the agent out of Codex. It matched `.md` names only, and Codex loads
+  `.toml` files.
 - `gurobi_specialist`: four examples were wrong. Model setup crashed without a `debug/` folder (also in `gurobi-params`),
   the relaxation never solved and changed the original model, reading the schedule of a MIP crashed on `.RC`, and the
   constraint check called normal slack a violation.
