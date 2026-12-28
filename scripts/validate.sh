@@ -99,17 +99,17 @@ for f in "$agents"/*.md; do
   [ "$base" = "README" ] && continue
   checked=$((checked + 1))
   fm="$(frontmatter "$f")"
-  echo "$fm" | grep -qx "name: $base" || fail "claude/agents/$base.md: 'name' must be '$base'"
+  grep -qx "name: $base" <<< "$fm" || fail "claude/agents/$base.md: 'name' must be '$base'"
   echo "$fm" | has_field description || fail "claude/agents/$base.md: missing 'description'"
   # The main session is the only orchestrator (orchestration_policy §4).
-  if echo "$fm" | grep -q '^tools:'; then
-    echo "$fm" | grep -qE '^tools:.*\bAgent\b' && fail "claude/agents/$base.md: a specialist must not have the Agent tool"
+  if grep -q '^tools:' <<< "$fm"; then
+    grep -qE '^tools:.*\bAgent\b' <<< "$fm" && fail "claude/agents/$base.md: a specialist must not have the Agent tool"
   else
-    echo "$fm" | grep -qE '^disallowedTools:.*\bAgent\b' || fail "claude/agents/$base.md: needs 'disallowedTools: Agent'"
+    grep -qE '^disallowedTools:.*\bAgent\b' <<< "$fm" || fail "claude/agents/$base.md: needs 'disallowedTools: Agent'"
   fi
   # The contract (agents/README.md): model, turn limit, three sections, known verdicts.
   echo "$fm" | has_field model || fail "claude/agents/$base.md: missing 'model'"
-  echo "$fm" | grep -qE '^maxTurns: [1-9][0-9]*$' || fail "claude/agents/$base.md: 'maxTurns' must be a number"
+  grep -qE '^maxTurns: [1-9][0-9]*$' <<< "$fm" || fail "claude/agents/$base.md: 'maxTurns' must be a number"
   for h in Input Rules Report; do
     grep -qx "## $h" "$f" || fail "claude/agents/$base.md: missing '## $h'"
   done
