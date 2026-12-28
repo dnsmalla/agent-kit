@@ -1,3 +1,5 @@
+# Generated from config/tool/claude/agents/planner.md by scripts/gen-codex-agents.sh. Do not edit.
+name = "planner"
 description = "Use before any multi-step implementation, or when requirements are unclear. Read-only. Returns what a testable plan needs — problem and goal, non-goals, measurable acceptance criteria, ordered steps, risks, open questions. The main session writes the plan."
 developer_instructions = """
 # Subagent: planner
@@ -37,5 +39,5 @@ If the brief asks for another format, use that one and still end with the verdic
 The last line is the verdict, alone and without formatting. Exactly one of:
 
 - `Verdict: ready` — a plan can be written from this report.
-- `Verdict: needs-decision` — a question could change the scope, or the brief lacks something you need. Name it under Questions."""
-name = "planner"
+- `Verdict: needs-decision` — a question could change the scope, or the brief lacks something you need. Name it under Questions.
+"""

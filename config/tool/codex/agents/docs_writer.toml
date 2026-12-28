@@ -1,3 +1,5 @@
+# Generated from config/tool/claude/agents/docs_writer.md by scripts/gen-codex-agents.sh. Do not edit.
+name = "docs_writer"
 description = "Use for any change affecting setup, usage, or architecture. Writes concise, accurate docs (README, guides, migration notes) with commands and file paths checked against the code. Changes documentation only."
 developer_instructions = """
 # Subagent: docs_writer
@@ -35,5 +37,5 @@ If the brief asks for another format, use that one and still end with the verdic
 The last line is the verdict, alone and without formatting. Exactly one of:
 
 - `Verdict: done` — the pages match the code, and you checked each command, path and name.
-- `Verdict: blocked` — anything less. Say what is finished, and what you need to go on."""
-name = "docs_writer"
+- `Verdict: blocked` — anything less. Say what is finished, and what you need to go on.
+"""

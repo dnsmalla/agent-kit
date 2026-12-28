@@ -20,6 +20,8 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   on the computer in English and Japanese, the draggable circle, spoken commands, the safety rules, an example app and
   its tests. About 2 MB, most of it the twelve voice samples. Free for private use only, see its `LICENSE`; also at
   https://github.com/dnsmalla/voice-dive.
+- `scripts/gen-codex-agents.sh`: one source per agent. It writes the Codex agents from the Claude ones, and `validate.sh`
+  fails when they differ. Codex now also has `code-reviewer` and `gurobi_specialist`, which it could not load before.
 - `code-reviewer` Claude subagent, without edit tools. `/review` dispatches it, but the kit had shipped no such agent
   since June.
 
@@ -52,6 +54,7 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   when it is under 100 KB.
 
 ### Removed
+- `config/tool/codex/agents/*.md`: copies that Codex never loaded. The `.toml` files are the Codex agents.
 - **BREAKING:** the `manager_orchestrator` agent (Claude and Codex). The main session is the only orchestrator now: a
   manager running as a subagent could not ask the user anything and returned only its final message. Its playbook is in
   the orchestration policy, §4. `/plan` asks `planner`, `architect` and `security_analyst` where the goal needs them and

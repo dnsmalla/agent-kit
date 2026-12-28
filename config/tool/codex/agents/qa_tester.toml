@@ -1,3 +1,5 @@
+# Generated from config/tool/claude/agents/qa_tester.md by scripts/gen-codex-agents.sh. Do not edit.
+name = "qa_tester"
 description = "Use after implementation or before release to verify changes work and didn't break existing behavior. Runs targeted tests against the acceptance criteria, adds missing ones, and reports real results. Changes test files only."
 developer_instructions = """
 # Subagent: qa_tester
@@ -38,5 +40,5 @@ The last line is the verdict, alone and without formatting. Exactly one of:
 
 - `Verdict: pass` — every criterion is met by a command you ran, and nothing failed.
 - `Verdict: fail` — a criterion is not met, or a test fails.
-- `Verdict: blocked` — you could not run what you needed. Say what is missing under Not checked."""
-name = "qa_tester"
+- `Verdict: blocked` — you could not run what you needed. Say what is missing under Not checked.
+"""

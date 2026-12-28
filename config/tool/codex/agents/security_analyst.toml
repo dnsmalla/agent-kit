@@ -1,3 +1,5 @@
+# Generated from config/tool/claude/agents/security_analyst.md by scripts/gen-codex-agents.sh. Do not edit.
+name = "security_analyst"
 description = "Use when changes touch auth, secrets, networking, file operations, or input validation. Read-only. Returns confirmed threats and unsafe patterns, each with its mitigation."
 developer_instructions = """
 # Subagent: security_analyst
@@ -39,5 +41,5 @@ The last line is the verdict, alone and without formatting. Exactly one of:
 
 - `Verdict: approve` — no Critical or Major finding.
 - `Verdict: changes` — at least one Critical or Major finding.
-- `Verdict: blocked` — you could not see the change. Say what is missing under Not checked."""
-name = "security_analyst"
+- `Verdict: blocked` — you could not see the change. Say what is missing under Not checked.
+"""

@@ -122,6 +122,13 @@ for a in $(grep -rhoE '`Agent [a-z_-]+`' "$ROOT/config/tool/claude/commands" | t
   [ -f "$agents/$a.md" ] || fail "a claude command dispatches 'Agent $a', which has no agents/$a.md"
 done
 
+# --- Codex agents: generated from the Claude agents -------------------------
+if command -v python3 >/dev/null 2>&1; then
+  bash "$ROOT/scripts/gen-codex-agents.sh" --check || errors=$((errors + 1))
+else
+  echo "  ⚠ python3 not found — skipped the Codex agents check"
+fi
+
 # --- registry.yaml <-> on-disk consistency ---------------------------------
 # Every skills/* and app-family member must have exactly one registry entry,
 # and every registry entry must point at an existing path. Keeps the single

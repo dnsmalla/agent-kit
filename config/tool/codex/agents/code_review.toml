@@ -1,3 +1,5 @@
+# Generated from config/tool/claude/agents/code_review.md by scripts/gen-codex-agents.sh. Do not edit.
+name = "code_review"
 description = "Use ONLY when reviewing Python code changes for GRID coding standards compliance — line length, type hints, Google-style docstrings, error handling, logging, pathlib, Gurobi/Excel/Japanese-language patterns. For non-Python diffs (TypeScript, Swift, Kotlin, markdown, JSON, bash) use the `code-reviewer` agent instead — this agent's checklist will produce noisy false positives on non-Python files."
 developer_instructions = """
 # Subagent: Code Review (GRID Standards)
@@ -166,5 +168,5 @@ The last line is the verdict, alone and without formatting. Exactly one of:
 
 - `Verdict: approve` — no Critical or Major finding.
 - `Verdict: changes` — at least one Critical or Major finding.
-- `Verdict: blocked` — you could not see the change. Say what is missing under Not checked."""
-name = "code_review"
+- `Verdict: blocked` — you could not see the change. Say what is missing under Not checked.
+"""

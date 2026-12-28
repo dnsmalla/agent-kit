@@ -25,7 +25,7 @@ Open the file and decide what it is:
 | Kind | Detection |
 |---|---|
 | **skill** | Path ends in `SKILL.md` (any depth). The skill's name is the parent directory name. The file must have YAML frontmatter with at least `name:` and `description:`. |
-| **agent** | Single `.md` file, name = filename without extension. Must have YAML frontmatter with `name:` and `description:`. Typically lives in a `.claude/agents/` or `.codex/agents/` style location. |
+| **agent** | Single `.md` file, name = filename without extension. Must have YAML frontmatter with `name:` and `description:`. Typically lives in a `.claude/agents/` style location. A Codex `.toml` agent is not promoted directly: write it as a Claude agent first. |
 | **command** | Single `.md` file, name = filename without extension. Must have YAML frontmatter with `name:` and `description:`. Typically lives in a `.claude/commands/` style location. |
 
 If the path is a single `.md` file but you cannot tell whether it's an agent or a command (frontmatter could be either), ask the user once: "agent or command?" Do not guess.
@@ -58,7 +58,7 @@ Compute target paths by kind:
 | Kind | Target |
 |---|---|
 | skill | `<.skills>/skills/<name>/` (the canonical skill source; the render step links it into each tool's skills dir) |
-| agent | **Both** `<.skills>/config/tool/claude/agents/<name>.md` **and** `<.skills>/config/tool/codex/agents/<name>.md` (per-tool parity; Cursor has no agents directory) |
+| agent | `<.skills>/config/tool/claude/agents/<name>.md`, the one source. Then run `scripts/gen-codex-agents.sh` in the kit, which writes `config/tool/codex/agents/<name>.toml` (Cursor has no agents directory). `scripts/validate.sh` must pass: it checks the agent contract in that folder's README |
 | command | `<.skills>/config/tool/claude/commands/<name>.md` (Claude Code only — Codex/Cursor have no native slash-command discovery) |
 
 ## Step 4 — Collision check

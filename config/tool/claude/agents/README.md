@@ -83,7 +83,7 @@ Subagents are invoked when:
 
 ## Creating New Subagents
 
-Copy an agent that does the same kind of work and keep its contract.
+Copy an agent that does the same kind of work and keep its contract. Then run `scripts/gen-codex-agents.sh`, which writes the Codex version.
 
 ```markdown
 ---
@@ -111,7 +111,7 @@ The headings of the answer, then the verdicts:
 - `Verdict: blocked` — what must be true
 ```
 
-Use the verdict words that exist: `ready`, `approve`, `done`, `pass` mean go on; `needs-decision`, `changes`, `fail`, `blocked` mean stop and act. `scripts/validate.sh` checks all of this.
+Use the verdict words that exist: `ready`, `approve`, `done`, `pass` mean go on; `needs-decision`, `changes`, `fail`, `blocked` mean stop and act. `scripts/validate.sh` checks all of this, and that the Codex versions are up to date.
 
 ---
 

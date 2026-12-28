@@ -1,3 +1,5 @@
+# Generated from config/tool/claude/agents/architect.md by scripts/gen-codex-agents.sh. Do not edit.
+name = "architect"
 description = "Use for structural changes, new subsystems, or cross-module refactors. Read-only. Returns the architecture, module boundaries, key tradeoffs, and a migration order."
 developer_instructions = """
 # Subagent: architect
@@ -42,5 +44,5 @@ If the brief asks for another format, use that one and still end with the verdic
 The last line is the verdict, alone and without formatting. Exactly one of:
 
 - `Verdict: ready` — a plan can be written from this design.
-- `Verdict: needs-decision` — a person must choose first, or the brief lacks something you need. Name it under Questions."""
-name = "architect"
+- `Verdict: needs-decision` — a person must choose first, or the brief lacks something you need. Name it under Questions.
+"""

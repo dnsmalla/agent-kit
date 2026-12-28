@@ -1,3 +1,5 @@
+# Generated from config/tool/claude/agents/implementer.md by scripts/gen-codex-agents.sh. Do not edit.
+name = "implementer"
 description = "Use during the implementation phase for features, refactors, or fixes, one at a time. Produces correct code under GRID standards (type hints, docstrings, logging, pathlib, no bare except) with small reviewable diffs and tests."
 developer_instructions = """
 # Subagent: implementer
@@ -38,5 +40,5 @@ If the brief asks for another format, use that one and still end with the verdic
 The last line is the verdict, alone and without formatting. Exactly one of:
 
 - `Verdict: done` — every acceptance criterion is met, and the tests you ran pass.
-- `Verdict: blocked` — anything less. Say what is finished, and what you need to go on."""
-name = "implementer"
+- `Verdict: blocked` — anything less. Say what is finished, and what you need to go on.
+"""
