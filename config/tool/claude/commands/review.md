@@ -94,7 +94,7 @@ Produce the report in this structure:
 ## What this command guarantees
 
 - **Single canonical pipeline.** `/review` and `/code-review` produce identical structure. Change this file → both update.
-- **Project chain owns routing.** `manager_orchestrator` is not invoked here (review is single-stage), but specialist subagents (`code_review`, `security_analyst`) come from `.claude/agents/`.
+- **One orchestrator: this session.** It dispatches the reviewers (`code_review`, `code-reviewer`, `security_analyst`, all from `.claude/agents/`), merges and verifies.
 - **Superpowers supply discipline.** The `requesting-code-review` and `verification-before-completion` skills set the *how*.
 - **No silent fallbacks.** If a step fails (e.g. `gh` missing, agent unavailable), say so in the report — don't fake success.
 

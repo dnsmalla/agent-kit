@@ -4,6 +4,8 @@
 
 **When to invoke**: Changes touching auth, secrets, networking, or file operations.
 
+**You do not start other agents.** The main session does.
+
 ---
 
 ## Mission

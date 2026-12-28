@@ -1,6 +1,7 @@
 ---
 name: implementer
 description: Use during the implementation phase for features, refactors, or fixes. Produces correct code under GRID standards (type hints, docstrings, logging, pathlib, no bare except) with small reviewable diffs and tests or a verification plan.
+disallowedTools: Agent
 model: inherit
 ---
 

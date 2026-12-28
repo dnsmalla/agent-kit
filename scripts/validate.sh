@@ -101,6 +101,12 @@ for f in "$agents"/*.md; do
   fm="$(frontmatter "$f")"
   echo "$fm" | grep -qx "name: $base" || fail "claude/agents/$base.md: 'name' must be '$base'"
   echo "$fm" | has_field description || fail "claude/agents/$base.md: missing 'description'"
+  # The main session is the only orchestrator (orchestration_policy §4).
+  if echo "$fm" | grep -q '^tools:'; then
+    echo "$fm" | grep -qE '^tools:.*\bAgent\b' && fail "claude/agents/$base.md: a specialist must not have the Agent tool"
+  else
+    echo "$fm" | grep -qE '^disallowedTools:.*\bAgent\b' || fail "claude/agents/$base.md: needs 'disallowedTools: Agent'"
+  fi
 done
 for a in $(grep -rhoE '`Agent [a-z_-]+`' "$ROOT/config/tool/claude/commands" | tr -d '`' | awk '{print $2}' | sort -u); do
   [ -f "$agents/$a.md" ] || fail "a claude command dispatches 'Agent $a', which has no agents/$a.md"

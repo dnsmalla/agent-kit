@@ -1,5 +1,5 @@
 ---
-description: "Canonical plan pipeline — brainstorm → manager_orchestrator runs writing-plans with planner/architect specialists. /write-plan is its alias. Use --skip-brainstorm if a spec already exists."
+description: "Canonical plan pipeline — this session brainstorms, asks planner/architect where the goal needs them, and writes the plan with writing-plans. /write-plan is its alias. Use --skip-brainstorm if a spec already exists."
 ---
 
 # /plan — Canonical plan pipeline
@@ -7,7 +7,7 @@ description: "Canonical plan pipeline — brainstorm → manager_orchestrator ru
 This is the **single canonical entry-point** for producing an implementation plan on this repo.
 [/write-plan](.claude/commands/write-plan.md) is a thin alias that delegates here.
 
-The pipeline is: **our system orchestrates, vendored superpowers supply the *how*.**
+The pipeline is: **this session orchestrates, vendored superpowers supply the *how*.**
 
 ---
 
@@ -15,7 +15,7 @@ The pipeline is: **our system orchestrates, vendored superpowers supply the *how
 
 | Invocation | Behavior |
 |---|---|
-| `/plan <goal>` | Default: brainstorm → manager-led plan → save plan doc |
+| `/plan <goal>` | Default: brainstorm → plan → save plan doc |
 | `/plan --skip-brainstorm <goal>` | Skip brainstorm (spec already exists or pasted by user); go straight to plan |
 | `/plan --resume <plan-path>` | Continue refining an existing plan |
 
@@ -37,26 +37,20 @@ Invoke the **`superpowers:brainstorming`** skill via the Skill tool. This is man
 
 Output: a brainstorm brief (problem framing, user intent, constraints, candidate approaches).
 
-### Step 2 — Manager-led plan production
+### Step 2 — Write the plan in this session
 
-Dispatch **`Agent manager_orchestrator`** ([.claude/agents/manager_orchestrator.md](.claude/agents/manager_orchestrator.md)) with the goal and brainstorm brief.
+1. **Ask specialists only where the goal needs them.** A small or clear goal needs none. Dispatch the ones you need in one message, per [superpowers:dispatching-parallel-agents](.system-controller/submodules/.skills/skills/dispatching-parallel-agents/SKILL.md):
+   - **`Agent planner`** → unclear scope or requirements
+   - **`Agent architect`** → structural change, new subsystem, several valid designs
+   - **`Agent security_analyst`** → goal touches auth / secrets / inputs / file or network access
 
-The brief to the manager **must** include:
-
-- The goal (and brainstorm brief if Step 1 ran)
-- An explicit instruction: *"Load `superpowers:writing-plans` skill via the Skill tool. Follow that discipline while delegating to specialists. Return a final plan structured per the skill's output contract."*
-- Tier-A conclusions from Step 0 if any (active stacks, cascade phase, parity implications)
-- Specialist routing per the manager's delegation map:
-  - **`planner`** → scope, requirements, acceptance criteria
-  - **`architect`** → design, tradeoffs, module boundaries
-  - **`security_analyst`** → only if goal touches auth / secrets / inputs / file or network access
-  - Run independent specialists in parallel per [superpowers:dispatching-parallel-agents](.system-controller/submodules/.skills/skills/dispatching-parallel-agents/SKILL.md)
-
-The calling agent does **not** invoke `superpowers:writing-plans` itself — the manager does, inside its own subagent context. This avoids double-execution.
+   A specialist sees nothing of this conversation. Give each one the goal, the brainstorm brief, the Tier-A conclusions, the files to read, and what to return.
+2. **Settle what they raise.** Ask the user every question that could change the scope. Where two specialists disagree, decide, and write the reason in the plan.
+3. **Write the plan yourself** with the **`superpowers:writing-plans`** skill. Specialists advise; they never write the plan.
 
 ### Step 3 — Verify plan quality
 
-When the manager returns the plan, verify before saving. The plan must satisfy:
+Verify before saving. The plan must satisfy:
 
 - [ ] Problem statement and goal are crisp
 - [ ] Acceptance criteria are **measurable** (not "works well")
@@ -65,7 +59,7 @@ When the manager returns the plan, verify before saving. The plan must satisfy:
 - [ ] Test/verification commands are written down (per [superpowers:verification-before-completion](.system-controller/submodules/.skills/skills/verification-before-completion/SKILL.md))
 - [ ] Tier-A conclusions are cited if they applied
 
-If any box is unchecked, send the plan back to the manager with the failed checks — do not save an incomplete plan.
+If any box is unchecked, fix the plan first — do not save an incomplete plan.
 
 ### Step 4 — Save the plan
 
@@ -82,8 +76,8 @@ Tell the user the canonical next step: [/execute-plan](.claude/commands/execute-
 ## What this command guarantees
 
 - **Single canonical pipeline.** `/plan` and its alias `/write-plan` produce identical output. Change this file → both update.
-- **Project chain owns routing.** `manager_orchestrator` (frontmatter-equipped, dispatchable) delegates to `planner` / `architect` (+ `security_analyst` if needed) per [orchestration_policy.md §3](.system-controller/submodules/.skills/config/rules/orchestration_policy.md).
-- **Superpowers supply discipline.** `brainstorming`, `writing-plans`, `dispatching-parallel-agents`, and `verification-before-completion` set the *how* — loaded inside the manager's context, not the calling agent's.
+- **One orchestrator: this session.** It asks the user, dispatches `planner` / `architect` / `security_analyst`, and writes the plan, per [orchestration_policy.md §4](.system-controller/submodules/.skills/config/rules/orchestration_policy.md).
+- **Superpowers supply discipline.** `brainstorming`, `writing-plans`, `dispatching-parallel-agents`, and `verification-before-completion` set the *how*, loaded in this session.
 - **Tier-A first.** No plan touching scaffold/parity is written without reading the auto-system blueprint.
 
 ---
@@ -91,7 +85,7 @@ Tell the user the canonical next step: [/execute-plan](.claude/commands/execute-
 ## Anti-patterns (do not do)
 
 - ❌ Skipping brainstorm because the goal "looks simple" — `superpowers:brainstorming` is mandatory unless `--skip-brainstorm`
-- ❌ Loading `superpowers:writing-plans` in the calling agent **and** dispatching the manager — pick one (we picked manager-led; calling agent loads only `brainstorming`)
+- ❌ Handing the whole planning job to one subagent — it cannot ask the user, and you see only its final message
 - ❌ Writing the plan inline in chat instead of saving to `docs/superpowers/specs/`
 - ❌ Saving a plan with "TBD" acceptance criteria
 - ❌ Skipping Tier-A on scaffold/parity/multi-platform goals — see [orchestration_policy.md §0](.system-controller/submodules/.skills/config/rules/orchestration_policy.md)
@@ -102,9 +96,9 @@ Tell the user the canonical next step: [/execute-plan](.claude/commands/execute-
 
 - Alias: [/write-plan](.claude/commands/write-plan.md)
 - Standalone brainstorm (no plan output): [/brainstorm](.claude/commands/brainstorm.md) → wraps `superpowers:brainstorming`
-- Project subagent: [.claude/agents/manager_orchestrator.md](.claude/agents/manager_orchestrator.md)
 - Project subagent: [.claude/agents/planner.md](.claude/agents/planner.md)
 - Project subagent: [.claude/agents/architect.md](.claude/agents/architect.md)
+- Project subagent: [.claude/agents/security_analyst.md](.claude/agents/security_analyst.md)
 - Skill: `superpowers:brainstorming`
 - Skill: `superpowers:writing-plans`
 - Skill: `superpowers:dispatching-parallel-agents`

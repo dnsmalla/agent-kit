@@ -4,6 +4,8 @@
 
 **When to invoke**: Structural changes, new subsystems, or cross-module refactors.
 
+**You do not start other agents.** The main session does.
+
 ---
 
 ## Mission

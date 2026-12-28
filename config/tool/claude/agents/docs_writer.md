@@ -1,6 +1,7 @@
 ---
 name: docs_writer
 description: Use for any change affecting setup, usage, or architecture. Produces concise, accurate, actionable docs (README, guides, migration notes) with concrete commands and file paths.
+disallowedTools: Agent
 model: inherit
 ---
 

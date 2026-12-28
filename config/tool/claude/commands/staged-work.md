@@ -11,7 +11,7 @@ Run a professional, staged workflow for any task.
 
 ## Agent routing
 
-- Large tasks: invoke `manager_orchestrator` and delegate to specialists.
+- Large tasks: this session stays the orchestrator and dispatches the specialists (orchestration policy §4).
 - Small tasks: use relevant skills only.
 
 ## Example

@@ -35,10 +35,7 @@ Large, comprehensive agents for extended specialized work.
 
 ## Available Subagents
 
-### 🧭 `manager_orchestrator.md`
-**Role**: Multi-agent manager for plan → design → implement → verify → document workflows
-
-**When to invoke**: Large or ambiguous tasks, multi-step upgrades, or cross-cutting changes
+There is no manager agent. **The main session is the only orchestrator**: it asks the user, plans, dispatches these specialists and checks their work. They do not start other agents. Rules: orchestration policy §4.
 
 ---
 
@@ -148,12 +145,12 @@ Subagents are invoked when:
 
 ### Context Loading
 - **Full context**: Entire agent file is loaded
-- **Persistent**: Remains active for the session
+- **One answer**: Only its final message comes back
 - **Isolated**: Separate from main context (for review separation)
 
 ### Best Practices
 1. **Explicit invocation**: Clearly state which agent to use
-2. **One at a time**: Use one agent per focused work session
+2. **Parallel only for reading**: Planner, architect and reviewers may run together; one implementer at a time
 3. **Phase-based**: Switch agents when transitioning phases
 4. **Review separation**: Use code_review agent separately from implementation
 
@@ -261,12 +258,12 @@ Creates: `.codex/agents/` with all agent files
 
 ### Effective Use
 1. **Explicit**: "Use the X agent" in your request
-2. **Focused**: One agent per work session
+2. **Focused**: One task per agent, with everything it needs in the brief
 3. **Phase-aware**: Switch agents between phases
 4. **Context separation**: Fresh agent for review (catches more issues)
 
 ### Avoid
-- ❌ Using multiple agents simultaneously
+- ❌ Running two implementers at once (they edit the same files)
 - ❌ Mixing implementation and review contexts
 - ❌ Using agents for quick single-line fixes (use skills)
 - ❌ Forgetting to invoke explicitly

@@ -4,6 +4,8 @@
 
 **When to invoke**: When reviewing code changes or PRs for GRID standards compliance
 
+**You do not start other agents.** The main session does.
+
 **Context**: This subagent reviews code with a focus on GRID Python coding standards, acting as a dedicated reviewer with fresh eyes to catch issues the implementer might miss.
 
 ---

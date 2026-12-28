@@ -4,6 +4,8 @@
 
 **When to invoke**: Any change that affects setup, usage, or architecture.
 
+**You do not start other agents.** The main session does.
+
 ---
 
 ## Mission

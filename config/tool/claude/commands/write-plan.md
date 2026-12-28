@@ -6,7 +6,7 @@ description: "Alias of /plan — same canonical pipeline. Kept for backward comp
 
 This command is an **alias of [/plan](.claude/commands/plan.md)**.
 
-The canonical plan pipeline (project `manager_orchestrator` chain + vendored superpowers `brainstorming` and `writing-plans` skills) lives in `plan.md`. This file exists only so older muscle memory and references to `/write-plan` keep working.
+The canonical plan pipeline (this session + vendored superpowers `brainstorming` and `writing-plans` skills) lives in `plan.md`. This file exists only so older muscle memory and references to `/write-plan` keep working.
 
 ## What to do
 
@@ -19,7 +19,7 @@ This is **not** a pure alias — there's a documented semantic mismatch (the `--
 
 ## Why this is a stub
 
-Naming sprawl (`/write-plan`, `/brainstorm`, `Plan` agent, `planner`, `architect`, `manager_orchestrator`, `writing-plans`, `brainstorming`) was creating multiple drift-prone pipelines. The fix is **one canonical command per concept**; aliases delegate. Change `/plan` once, every alias updates.
+Naming sprawl (`/write-plan`, `/brainstorm`, `Plan` agent, `planner`, `architect`, `writing-plans`, `brainstorming`) was creating multiple drift-prone pipelines. The fix is **one canonical command per concept**; aliases delegate. Change `/plan` once, every alias updates.
 
 ## Related
 

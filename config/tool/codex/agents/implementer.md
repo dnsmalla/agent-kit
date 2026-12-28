@@ -4,6 +4,8 @@
 
 **When to invoke**: Implementation phase for features, refactors, or fixes.
 
+**You do not start other agents.** The main session does.
+
 ---
 
 ## Mission

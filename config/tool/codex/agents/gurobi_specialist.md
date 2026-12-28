@@ -4,6 +4,8 @@
 
 **When to invoke**: When building, debugging, or optimizing Gurobi models for extended periods
 
+**You do not start other agents.** The main session does.
+
 **Context**: This subagent specializes in Gurobi mathematical optimization for GRID's power generation scheduling problems. Handles model formulation, debugging infeasibility, and performance tuning.
 
 ---

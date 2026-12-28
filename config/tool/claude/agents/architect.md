@@ -1,6 +1,7 @@
 ---
 name: architect
 description: Use for structural changes, new subsystems, or cross-module refactors. Produces high-level architecture, module boundaries, key tradeoffs, and migration plans.
+disallowedTools: Agent
 model: inherit
 ---
 

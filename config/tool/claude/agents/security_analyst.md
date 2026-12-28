@@ -1,6 +1,7 @@
 ---
 name: security_analyst
 description: Use when changes touch auth, secrets, networking, file operations, or input validation. Identifies threats, unsafe patterns, and proposes mitigations and safe defaults.
+disallowedTools: Agent
 model: inherit
 ---
 

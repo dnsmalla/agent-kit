@@ -71,7 +71,7 @@ Do NOT write transient state, secrets, or anything derivable from `system.yaml` 
 
 Only **after** Tier A is satisfied or correctly skipped (task is purely local, single-file, or clearly not blueprint-related):
 
-1. **§1 Manager step** — classify route (normal vs orchestrated).
+1. **§1 Classify** — pick the route (normal vs orchestrated).
 2. **§2 Stages** — **Plan** must **reference Tier A conclusions** when Tier A applied (e.g. “mirror listing detail per MIRRORING_PLAN row X”).
 3. **Implement → Verify → Document** as below.
 
@@ -86,7 +86,7 @@ Use this when the work is **system-level**: **System Controller**, **submodules*
 | Step | Action | Output |
 | ---- | ------ | ------ |
 | **1. Discover** | Run **Tier A** checklist (above): **`AGENT_GUIDE.md`**, **`docs/*system-controller*.md`**, **`agent-routing.mdc`**, chosen **`SKILL.md`**, parity docs if mirroring, **`system.yaml` / `sc.sh`** if present | A short **decision brief**: binding rules, platforms in scope, which auto-system skill applies, any shell/bootstrap steps |
-| **2. Classify** | **§1 Manager step** — system work is usually **orchestrated** (multi-step, cross-cutting) | **Normal** vs **orchestrated** route |
+| **2. Classify** | **§1** — system work is usually **orchestrated** (multi-step, cross-cutting) | **Normal** vs **orchestrated** route |
 | **3. Plan** | **§2 Plan** — work packages ordered; each package ties to the decision brief; name **which specialist** (table below) | Executable plan the user can follow |
 | **4. Implement** | Smallest diffs per package; **read** the listed **Cursor `SKILL.md`** before deep work in that specialty | Code/config changes |
 | **5. Verify** | Linters/tests/scripts the environment allows; if blueprint or parity changed, update **`MIRRORING_PLAN.md`** / **`AGENT_GUIDE.md`** / **`system.yaml`** or note debt | Evidence or explicit gaps |
@@ -96,7 +96,7 @@ Use this when the work is **system-level**: **System Controller**, **submodules*
 
 | Tier A anchor (from **agent-routing**) | Cursor: read / follow these skills (Tier B) | Claude Code / Codex: delegate (orchestrated) |
 | --------------------------------------- | --------------------------------------------- | --------------------------------------------- |
-| **structure-setup** | **`multi-agent-orchestration`** | **`manager_orchestrator`** → **`architect`** → **`implementer`** |
+| **structure-setup** | **§2 stages** of this policy | **`architect`** → **`implementer`** |
 | **add-code** | Submodule **`add-code` SKILL.md** + **`model-api-contract`** / **`configure-database`** as needed | **`planner`** → **`architect`** → **`implementer`** → **`qa_tester`** |
 | **refactor** | Submodule **`refactor` SKILL.md** (preserve behavior + tests) | **`implementer`** + **`code_review`** |
 | **mirror-web-to-native** | **`.cursor/skills/mirror-web-to-native/SKILL.md`** + **`web-design`** | **`architect`** → **`implementer`** → **`qa_tester`** |
@@ -106,7 +106,7 @@ Use this when the work is **system-level**: **System Controller**, **submodules*
 
 **Cursor note:** There are **no runtime subagents**—the right column is **roles you simulate** by **reading** the matching **`SKILL.md`** and applying it step by step. **Claude Code / Codex:** use **named subagents** for multi-step system work instead of one monolithic reply.
 
-## 1. Manager step (required on each user message)
+## 1. Classify (the main session, on each user message)
 
 **After §0 when Tier A applies**, continue here. Before large plans or code, classify:
 
@@ -167,7 +167,7 @@ Use the minimum subset; orchestrated work uses the full sequence.
 | **CI / release / deploy** | `deploy-prod` |
 | **Docs** | `documentation` |
 | **System Controller / auto-system / sync / scaffold / compliance** | **`AGENT_GUIDE.md`** + **`agent-routing`** + relevant skill (`structure-setup`, `add-code`, `mirror-web-to-native`, `documentation`) |
-| **Multi-phase pipeline** | `multi-agent-orchestration` (Cursor); **manager_orchestrator** + specialists (Claude Code / Codex) |
+| **Multi-phase pipeline** | §2 stages; in Claude Code / Codex the main session dispatches the specialists (§4) |
 
 If no skill fits (e.g. dependency bumps, env/tooling checks), keep the same discipline: plan → minimal change → verify.
 
@@ -180,7 +180,8 @@ If no skill fits (e.g. dependency bumps, env/tooling checks), keep the same disc
 
 ### Claude Code and Codex
 
-- For orchestrated work, prefer **subagents**: `manager_orchestrator`, `planner`, `architect`, `implementer`, `qa_tester`, `docs_writer`, `security_analyst`, `code_review`, `gurobi_specialist` (domain).
+- **The main session is the only orchestrator.** It classifies, asks the user, writes the plan, dispatches, checks each result and reports. Never hand that job to a subagent: a subagent cannot ask the user, sees nothing of the conversation, and returns only its final message. Specialists do not start other agents.
+- **Specialists** for orchestrated work: `planner`, `architect`, `implementer`, `qa_tester`, `docs_writer`, `security_analyst`, `code_review` (Python), `gurobi_specialist` (domain); in Claude Code also `code-reviewer` (other languages). Planner, architect and reviewers may run in parallel; run one `implementer` at a time.
 - Use **skills** for smaller, well-scoped tasks; combine with native rules under **`.claude/rules/`** / **`.codex/rules/`**.
 - This policy is mirrored as **`orchestration_policy.md`** in those modules (same substance, no `.mdc` frontmatter).
 
@@ -193,7 +194,7 @@ If no skill fits (e.g. dependency bumps, env/tooling checks), keep the same disc
 ### Superpowers skills (vendored, cross-tool)
 
 - Vendored under **`agents/skills_vendor/superpowers/`** and surfaced as per-skill symlinks into the directories each tool already reads — no separate install step. Cursor sees them via `.cursor/skills`, Claude via `.claude/skills`, Codex via `.codex/skills`, plus the open standard `.agents/skills`.
-- Process layer that **complements** project subagents: planner / architect / implementer / qa_tester / code_review decide scope and routing; superpowers skills supply the *how* — `brainstorming`, `writing-plans`, `executing-plans`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `requesting-code-review`, `receiving-code-review`, `subagent-driven-development`, `dispatching-parallel-agents`, `using-git-worktrees`, `finishing-a-development-branch`, `writing-skills`, `using-superpowers`.
+- Process layer that **complements** project subagents: the main session decides scope and routing; superpowers skills supply the *how* — `brainstorming`, `writing-plans`, `executing-plans`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `requesting-code-review`, `receiving-code-review`, `subagent-driven-development`, `dispatching-parallel-agents`, `using-git-worktrees`, `finishing-a-development-branch`, `writing-skills`, `using-superpowers`.
 - Rule of priority (re-states §1): when a superpowers process skill applies, invoke it **before** the implementation step. Don't rationalize past it.
 - Refresh: **`./scripts/sync_superpowers.sh`** re-vendors from the upstream cache. Skill names are stable across versions.
 - Hooks (`session-start` auto-load) are **not** project-installed because `claude_settings.json` uses JSONC. Install the marketplace plugin once for global auto-load, or paste `hooks/hooks.json` into a project's `.claude/settings.json` manually.

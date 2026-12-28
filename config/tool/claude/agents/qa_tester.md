@@ -1,6 +1,7 @@
 ---
 name: qa_tester
 description: Use after implementation or before release to verify changes work and didn't break existing behavior. Produces test plans aligned to acceptance criteria, runs targeted tests, and reports results or risk notes.
+disallowedTools: Agent
 model: inherit
 ---
 

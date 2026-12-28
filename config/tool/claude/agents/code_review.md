@@ -1,6 +1,7 @@
 ---
 name: code_review
 description: Use ONLY when reviewing Python code changes for GRID coding standards compliance — line length, type hints, Google-style docstrings, error handling, logging, pathlib, Gurobi/Excel/Japanese-language patterns. For non-Python diffs (TypeScript, Swift, Kotlin, markdown, JSON, bash) use the `code-reviewer` agent instead — this agent's checklist will produce noisy false positives on non-Python files.
+disallowedTools: Agent
 model: inherit
 ---
 

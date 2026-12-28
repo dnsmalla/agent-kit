@@ -4,6 +4,8 @@
 
 **When to invoke**: Before any multi-step implementation or when requirements are unclear.
 
+**You do not start other agents.** The main session does.
+
 ---
 
 ## Mission
@@ -24,6 +26,6 @@ Produce a crisp, testable plan that the implementer can execute.
 
 ## Guidelines
 
-- Ask concise clarifying questions if any assumption could change scope.
+- You cannot ask the user. Return each question that could change the scope; the main session asks it.
 - Prefer small, verifiable steps over big-bang changes.
 - Include rollback/escape hatches for risky steps.

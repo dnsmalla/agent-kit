@@ -4,7 +4,7 @@
 
 **Audience:** **Claude Code** and any agent on a System Controller–managed repo, together with **`CLAUDE.md`** and **`.claude/`** rules.
 
-**Relationship to the master entry:** Operationalizes the **Canonical prompt path** in **`CLAUDE.md`** / **`ai/MASTER.md`**. Do not bypass: entry → manager decision → normal vs specialist.
+**Relationship to the master entry:** Operationalizes the **Canonical prompt path** in **`CLAUDE.md`** / **`ai/MASTER.md`**. Do not bypass: entry → classify → normal vs orchestrated.
 
 ## Ecosystem layers (use together)
 
@@ -25,9 +25,9 @@
 
 **Anti-pattern:** Implementing scaffold/parity work without Tier A. Full detail: canonical **`rules/orchestration_policy.mdc` §0**.
 
-**System-related prompts:** For System Controller, submodules, rules/skills layout, `sc.sh`, blueprint, parity, scaffold—follow **`rules/orchestration_policy.mdc`** subsection *System-related prompts — mandatory pipeline*: Tier A decision brief → classify (usually orchestrated) → plan with specialist assignments → **delegate** `manager_orchestrator` → `planner` / `architect` / `implementer` / `qa_tester` / `docs_writer` / `security_analyst` / `code_review` per task.
+**System-related prompts:** For System Controller, submodules, rules/skills layout, `sc.sh`, blueprint, parity, scaffold—follow **`rules/orchestration_policy.mdc`** subsection *System-related prompts — mandatory pipeline*: Tier A decision brief → classify (usually orchestrated) → plan with specialist assignments → the main session **delegates** to `planner` / `architect` / `implementer` / `qa_tester` / `docs_writer` / `security_analyst` / `code_review` per task.
 
-## 1. Manager step (required on each user message)
+## 1. Classify (the main session, on each user message)
 
 | Dimension | Ask |
 | --------- | --- |
@@ -74,14 +74,18 @@ plan you can on the first pass** rather than drip-feeding questions.
 | Refactor | Preserve behavior + tests |
 | Performance | Measure first |
 | Security | `security_analyst` when appropriate |
-| Multi-phase | **`manager_orchestrator`** → planner / architect / implementer / qa_tester / docs_writer |
+| Multi-phase | The main session dispatches planner / architect / implementer / qa_tester / docs_writer (§4) |
 | System Controller / auto-system / sync / scaffold / compliance | **`AGENT_GUIDE.md`** + **agent-routing** + scaffolding skill; then shell audit if paths fail |
 
 Use **`.agents/skills/`** and **`.claude/skills/`** for focused workflows; read `SKILL.md` when applicable.
 
 ## 4. Claude Code–specific execution
 
-- Prefer **subagents** for multi-step work: `manager_orchestrator`, `planner`, `architect`, `implementer`, `qa_tester`, `docs_writer`, `security_analyst`, `code_review`, `gurobi_specialist`.
+- **The main session is the only orchestrator.** It classifies, asks the user, writes the plan, dispatches, checks each result and reports. Never hand that job to a subagent: a subagent cannot ask the user, sees nothing of the conversation, and returns only its final message. Specialists do not start other agents.
+- **Specialists** for multi-step work, by phase (§4a): `planner`, `architect`, `implementer`, `qa_tester`, `docs_writer`, `security_analyst`, `code_review` (Python), `code-reviewer` (other languages), `gurobi_specialist`.
+- **Parallel only for reading.** Planner, architect and reviewers may run together. Run one `implementer` at a time, because they edit the same files.
+- **A brief holds everything the specialist needs:** the goal, the files to read, the decisions so far, its limits, and what to return.
+- **Check before you accept.** Read the cited line or the test output yourself. A specialist's "done" is a claim, not evidence.
 - **Skills** for smaller tasks; align with **CLAUDE.md** tool-orchestration table.
 
 ## 4a. Superpowers skills (vendored, cross-tool)
@@ -98,7 +102,7 @@ Composition with the project's own agents:
 | Review | `code_review` | `requesting-code-review`, `receiving-code-review` (and the `code-reviewer` agent for non-Python diffs) |
 | Ship | `docs_writer` | `finishing-a-development-branch` |
 
-The two layers are **complementary**, not competing: the project's manager/planner/architect chain decides scope and routing; superpowers skills supply the *how* (TDD discipline, debugging procedure, branch-finishing checklist). When a superpowers skill applies, invoke it first (it's a process skill — see §1 priority).
+The two layers are **complementary**, not competing: the main session decides scope and routing; superpowers skills supply the *how* (TDD discipline, debugging procedure, branch-finishing checklist). When a superpowers skill applies, invoke it first (it's a process skill — see §1 priority).
 
 Refresh vendored content with `./scripts/sync_superpowers.sh`. Hooks are not project-installed (the file is JSONC); install the marketplace plugin once for global hook auto-load, or paste `agents/skills_vendor/superpowers/hooks/hooks.json` into a project's `.claude/settings.json`.
 

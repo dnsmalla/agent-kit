@@ -44,6 +44,11 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   when it is under 100 KB.
 
 ### Removed
+- **BREAKING:** the `manager_orchestrator` agent (Claude and Codex). The main session is the only orchestrator now: a
+  manager running as a subagent could not ask the user anything and returned only its final message. Its playbook is in
+  the orchestration policy, §4. `/plan` asks `planner`, `architect` and `security_analyst` where the goal needs them and
+  writes the plan in the main session. Specialists cannot start other agents: `disallowedTools: Agent` in Claude, an
+  instruction in Codex. Use `/plan` where you called the manager by name.
 - **BREAKING:** `result-explanation` and its `/result-explanation` command. Its package could not be imported: an
   unanchored `.gitignore` pattern (`result_explanation/`) also matched `src/result_explanation/`, so modules added
   after June (`safe_io.py`, `i18n.py`) were never committed, and its CI tests failed on every push. Re-add it from a
