@@ -24,7 +24,7 @@ Thin wrapper around the **`superpowers:executing-plans`** skill. Use after [/pla
 3. Invoke the **`superpowers:executing-plans`** skill via the Skill tool, passing the plan path.
 4. Follow the skill's procedure exactly — review checkpoints, TDD discipline, verification gates.
 
-This session stays the orchestrator. When the plan's tasks are independent, the skill hands over to [superpowers:subagent-driven-development](.system-controller/submodules/.skills/skills/subagent-driven-development/SKILL.md): one implementer at a time, with a review after each task. Never run two implementers at once, because they edit the same files. For Python under GRID standards the implementer is [`Agent implementer`](.claude/agents/implementer.md).
+This session stays the orchestrator. When the plan's tasks are independent, the skill hands over to [superpowers:subagent-driven-development](.system-controller/submodules/.skills/skills/subagent-driven-development/SKILL.md): one implementer at a time, with a review after each task. Never run two implementers at once, because they edit the same files. For Python under GRID standards the implementer is [`Agent implementer`](.claude/agents/implementer.md). Its `Verdict: done` is the skill's `DONE` (read Left open for concerns); `Verdict: blocked` is `BLOCKED` or `NEEDS_CONTEXT`.
 
 ---
 

@@ -107,6 +107,16 @@ for f in "$agents"/*.md; do
   else
     echo "$fm" | grep -qE '^disallowedTools:.*\bAgent\b' || fail "claude/agents/$base.md: needs 'disallowedTools: Agent'"
   fi
+  # The contract (agents/README.md): model, turn limit, three sections, known verdicts.
+  echo "$fm" | has_field model || fail "claude/agents/$base.md: missing 'model'"
+  echo "$fm" | grep -qE '^maxTurns: [1-9][0-9]*$' || fail "claude/agents/$base.md: 'maxTurns' must be a number"
+  for h in Input Rules Report; do
+    grep -qx "## $h" "$f" || fail "claude/agents/$base.md: missing '## $h'"
+  done
+  verdicts="$(grep -oE '^- `Verdict: [^`]*`' "$f" | sed 's/^- `Verdict: //; s/`$//' | sort -u)"
+  [ "$(echo "$verdicts" | grep -c .)" -ge 2 ] || fail "claude/agents/$base.md: the report needs at least two verdicts"
+  bad="$(echo "$verdicts" | grep -vxE 'ready|approve|done|pass|needs-decision|changes|fail|blocked' | tr '\n' ' ')"
+  [ -z "$bad" ] || fail "claude/agents/$base.md: unknown verdict: $bad"
 done
 for a in $(grep -rhoE '`Agent [a-z_-]+`' "$ROOT/config/tool/claude/commands" | tr -d '`' | awk '{print $2}' | sort -u); do
   [ -f "$agents/$a.md" ] || fail "a claude command dispatches 'Agent $a', which has no agents/$a.md"

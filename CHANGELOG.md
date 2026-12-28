@@ -37,6 +37,11 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   `graph.json` is under 5 minutes old.
 
 ### Changed
+- **BREAKING:** every Claude and Codex agent has a contract: what the brief must hold, its rules, a fixed report, and one
+  last line `Verdict: …`. An answer without that line is not finished. In Claude, `planner`, `architect`,
+  `security_analyst` and `code_review` can no longer edit files, and `planner` and `architect` have no shell; every agent
+  has a turn limit and runs on `sonnet` instead of the session's model (name a `model` when you dispatch to change it).
+  Codex cannot limit one agent, so there the limits are instructions. `validate.sh` checks the Claude contract.
 - `/execute-plan` no longer sends implementers out in parallel, which `subagent-driven-development` forbids: they edit the
   same files.
 - SessionStart memory hook prints less: the memory store's template text is dropped (a file with nothing else is

@@ -45,7 +45,7 @@ Output: a brainstorm brief (problem framing, user intent, constraints, candidate
    - **`Agent security_analyst`** → goal touches auth / secrets / inputs / file or network access
 
    A specialist sees nothing of this conversation. Give each one the goal, the brainstorm brief, the Tier-A conclusions, the files to read, and what to return.
-2. **Settle what they raise.** Ask the user every question that could change the scope. Where two specialists disagree, decide, and write the reason in the plan.
+2. **Settle what they raise.** `Verdict: needs-decision` means that there are questions for the user: ask each one. An answer without a verdict line is not finished; resume that specialist. Where two specialists disagree, decide, and write the reason in the plan.
 3. **Write the plan yourself** with the **`superpowers:writing-plans`** skill. Specialists advise; they never write the plan.
 
 ### Step 3 — Verify plan quality

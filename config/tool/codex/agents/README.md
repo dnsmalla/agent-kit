@@ -37,101 +37,20 @@ Large, comprehensive agents for extended specialized work.
 
 There is no manager agent. **The main session is the only orchestrator**: it asks the user, plans, dispatches these specialists and checks their work. They do not start other agents. Rules: orchestration policy §4.
 
----
+| Agent | Use it for | May change | Verdict |
+|---|---|---|---|
+| `planner` | unclear scope or requirements, before a plan | nothing | ready · needs-decision |
+| `architect` | structural change, new subsystem, several valid designs | nothing | ready · needs-decision |
+| `security_analyst` | auth, secrets, input, files, network | nothing | approve · changes · blocked |
+| `code_review` | Python changes against the GRID standards | nothing | approve · changes · blocked |
+| `implementer` | one task of the plan, one agent at a time | code and tests | done · blocked |
+| `qa_tester` | proof against the acceptance criteria | test files | pass · fail · blocked |
+| `docs_writer` | setup, usage or architecture changed | documentation | done · blocked |
+| `gurobi_specialist` | infeasible, unbounded or slow Gurobi models | model code | done · blocked |
 
-### 🧩 `planner.md`
-**Role**: Requirements and scope planner
+**In Codex these limits are instructions, not enforced.** A Codex subagent always runs in the main session's sandbox, and its file cannot name tools or a turn limit. Start the session itself read-only when an agent must not be able to write. The model is the session's; add `model` to a `.toml` to change it.
 
-**When to invoke**: Before multi-step implementation or when requirements are unclear
-
----
-
-### 🏗️ `architect.md`
-**Role**: System design and tradeoff analysis
-
-**When to invoke**: Structural changes or new subsystems
-
----
-
-### 🛠️ `implementer.md`
-**Role**: Execution of code changes following GRID standards
-
-**When to invoke**: Implementation phase for features, refactors, or fixes
-
----
-
-### ✅ `qa_tester.md`
-**Role**: Verification and regression testing
-
-**When to invoke**: After implementation or before release
-
----
-
-### 📝 `docs_writer.md`
-**Role**: Documentation updates and user-facing guidance
-
-**When to invoke**: Any change that affects setup, usage, or architecture
-
----
-
-### 🔐 `security_analyst.md`
-**Role**: Security risk review and mitigations
-
-**When to invoke**: Changes touching auth, secrets, networking, or file operations
-
----
-
-### 🔍 `code_review.md` (170 lines)
-**Role**: Code review specialist ensuring GRID standards compliance
-
-**When to invoke**: For PR reviews, code quality checks, standards enforcement
-
-**Capabilities**:
-- GRID coding standards checklist
-- Type hints & docstring verification
-- Error handling review
-- Performance considerations
-- Japanese language support checks
-- Detailed review reports with fix suggestions
-
-**Invocation**:
-```
-"Review this code following GRID standards. Use the code_review agent."
-```
-
-**Key Features**:
-- Fresh eyes approach (context separation from implementation)
-- Comprehensive checklist (formatting, types, docs, errors, logging)
-- Specific line-by-line feedback
-- Code examples for fixes
-- Pass/fail assessment
-
----
-
-### 🚀 `gurobi_specialist.md` (280 lines)
-**Role**: Gurobi optimization expert for power generation scheduling
-
-**When to invoke**: For extended Gurobi model work, debugging, optimization
-
-**Capabilities**:
-- Model formulation (variables, constraints, objective)
-- Infeasibility debugging (IIS analysis)
-- Performance tuning (parameter selection)
-- Solution analysis and verification
-- Common issues troubleshooting
-
-**Invocation**:
-```
-"Help me debug this Gurobi infeasibility issue. Use the gurobi_specialist agent."
-```
-
-**Key Features**:
-- Domain knowledge (power generation scheduling)
-- Complete model building patterns
-- Comprehensive status handling
-- Debug file generation
-- Performance tuning strategies
-- Solution extraction and verification
+**Every agent has the same contract:** `## Input` (what the brief must hold), `## Rules`, and `## Report` (a fixed format). The last line of the answer is one verdict, for example `Verdict: ready`. An answer without a verdict line is not finished: resume the agent or send the task again, and never read it as a yes.
 
 ---
 
@@ -158,52 +77,27 @@ Subagents are invoked when:
 
 ## Creating New Subagents
 
-### Template Structure
+Copy an agent that does the same kind of work and keep its contract. In Codex this text is `developer_instructions` in the `.toml`, next to `name` and `description`.
 
 ```markdown
-# Subagent: [Name]
+# Subagent: my_agent
 
-**Role**: [What this agent specializes in]
+**Role**: …
 
-**When to invoke**: [Specific scenarios]
+## Input
+What the brief must hold. Say that the agent sees nothing else and cannot ask the user.
 
-**Context**: [Background and domain knowledge]
+## Rules
+What it may and may not do. Domain knowledge goes in sections of its own after this one.
 
----
+## Report
+The headings of the answer, then the verdicts:
 
-## Mission
-
-[Detailed mission description]
-
----
-
-## Domain Knowledge
-
-[Comprehensive domain expertise]
-
----
-
-## [Major Section 1]
-
-[Detailed content with examples]
-
----
-
-## [Major Section 2]
-
-[More detailed content]
-
----
-
-**Key Principle**: [Core philosophy]
+- `Verdict: done` — what must be true
+- `Verdict: blocked` — what must be true
 ```
 
-### Guidelines
-- ✅ **Comprehensive**: Include all domain knowledge needed
-- ✅ **Examples**: Lots of code examples and patterns
-- ✅ **Structured**: Clear sections with headers
-- ✅ **Actionable**: Specific, practical advice
-- ✅ **No size limit**: As large as needed for the domain
+Use the verdict words that exist: `ready`, `approve`, `done`, `pass` mean go on; `needs-decision`, `changes`, `fail`, `blocked` mean stop and act.
 
 ---
 
@@ -270,6 +164,6 @@ Creates: `.codex/agents/` with all agent files
 
 ---
 
-**Last Updated**: October 2025  
+**Last Updated**: December 2026  
 **For**: Claude Code with GRID Projects  
 **Reference**: [Skills vs Subagents 詳細](https://note.com/npaka/n/n6e221d209d90)

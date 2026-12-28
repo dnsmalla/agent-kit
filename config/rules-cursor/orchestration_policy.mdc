@@ -182,6 +182,7 @@ If no skill fits (e.g. dependency bumps, env/tooling checks), keep the same disc
 
 - **The main session is the only orchestrator.** It classifies, asks the user, writes the plan, dispatches, checks each result and reports. Never hand that job to a subagent: a subagent cannot ask the user, sees nothing of the conversation, and returns only its final message. Specialists do not start other agents.
 - **Specialists** for orchestrated work: `planner`, `architect`, `implementer`, `qa_tester`, `docs_writer`, `security_analyst`, `code_review` (Python), `gurobi_specialist` (domain); in Claude Code also `code-reviewer` (other languages). Planner, architect and reviewers may run in parallel; run one `implementer` at a time.
+- **Read the verdict first.** A specialist's last line is `Verdict: …`. `ready`, `approve`, `done` and `pass` let you go on. `needs-decision`: ask the user its questions. `changes`, `fail` and `blocked`: act on the report. No verdict line means that it did not finish (turn limit, error): resume it or send the task again, and never read it as a yes.
 - Use **skills** for smaller, well-scoped tasks; combine with native rules under **`.claude/rules/`** / **`.codex/rules/`**.
 - This policy is mirrored as **`orchestration_policy.md`** in those modules (same substance, no `.mdc` frontmatter).
 

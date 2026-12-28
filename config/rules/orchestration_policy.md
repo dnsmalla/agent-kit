@@ -85,6 +85,7 @@ Use **`.agents/skills/`** and **`.claude/skills/`** for focused workflows; read 
 - **Specialists** for multi-step work, by phase (§4a): `planner`, `architect`, `implementer`, `qa_tester`, `docs_writer`, `security_analyst`, `code_review` (Python), `code-reviewer` (other languages), `gurobi_specialist`.
 - **Parallel only for reading.** Planner, architect and reviewers may run together. Run one `implementer` at a time, because they edit the same files.
 - **A brief holds everything the specialist needs:** the goal, the files to read, the decisions so far, its limits, and what to return.
+- **Read the verdict first.** A specialist's last line is `Verdict: …`. `ready`, `approve`, `done` and `pass` let you go on. `needs-decision`: ask the user its questions. `changes`, `fail` and `blocked`: act on the report. No verdict line means that it did not finish (turn limit, error): resume it or send the task again, and never read it as a yes.
 - **Check before you accept.** Read the cited line or the test output yourself. A specialist's "done" is a claim, not evidence.
 - **Skills** for smaller tasks; align with **CLAUDE.md** tool-orchestration table.
 

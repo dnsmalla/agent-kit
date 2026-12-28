@@ -48,7 +48,7 @@ In a **single message with multiple Agent tool calls** (per [superpowers:dispatc
 
 If the diff touches auth / secrets / inputs / file-or-network access, also dispatch **`Agent security_analyst`** in the same parallel batch.
 
-Each of these project subagents has YAML frontmatter (`name`, `description`, `model: inherit`), so the harness exposes them as valid `subagent_type` values. If a dispatch fails, surface the error — do **not** silently substitute `general-purpose`.
+Each of these is a valid `subagent_type` and cannot edit files. Each ends with `Verdict: approve`, `Verdict: changes` or `Verdict: blocked`. `blocked`, or no verdict line, means that there was no complete review: give it what is missing or resume it, and never count it as an approval. If a dispatch fails, surface the error — do **not** silently substitute `general-purpose`.
 
 ### Step 3 — Merge findings
 
@@ -69,6 +69,7 @@ Produce the report in this structure:
 - Files changed: X
 - Total findings: N (Critical: X, Major: X, Minor: X)
 - Reviewers: code_review (GRID), code-reviewer (general)[, security_analyst]
+- Verdict: approve | changes (changes when a Critical or Major finding is left after Step 4)
 
 ## Critical (must fix)
 1. **[GRID]** <issue>
