@@ -20,12 +20,16 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   on the computer in English and Japanese, the draggable circle, spoken commands, the safety rules, an example app and
   its tests. About 2 MB, most of it the twelve voice samples. Free for private use only, see its `LICENSE`; also at
   https://github.com/dnsmalla/voice-dive.
+- `code-reviewer` Claude subagent, without edit tools. `/review` dispatches it, but the kit had shipped no such agent
+  since June.
 
 ### Fixed
 - **Claude settings: the `deny` rules now work.** They were bare paths (`**/.env`), which Claude Code reads as tool names,
   so `.env` and private keys were readable. They are `Read(...)` rules now, for `.env*`, `*.key`, `*.pem`,
   `credentials*.json` and `secrets/`. The other entries (logs, solver files, caches, `*password*`, `token*`) never had
   an effect and are gone: as real rules they would have blocked the kit's own Gurobi skills and ordinary source files.
+- `gurobi_specialist` has a header, so Claude Code loads it as an agent and no longer as documentation.
+- `validate.sh` checks every Claude agent's header and that each agent a command dispatches exists.
 - SessionStart memory hook (`load-memory.sh`) no longer waits for the graph refresh, which took about as long as
   the hook's timeout and could lose the memory output. The refresh runs detached behind a lock, and is skipped when
   `graph.json` is under 5 minutes old.

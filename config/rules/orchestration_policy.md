@@ -95,7 +95,7 @@ Composition with the project's own agents:
 | Plan | `planner` / `architect` | `brainstorming` (creative work), `writing-plans` (multi-step specs) |
 | Implement | `implementer` | `test-driven-development`, `subagent-driven-development`, `dispatching-parallel-agents`, `using-git-worktrees` |
 | Verify | `qa_tester` | `verification-before-completion`, `systematic-debugging` |
-| Review | `code_review` | `requesting-code-review`, `receiving-code-review` (and the upstream `code-reviewer` agent under `agents/code-reviewer.md`) |
+| Review | `code_review` | `requesting-code-review`, `receiving-code-review` (and the `code-reviewer` agent for non-Python diffs) |
 | Ship | `docs_writer` | `finishing-a-development-branch` |
 
 The two layers are **complementary**, not competing: the project's manager/planner/architect chain decides scope and routing; superpowers skills supply the *how* (TDD discipline, debugging procedure, branch-finishing checklist). When a superpowers skill applies, invoke it first (it's a process skill — see §1 priority).

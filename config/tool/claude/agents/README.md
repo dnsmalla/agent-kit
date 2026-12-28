@@ -111,6 +111,13 @@ Large, comprehensive agents for extended specialized work.
 
 ---
 
+### 🔎 `code-reviewer.md`
+**Role**: General-purpose review of any language: bugs, security, regressions, missing tests
+
+**When to invoke**: `/review`, and any diff that is not Python
+
+---
+
 ### 🚀 `gurobi_specialist.md` (280 lines)
 **Role**: Gurobi optimization expert for power generation scheduling
 

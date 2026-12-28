@@ -42,7 +42,7 @@ In a **single message with multiple Agent tool calls** (per [superpowers:dispatc
    - Brief: "Review against GRID standards per [.claude/agents/code_review.md](.claude/agents/code_review.md). Report Critical/Major/Minor with file:line."
    - **Dispatch only when the diff contains at least one `.py` file.** Tell the agent to limit findings to those `.py` hunks (other files in the diff are noise to a Python-specific checklist). For pure-non-Python diffs (markdown, JSON, bash, TypeScript, etc.), substitute `Agent code-reviewer` only.
 
-2. **`Agent code-reviewer`** (vendored superpowers — general-purpose review)
+2. **`Agent code-reviewer`** (project subagent — general-purpose review)
    - Context: same diff + files
    - Brief: "Independent review per [.claude/agents/code-reviewer.md](.claude/agents/code-reviewer.md). Report bugs, regressions, missing tests, security issues."
 
@@ -113,7 +113,7 @@ Produce the report in this structure:
 
 - Alias: [/code-review](.claude/commands/code-review.md)
 - Project subagent: [.claude/agents/code_review.md](.claude/agents/code_review.md)
-- Vendored agent: [.claude/agents/code-reviewer.md](.claude/agents/code-reviewer.md)
+- Project subagent: [.claude/agents/code-reviewer.md](.claude/agents/code-reviewer.md)
 - Skill: `superpowers:requesting-code-review`
 - Skill: `superpowers:verification-before-completion`
 - For PR-cloud reviews: `/ultrareview` (user-triggered, billed)

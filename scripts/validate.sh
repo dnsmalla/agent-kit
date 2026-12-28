@@ -89,6 +89,23 @@ for dir in skills runtime; do
   done
 done
 
+# --- Claude subagents ------------------------------------------------------
+# Claude Code takes an agent file without `name` as documentation and skips one
+# without `description`, silently. A command that dispatches a missing agent
+# fails only when someone runs it.
+agents="$ROOT/config/tool/claude/agents"
+for f in "$agents"/*.md; do
+  base="$(basename "$f" .md)"
+  [ "$base" = "README" ] && continue
+  checked=$((checked + 1))
+  fm="$(frontmatter "$f")"
+  echo "$fm" | grep -qx "name: $base" || fail "claude/agents/$base.md: 'name' must be '$base'"
+  echo "$fm" | has_field description || fail "claude/agents/$base.md: missing 'description'"
+done
+for a in $(grep -rhoE '`Agent [a-z_-]+`' "$ROOT/config/tool/claude/commands" | tr -d '`' | awk '{print $2}' | sort -u); do
+  [ -f "$agents/$a.md" ] || fail "a claude command dispatches 'Agent $a', which has no agents/$a.md"
+done
+
 # --- registry.yaml <-> on-disk consistency ---------------------------------
 # Every skills/* and app-family member must have exactly one registry entry,
 # and every registry entry must point at an existing path. Keeps the single
