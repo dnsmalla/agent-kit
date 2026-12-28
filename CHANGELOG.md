@@ -24,6 +24,9 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   since June.
 
 ### Fixed
+- `gurobi_specialist`: four examples were wrong. Model setup crashed without a `debug/` folder (also in `gurobi-params`),
+  the relaxation never solved and changed the original model, reading the schedule of a MIP crashed on `.RC`, and the
+  constraint check called normal slack a violation.
 - **Claude settings: the `deny` rules now work.** They were bare paths (`**/.env`), which Claude Code reads as tool names,
   so `.env` and private keys were readable. They are `Read(...)` rules now, for `.env*`, `*.key`, `*.pem`,
   `credentials*.json` and `secrets/`. The other entries (logs, solver files, caches, `*password*`, `token*`) never had

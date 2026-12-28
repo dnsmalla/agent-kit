@@ -19,9 +19,12 @@ stacks: [python]
 ## Basic Model Setup
 
 ```python
+from pathlib import Path
+
 import gurobipy as gp
 from gurobipy import GRB
 
+Path('debug').mkdir(exist_ok=True)    # Gurobi does not create it for LogFile
 model = gp.Model('grid_optimization')
 
 # Essential parameters

@@ -43,11 +43,13 @@ The brief gives you the model or its code, the data, what is wrong or wanted, an
 import gurobipy as gp
 from gurobipy import GRB
 import logging
+from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
 def create_model(name: str = 'grid_optimization') -> gp.Model:
     """Create Gurobi model with standard GRID settings."""
+    Path('debug').mkdir(exist_ok=True)     # Gurobi does not create it for LogFile
     model = gp.Model(name)
     
     # Essential parameters
@@ -215,22 +217,23 @@ if model.status == GRB.INFEASIBLE:
 
 ### Step 2: Relax Constraints
 ```python
-# Create feasibility relaxation
-feasRelaxS = model.feasRelaxS(
-    1,  # Relaxation type (1 = minimize sum of violations)
-    False,  # Don't relax bounds
-    True,   # Relax constraints
-    True    # Don't penalize constraint violations
+# Relax a copy: feasRelaxS changes the model it is called on
+relaxed = model.copy()
+relaxed.feasRelaxS(
+    0,      # Minimize the sum of the violations (1 = sum of squares, 2 = how many)
+    False,  # Look only at the violations, not at the original objective
+    False,  # Keep the variable bounds
+    True    # Relax the constraints
 )
+relaxed.optimize()
 
-if feasRelaxS > 0:
-    model.optimize()
-    print(f"\nFeasibility relaxation objective: {feasRelaxS}")
-    
-    # Show which constraints were relaxed
-    for constr in model.getConstrs():
-        if constr.Slack != 0:
-            print(f"  Constraint {constr.ConstrName} slack: {constr.Slack}")
+if relaxed.SolCount > 0:
+    print(f"\nTotal violation: {relaxed.ObjVal:.4g}")
+
+    # ArtP_<name>: the left side is this much too small; ArtN_<name>: too large
+    for var in relaxed.getVars():
+        if var.VarName.startswith(('ArtP_', 'ArtN_')) and var.X > 1e-6:
+            print(f"  {var.VarName}: {var.X:.4g}")
 ```
 
 ### Step 3: Common Infeasibility Causes
@@ -282,8 +285,7 @@ def extract_generation_schedule(model: gp.Model, gen_vars: dict) -> pd.DataFrame
         results.append({
             'period': t,
             'generator': g,
-            'generation': var.X,  # Variable value
-            'reduced_cost': var.RC  # Reduced cost (if relevant)
+            'generation': var.X  # Variable value (a MIP has no reduced costs, .RC)
         })
     
     df = pd.DataFrame(results)
@@ -295,20 +297,16 @@ def extract_generation_schedule(model: gp.Model, gen_vars: dict) -> pd.DataFrame
 ```python
 def verify_constraints(model: gp.Model) -> bool:
     """Verify all constraints are satisfied."""
-    all_satisfied = True
-    
-    for constr in model.getConstrs():
-        slack = constr.Slack
-        if abs(slack) > 1e-6:  # Tolerance
-            logger.warning(f"Constraint {constr.ConstrName} slack: {slack}")
-            all_satisfied = False
-    
-    if all_satisfied:
+    # Slack is the room left in an inequality, not an error. ConstrVio is the largest violation.
+    violation = model.ConstrVio
+    satisfied = violation <= model.Params.FeasibilityTol
+
+    if satisfied:
         logger.info("✓ All constraints satisfied")
     else:
-        logger.warning("⚠ Some constraints have non-zero slack")
-    
-    return all_satisfied
+        logger.warning(f"⚠ Largest constraint violation: {violation}")
+
+    return satisfied
 ```
 
 ---
