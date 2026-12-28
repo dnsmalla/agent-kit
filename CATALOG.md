@@ -28,7 +28,7 @@
 | `optimization-advisor` | — | all | Use when advising on mathematical optimization formulation, solver choice, tuning, decomposition, or anti-patterns. |
 | `solve-tuning` | — | all | Use when a Gurobi solver log needs a plain-language explanation and parameter or formulation recommendations. |
 | `type-hints` | claude, cursor, codex, agents, gemini | python | Use when adding type hints to Python function signatures or fixing mypy/type-check errors, per GRID standards |
-| `voice-mode` | claude, cursor, codex, agents, gemini | all | Use when an app must be used by voice — "add voice mode", "add Vive", "talk to my app", "hands-free", "音声モード", a microphone button that list… |
+| `voice-dive` | claude, cursor, codex, agents, gemini | all | Use when an app must be used by voice — "add voice-dive", "add voice mode", "add Vive", "talk to my app", "hands-free", "音声モード", a microphon… |
 | `where-to-add` | claude, cursor, codex, agents, gemini | all | Use when adding a new LLM-IDE feature surface (server AI endpoint, UI language, meeting platform, side-panel tab, desktop screen, Host API v… |
 
 ## loop

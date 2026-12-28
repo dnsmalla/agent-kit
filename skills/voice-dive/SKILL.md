@@ -1,7 +1,7 @@
 ---
-name: voice-mode
+name: voice-dive
 description: >-
-  Use when an app must be used by voice — "add voice mode", "add Vive", "talk to my app", "hands-free", "音声モード", a microphone
+  Use when an app must be used by voice — "add voice-dive", "add voice mode", "add Vive", "talk to my app", "hands-free", "音声モード", a microphone
   button that listens and answers — or when an app built with this kit mishears, answers itself or leaves the microphone on. Mac
   with Apple silicon only. Not for meeting transcription, dictation into one field, or phones.
 ---

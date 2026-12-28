@@ -348,9 +348,9 @@ skills:
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
     version: 1.0.0
-  - id: voice-mode
+  - id: voice-dive
     family: domain
-    path: skills/voice-mode
+    path: skills/voice-dive
     tools: [claude, cursor, codex, agents, gemini]
     stacks: []
     version: 1.0.0
