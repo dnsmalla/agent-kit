@@ -22,9 +22,9 @@ schema:
 # ask-subagent
 
 Delegate to a plugin-defined named subagent. Each subagent has its
-own narrow role (defined by the plugin author in `agents/<name>.md`),
-its own restricted tool set, and is isolated from the global chat
-history.
+own narrow role (defined by the plugin author in `agents/<name>.md`)
+and is isolated from the global chat history. It answers once, from the
+text you send, and has no tools.
 
 ## When to use
 
@@ -38,6 +38,8 @@ or answer directly.
 ## When NOT to use
 
 - General engineering questions → answer directly.
+- Work that needs a file read, an edit, a search or a command, such as a
+  plan step → do it yourself. The subagent cannot.
 - Anything about this app's own state (meetings, plans, project
   config) → use `ask-internal` instead.
 - A subagent name the user hasn't enabled → don't call; the handler
@@ -72,8 +74,8 @@ subagent has no memory of prior turns and all needed context must be
 included in `question`.
 
 - A delegation answers once and does not run tools. A subagent that
-  declares `allowed_tools` (it was written to search the KB or call
-  `decide`) therefore comes back as `{ ok: false, error:
+  declares any tool (`allowed_tools`, or Claude Code's `tools`) therefore
+  comes back as `{ ok: false, error:
   "tools_unavailable", partial: <its answer>, message }`: the answer is
   NOT grounded in those tools. Treat `partial` as a draft, or do the
   lookups yourself. A pure-prompt subagent (no tools) returns

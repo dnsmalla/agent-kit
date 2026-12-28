@@ -29,6 +29,7 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   `credentials*.json` and `secrets/`. The other entries (logs, solver files, caches, `*password*`, `token*`) never had
   an effect and are gone: as real rules they would have blocked the kit's own Gurobi skills and ordinary source files.
 - `gurobi_specialist` has a header, so Claude Code loads it as an agent and no longer as documentation.
+- `ask-subagent` says that a subagent has no tools, and that a plan step must not go to one.
 - `validate.sh` checks every Claude agent's header and that each agent a command dispatches exists.
 - `validate.sh` ignores hidden folders, and `tests/rtk_plugin.sh` passes on a machine that has rtk installed.
 - SessionStart memory hook (`load-memory.sh`) no longer waits for the graph refresh, which took about as long as
