@@ -22,6 +22,10 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   https://github.com/dnsmalla/voice-dive.
 
 ### Fixed
+- **Claude settings: the `deny` rules now work.** They were bare paths (`**/.env`), which Claude Code reads as tool names,
+  so `.env` and private keys were readable. They are `Read(...)` rules now, for `.env*`, `*.key`, `*.pem`,
+  `credentials*.json` and `secrets/`. The other entries (logs, solver files, caches, `*password*`, `token*`) never had
+  an effect and are gone: as real rules they would have blocked the kit's own Gurobi skills and ordinary source files.
 - SessionStart memory hook (`load-memory.sh`) no longer waits for the graph refresh, which took about as long as
   the hook's timeout and could lose the memory output. The refresh runs detached behind a lock, and is skipped when
   `graph.json` is under 5 minutes old.

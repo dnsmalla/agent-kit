@@ -3,59 +3,14 @@
 
   "_comment_permissions": "Permissions — control file access",
   "permissions": {
-    "_comment_deny_categories": "Denied: secrets, python venv/cache, IDE dirs, large output/debug files, Gurobi files, logs, archives, OS files, test caches, .git, .env_setting",
+    "_comment_deny_categories": "Denied: files that hold secrets. A rule needs its tool name: a bare path is read as a tool name and blocks nothing. Read rules cover Claude's file tools, not every shell command (`cat .env`). Solver files (.lp, .ilp, .log) stay readable: the kit's own skills read them.",
     "deny": [
-      "**/.env",
-      "**/.env.*",
-      "**/*.key",
-      "**/*.pem",
-      "**/*secret*",
-      "**/*password*",
-      "**/*credential*",
-      "**/token*",
-
-      "**/__pycache__/**",
-      "**/*.pyc",
-      "**/.venv/**",
-      "**/venv/**",
-      "**/ENV/**",
-
-      "**/.vscode/**",
-      "**/.idea/**",
-
-      "**/output/**/*.xlsx",
-      "**/output/**/*.csv",
-      "**/output/sol/*.sol",
-      "**/output/**/*.zip",
-
-      "**/debug/**/*.csv",
-      "**/debug/**/*.log",
-      "**/debug/**/*.xlsx",
-
-      "**/*.lp",
-      "**/*.mps",
-      "**/*.sol",
-      "**/*.ilp",
-
-      "**/*.log",
-      "**/logs/**",
-
-      "**/*.zip",
-      "**/*.gz",
-      "**/*.tar",
-
-      "**/.DS_Store",
-      "**/Thumbs.db",
-
-      "**/.coverage",
-      "**/htmlcov/**",
-      "**/.pytest_cache/**",
-      "**/.mypy_cache/**",
-      "**/.ruff_cache/**",
-
-      "**/.git/**",
-
-      "**/.env_setting/**"
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*.key)",
+      "Read(**/*.pem)",
+      "Read(**/credentials*.json)",
+      "Read(**/secrets/**)"
     ],
 
     "_comment_allow": "Read-only project commands + the system's own deterministic verify/generate commands, auto-allowed (no approval prompt). Wildcards intentionally avoided — Claude Code's bash-permission matcher does prefix matching on the whole command string, so `Bash(./foo *)` would match `./foo arg; rm -rf .` and similar appended-mutation forms. Each entry below is an exact-form command with no shell-injectable surface. The verify/generate entries (compliance, security, theme sync, generate:*) only write engine-generated files inside the repo — that's the system's core loop, run dozens of times per session; prompting for each was the #1 approval-friction finding. Commands that take arguments (e.g. design:brief) still prompt by design.",
