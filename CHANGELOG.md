@@ -37,6 +37,8 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   `graph.json` is under 5 minutes old.
 
 ### Changed
+- `/execute-plan` no longer sends implementers out in parallel, which `subagent-driven-development` forbids: they edit the
+  same files.
 - SessionStart memory hook prints less: the memory store's template text is dropped (a file with nothing else is
   skipped), consecutive identical activity entries print once with a count, and `.graphkit/index.md` is only mentioned
   when it is under 100 KB.
