@@ -13,7 +13,7 @@ set -u
 
 KIT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 HOOK="$KIT_ROOT/plugins/rtk/hooks/rtk-rewrite.sh"
-WORK="$(mktemp -d)"
+WORK="$(mktemp -d)" || exit 1   # an empty WORK would write the fake rtk to /bin
 trap 'rm -rf "$WORK"' EXIT
 
 fail=0
@@ -55,7 +55,11 @@ out=$(run_hook)
 [ "$out" = "$deny" ] || err "deny must pass through, got: $out"
 
 # 5. No rtk anywhere: exit 0, no output — the command runs unchanged.
+#    The hook also tries system install paths, so point those at WORK: a real
+#    rtk on this machine must not answer.
 rm -rf "${WORK:?}/bin"
+sed "s#\"/opt/#\"$WORK/opt/#; s#\"/usr/local/#\"$WORK/usr/local/#" "$HOOK" >"$WORK/hook.sh"
+HOOK="$WORK/hook.sh"
 out=$(run_hook); status=$?
 [ "$status" -eq 0 ] && [ -z "$out" ] || err "without rtk: status=$status out=$out"
 

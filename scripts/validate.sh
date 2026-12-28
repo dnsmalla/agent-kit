@@ -176,6 +176,8 @@ for fam_dir, kind in (("skills", "dir"), ("runtime", "dir"),
     if not os.path.isdir(d):
         continue
     for name in sorted(os.listdir(d)):
+        if name.startswith("."):  # tool scratch (.claude/, .DS_Store), never a member
+            continue
         full = os.path.join(d, name)
         if kind == "dir":
             if not os.path.isdir(full):
