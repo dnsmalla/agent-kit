@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Pre-push gate: every check that CI ran (CI is off, it cost money). Skip once: git push --no-verify
+# shortcut: checks the files on disk, not the pushed commit; use a clean worktree if the two differ.
+set -euo pipefail
+unset $(git rev-parse --local-env-vars)   # tests that run git must not write into this repo
+cd "$(git rev-parse --show-toplevel)"
+if [ ! -t 0 ]; then   # nothing to check when branches are only being deleted
+  refs=0; real=0
+  while read -r _ sha _ _; do refs=1; case "$sha" in *[!0]*) real=1 ;; esac; done
+  [ "$refs" = 1 ] && [ "$real" = 0 ] && exit 0
+fi
+exec </dev/null
+[ -z "$(git status --porcelain)" ] || echo "[pre-push] warning: uncommitted files are part of what is checked"
+step() { echo "[pre-push] $*"; "$@" || { echo "[pre-push] FAILED: $*  -- nothing was pushed"; exit 1; }; }
+versions() {
+  python3 - <<'PY'
+import json,re,sys
+a=json.load(open('.claude-plugin/plugin.json'))['version']
+b=json.load(open('.claude-plugin/marketplace.json'))['metadata']['version']
+c=re.search(r'^registryVersion: *"?([^"\n]+)',open('registry.yaml').read(),re.M).group(1).strip()
+sys.exit(0 if a==b==c else f"version mismatch: plugin={a} marketplace={b} registry={c}")
+PY
+}
+step versions
+step shellcheck -S warning scripts/*.sh tests/*.sh
+for t in scripts/validate.sh scripts/test-install.sh tests/app_forge_contract.sh tests/rtk_plugin.sh tests/sync_agent_tools.sh tests/visual_verify.sh tests/load_memory_hook.sh; do step bash "$t"; done
+step env PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -p no:cacheprovider skills/iis-summarization/tests -q
+echo "[pre-push] all checks passed"
