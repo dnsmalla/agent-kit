@@ -56,6 +56,7 @@ commit the updated lock. Check this file first for `BREAKING` entries.
   when it is under 100 KB.
 
 ### Removed
+- `hooks/example-notice/`: an illustrative SessionStart hook that nothing loaded. The `hooks/` folder is removed with it.
 - `config/tool/codex/agents/*.md`: copies that Codex never loaded. The `.toml` files are the Codex agents.
 - **BREAKING:** the `manager_orchestrator` agent (Claude and Codex). The main session is the only orchestrator now: a
   manager running as a subagent could not ask the user anything and returned only its final message. Its playbook is in
